@@ -166,7 +166,7 @@ export default function GoalsView() {
         }
       />
 
-      <section className="dashboard-metrics" style={{ marginBottom: 16 }}>
+      <section className="dashboard-metrics">
         <Metric icon={Target} label="Total target" value={money(totalTarget)} small={`${goals.length} goals`} />
         <Metric accent icon={Wallet} label="Total saved" value={money(totalSaved)} small="Across all goals" />
         <Metric icon={TrendingUp} label="Monthly saving pace" value={`${money(monthlyPace)}/mo`} small="Avg income − expenses" />
@@ -174,8 +174,8 @@ export default function GoalsView() {
       </section>
 
       <section className="section-card card">
-        <div className="section-toolbar" style={{ flexWrap: 'wrap' }}>
-          <h2 style={{ margin: 0 }}>My Savings Goals</h2>
+        <div className="section-toolbar">
+          <h2>My Savings Goals</h2>
           <div className="segmented">
             {[
               ['all', 'All'],

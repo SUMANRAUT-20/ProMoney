@@ -54,15 +54,14 @@ p { line-height: 1.55; }
 }
 .section-title :is(h2, h3), .section-toolbar h2 { margin: 0; }
 .metrics-grid, .dashboard-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
-.dashboard-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dashboard-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: var(--space-4); }
 .metric { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); min-height: 94px; }
 .metric-icon, .icon-tile, .transaction-dot, .bill-icon {
   flex: none; display: grid; place-items: center; width: 34px; height: 34px;
   border-radius: var(--radius-control); background: var(--mint-soft); color: var(--green-dark);
 }
 .metric-label { color: var(--muted); font-size: var(--type-sm); margin-bottom: var(--space-1); }
-.metric-number { font-size: var(--type-value); line-height: 1.15; font-weight: 700; letter-spacing: -.035em; overflow-wrap: anywhere; }
-.metric-number { font-variant-numeric: tabular-nums; }
+.metric-number { font-size: var(--type-value); line-height: 1.15; font-weight: 700; letter-spacing: -.035em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .metric .small { margin-top: var(--space-1); }
 .dashboard-metrics .metric { flex-direction: column; align-items: flex-start; }
 .muted { color: var(--muted); }
@@ -121,16 +120,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 .loading-state { align-items: center; color: var(--muted); margin: var(--space-4); }
 .content .loading-state { margin-inline: 0; }
 .loading-state::before { content: ""; width: .65em; height: .65em; border-radius: var(--radius-pill); background: var(--green); }
-.status-pill, .neutral-badge, .type-badge {
+.status-pill, .neutral-badge {
   display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%;
   border-radius: var(--radius-pill); padding: var(--space-1) var(--space-2);
   background: var(--surface-alt); color: var(--muted); font-size: var(--type-xs); line-height: 1.25;
 }
 .status-pill { font-weight: 700; }
-.type-badge, .capitalized { text-transform: capitalize; }
-.status-pill.overdue, .type-badge.expense { background: var(--red-soft); color: var(--red); }
+.status-pill.overdue { background: var(--red-soft); color: var(--red); }
 .status-pill.due_soon { background: var(--warning-soft); color: var(--warning); }
-.status-pill.paid, .type-badge.income { background: var(--mint-soft); color: var(--green-dark); }
+.status-pill.paid { background: var(--mint-soft); color: var(--green-dark); }
 .confirm-card { padding: var(--card-padding); border-color: var(--border-accent); border-inline-start: 3px solid var(--green); }
 .confirm-card > h3 { margin-bottom: var(--space-3); }
 

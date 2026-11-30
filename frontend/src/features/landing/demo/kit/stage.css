@@ -1,12 +1,6 @@
-/* Stageshow kit: the stage. Tokens, the looks (theme, palette,
-   fidelity), edge fades, the still and placing switches, the keyframes more
-   than one part shares, and the guards against host CSS. Imported by
-   stage.tsx; every other component imports its own file. */
+/* Stage tokens, looks, shared keyframes, and guards against host CSS. */
 
 @layer stageshow {
-  /* Stageshow kit. Tokens, the stage, the cursor, window chrome and faux atoms.
-     Copy this file with the rest of kit/ and import it once. */
-
   .landing-root .ss-fit {
     position: relative;
     width: 100%;
@@ -244,9 +238,7 @@
     background-position: var(--ss-grid-x, 0) var(--ss-grid-y, 0);
   }
 
-  /* Glass: frosted, translucent panels over a soft color field drawn from the
-     accent. Panels blur what's behind them; text and icons stay opaque. Give
-     your own panels the class ss-glass to frost them too. */
+  /* Glass: a soft color field drawn from the accent. */
   .landing-root .ss-stage[data-theme="glass"] {
     --ss-canvas: rgba(255, 255, 255, 0.5);
     --ss-surface: rgba(255, 255, 255, 0.62);
@@ -266,13 +258,6 @@
       radial-gradient(50% 60% at 88% 28%, color-mix(in srgb, var(--ss-accent-2) 38%, transparent), transparent 70%),
       radial-gradient(60% 55% at 58% 100%, rgba(255, 168, 120, 0.42), transparent 70%),
       var(--ss-well);
-  }
-
-  .landing-root .ss-stage[data-theme="glass"] .ss-window,
-  .landing-root .ss-stage[data-theme="glass"] .ss-popover,
-  .landing-root .ss-stage[data-theme="glass"] .ss-glass {
-    backdrop-filter: blur(24px) saturate(1.6);
-    -webkit-backdrop-filter: blur(24px) saturate(1.6);
   }
 
   /* Cool grays (Stage greys="cool"): the canvas and well lose their warmth,
@@ -311,31 +296,8 @@
   }
 
   /* Images, logos and avatars lose their color in grayscale */
-  .landing-root .ss-stage[data-palette="mono"] img,
-  .landing-root .ss-stage[data-palette="mono"] .ss-keep-mono {
+  .landing-root .ss-stage[data-palette="mono"] img {
     filter: grayscale(1);
-  }
-
-  /* Edge fades. A crop must explain itself: content fades into the page
-     instead of being sliced. Length via --ss-fade. */
-  .landing-root .ss-fade-b { mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ss-fade, 64px)), transparent); }
-
-  .landing-root .ss-fade-r { mask-image: linear-gradient(to right, #000 calc(100% - var(--ss-fade, 64px)), transparent); }
-
-  .landing-root .ss-fade-br {
-    mask-image:
-      linear-gradient(to bottom, #000 calc(100% - var(--ss-fade, 64px)), transparent),
-      linear-gradient(to right, #000 calc(100% - var(--ss-fade, 64px)), transparent);
-    mask-composite: intersect;
-  }
-
-  /* A layer that steps back when another comes forward */
-  .landing-root .ss-recede {
-    transition: opacity 0.3s ease;
-  }
-
-  .landing-root .ss-recede[data-receded="true"] {
-    opacity: 0.4;
   }
 
   /* Transitions off for one patch (act.snap), stage-wide or in one target */
@@ -345,10 +307,6 @@
   .landing-root .ss-stage[data-instant] *::before,
   .landing-root .ss-stage[data-instant] *::after {
     transition: none !important;
-  }
-
-  @keyframes ss-spin {
-    to { transform: rotate(1turn); }
   }
 
   @keyframes ss-fade-in {
@@ -439,10 +397,4 @@
 .landing-root :where(.ss-stage) :is(svg, img):not(html):not(body) {
   max-width: none;
   vertical-align: revert-layer;
-}
-
-/* What a Fly or an Expand carries stays inside it, so its own max-width has
-   to beat the guard above, which a layered rule can't: one type more */
-.landing-root :where(.ss-stage :is(.ss-fly__lift, .ss-expand__face)) > :is(svg, img):not(html):not(body):not(head) {
-  max-width: 100%;
 }

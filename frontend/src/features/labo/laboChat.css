@@ -248,7 +248,7 @@
 @media (max-width: 580px) {
   .labo-voice-controls .btn span { display: none; }
   .content:has(> .labo-page) { padding-block: var(--space-2); }
-  .content:has(> .labo-page) > .status-banner { margin-bottom: var(--space-2) !important; }
+  .content:has(> .labo-page) > .status-banner { margin-bottom: var(--space-2); }
   .labo-composer .labo-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .labo-chip { text-align: left; overflow-wrap: anywhere; }
   .labo-composer .labo-input-row { display: grid; grid-template-columns: repeat(3, 40px) minmax(0, 1fr) auto; }

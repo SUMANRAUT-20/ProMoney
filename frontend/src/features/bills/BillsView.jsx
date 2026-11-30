@@ -98,7 +98,7 @@ export default function BillsView() {
         action={<button className="btn primary" type="button" onClick={openAdd}><Plus size={16} /> Add Bill</button>}
       />
 
-      <section className="dashboard-metrics" style={{ marginBottom: 16 }}>
+      <section className="dashboard-metrics">
         <Metric accent icon={Wallet} label="Unpaid bills total" value={money(unpaidTotal)} small="Remaining unpaid" />
         <Metric icon={Clock3} label="Due soon (next 7d)" value={dueSoonCount} small="Needs attention soon" />
         <Metric icon={AlertTriangle} label="Overdue" value={overdueCount} small="Past due date" />
@@ -106,9 +106,9 @@ export default function BillsView() {
       </section>
 
       <section className="section-card card">
-        <div className="section-toolbar" style={{ flexWrap: 'wrap' }}>
-          <h2 style={{ margin: 0 }}>Scheduled Bills ({bills.length})</h2>
-          <div className="segmented" style={{ flexWrap: 'wrap' }}>
+        <div className="section-toolbar">
+          <h2>Scheduled Bills ({bills.length})</h2>
+          <div className="segmented">
             {[['all', 'All'], ['due_soon', 'Due Soon'], ['upcoming', 'Upcoming'], ['overdue', 'Overdue'], ['paid', 'Paid']].map(([val, label]) => (
               <button key={val} type="button" className={filter === val ? 'selected' : ''} onClick={() => setFilter(val)}>{label}</button>
             ))}

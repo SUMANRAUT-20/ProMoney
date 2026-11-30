@@ -451,7 +451,7 @@ export default function SettingsView() {
               <strong>Home Warning Switches</strong>
               <div className="muted small">Choose which alerts appear on the Home warnings strip (all on by default).</div>
             </div>
-            <div className="segmented" style={{ flexWrap: 'wrap' }}>
+            <div className="segmented">
               {[
                 ['budget', 'Budget %'],
                 ['pace', 'Pace'],

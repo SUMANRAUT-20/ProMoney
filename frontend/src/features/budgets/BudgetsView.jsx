@@ -112,7 +112,7 @@ export default function BudgetsView() {
       )}
 
       <section className="section-card card">
-        <div className="section-title" style={{ marginBottom: 0, flexWrap: 'wrap' }}>
+        <div className="section-title" style={{ marginBottom: 0 }}>
           <h2>Budget Period</h2>
           <label className="inline-editor" style={{ marginTop: 0, alignItems: 'center' }}>
             <CalendarDays size={18} />

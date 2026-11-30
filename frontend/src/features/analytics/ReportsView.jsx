@@ -87,7 +87,7 @@ export default function ReportsView() {
       />
       <p className="muted small">Want this explained? <Link className="text-action" to="/labo">Ask Nidhi</Link></p>
 
-      <section className="dashboard-metrics" style={{ marginBottom: 16 }}>
+      <section className="dashboard-metrics">
         <Metric
           accent
           icon={PiggyBank}

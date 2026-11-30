@@ -111,12 +111,10 @@
 }
 
 .home-grid .section-title {
-  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
 }
 
-.home-grid .section-title h3 { margin: 0; }
 .home-grid .recent-row > :nth-child(2) { min-width: 0; }
 .home-grid .recent-row .transaction-dot { display: grid; }
 .home-grid .recent-amount { text-align: right; }

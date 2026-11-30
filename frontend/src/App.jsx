@@ -48,7 +48,7 @@ function WorkspaceLayout() {
               className="status-banner"
               role="status"
               aria-label="Sample data demo account notice"
-              style={{ marginBottom: 16, justifyContent: 'space-between', flexWrap: 'wrap' }}
+              style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}
             >
               <div>
                 <strong>Sample data</strong>

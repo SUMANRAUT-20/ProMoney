@@ -2,7 +2,7 @@
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2);
 }
 .tx-summary { margin-bottom: var(--space-4); }
-.tx-summary .metric-number, .tx-amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tx-summary .metric-number, .tx-amount { white-space: nowrap; }
 .tx-ledger { container-type: inline-size; }
 .tx-toolbar { padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
 .tx-search { position: relative; flex: 1 1 250px; min-width: 0; }
@@ -35,7 +35,7 @@
   gap: var(--space-1) var(--space-2); color: var(--muted); font-size: var(--type-sm);
 }
 .tx-type { padding: 2px var(--space-1); border-radius: var(--radius-sm); background: var(--surface-alt); font-size: var(--type-xs); text-transform: capitalize; }
-.tx-amount { grid-area: amount; text-align: right; }
+.tx-amount { grid-area: amount; text-align: right; font-variant-numeric: tabular-nums; }
 .tx-row-actions { grid-area: actions; display: flex; justify-content: flex-end; gap: var(--space-1); }
 
 @container (max-width: 720px) {
