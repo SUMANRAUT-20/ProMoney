@@ -10,19 +10,18 @@
 }
 
 .topbar-clock-date {
-  font-size: 11px;
+  font-size: var(--type-xs);
   color: var(--muted);
 }
 
 .topbar-clock-time {
-  font-size: 13px;
+  font-size: var(--type-label);
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 800px) {
-  .topbar-clock {
-    display: none;
-  }
+  .topbar-clock-date { font-size: 10px; }
+  .topbar-clock-time { font-size: var(--type-sm); }
 }

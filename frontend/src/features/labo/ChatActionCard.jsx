@@ -49,7 +49,7 @@ export default function ChatActionCard({ proposal, busy, onConfirm, onCancel }) 
   }
 
   return (
-    <section className="card labo-statement-review" style={{ flexShrink: 0 }} aria-label="Proposed chat action">
+    <section className="card confirm-card" aria-label="Proposed chat action">
       <h3>{title}</h3>
       {proposal.operation === 'edit' && <p className="muted small">Editing “{chatActionLabel(proposal, proposal.record)}”</p>}
       <form className="form" onSubmit={submit} noValidate>

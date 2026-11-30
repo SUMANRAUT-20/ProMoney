@@ -34,7 +34,7 @@ export function ReportCard({ report, signature, downloadFormat }) {
         <p><strong>{report.title}</strong> · {report.period}</p>
       ) : (
         <div className="table-scroll" tabIndex={0} role="region" aria-label={report.title}>
-          <table>
+          <table className="finance-table">
             <caption>{report.title} · {report.period}</caption>
             <thead><tr>{report.columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr></thead>
             <tbody>
@@ -56,7 +56,7 @@ export function ReportCard({ report, signature, downloadFormat }) {
         ))}
         <Link className="btn secondary compact" to="/reports-insights">Open the full report</Link>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
     </section>
   );
 }

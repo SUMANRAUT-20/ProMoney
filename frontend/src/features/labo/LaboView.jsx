@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  Bot,
+  FlaskConical,
   BellRing,
   Info,
   RotateCcw,
@@ -110,7 +110,7 @@ export default function LaboView() {
       >
         <header className="labo-header">
           <div className="labo-heading">
-            <Bot size={20} color="var(--green)" />
+            <FlaskConical size={19} color="var(--green)" aria-hidden="true" />
             <h1>Nidhi</h1>
             {isListening && (
               <span className="status-pill due_soon" role="status">
@@ -260,7 +260,7 @@ export default function LaboView() {
             ))}
           </div>
           {(attachmentError || error) && (
-            <p className="labo-composer-error small" role="alert">{attachmentError || error}</p>
+            <p className="labo-composer-error form-error" role="alert">{attachmentError || error}</p>
           )}
           <LaboComposer
             input={input} setInput={setInput} attachment={attachment} stageFiles={stageFiles}

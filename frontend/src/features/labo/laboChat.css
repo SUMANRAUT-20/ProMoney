@@ -18,9 +18,8 @@
   flex-direction: column;
   min-height: 0;
   width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
+  max-width: 1160px;
+  padding: var(--space-4) clamp(var(--space-2), 2vw, var(--space-6));
 }
 
 .content:has(> .labo-page) > .status-banner {
@@ -28,13 +27,17 @@
 }
 
 .labo-page {
-  --chat-gutter: clamp(12px, 2vw, 24px);
+  --chat-gutter: clamp(var(--space-3), 2vw, var(--space-6));
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
   min-width: 0;
   overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
 }
 
 .labo-header,
@@ -43,20 +46,20 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .labo-header {
   flex: none;
   justify-content: space-between;
-  padding: 10px var(--chat-gutter);
+  padding: var(--space-3) var(--chat-gutter);
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 
 .labo-header h1 {
   margin: 0;
-  font-size: 19px;
+  font-size: var(--type-section);
   letter-spacing: -0.4px;
 }
 
@@ -71,21 +74,34 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-3);
   min-width: 0;
   overflow-anchor: none;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  padding: 12px var(--chat-gutter);
+  padding: var(--space-4) var(--chat-gutter);
+  background: var(--surface-alt);
 }
 
 .labo-chat-log > * {
   flex-shrink: 0;
 }
 
-.labo-chat-log .labo-msg {
+.labo-msg {
+  max-width: min(88%, 740px);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  line-height: 1.55;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.labo-msg-user { align-self: flex-end; background: var(--mint-soft); border-color: var(--border-accent); }
+.labo-msg-ai { align-self: flex-start; background: var(--surface); }
+.labo-chat-log .confirm-card { width: 100%; max-width: 740px; }
+.labo-chat-log .labo-statement-review { max-width: 100%; }
+.labo-review-note svg { flex: none; }
 
 .labo-markdown ul {
   margin: 4px 0;
@@ -132,17 +148,31 @@
 }
 
 .labo-composer .labo-quick {
-  margin: 0 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
 }
 
+.labo-chip {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  color: var(--green-dark);
+  font-size: var(--type-xs);
+}
+.labo-chip:hover { background: var(--mint-soft); }
+.labo-chip:disabled { opacity: .55; }
+.labo-input-row { display: flex; gap: var(--space-2); align-items: center; }
+.labo-input-row input { flex: 1; min-width: 0; }
 .labo-composer .labo-input-row .btn {
   flex: none;
   min-height: 40px;
 }
 
 .labo-composer-error {
-  margin: 0 0 8px;
-  color: var(--red);
+  margin-bottom: var(--space-2);
 }
 
 .labo-attachment {
@@ -193,20 +223,37 @@
   animation: labo-thinking-glow 1.4s ease-in-out infinite alternate;
 }
 
+.labo-proposal-list { display: grid; gap: var(--space-2); margin-bottom: var(--space-3); }
+.labo-proposal-item {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.labo-proposal-item label { display: grid; gap: var(--space-1); min-width: 0; }
+
 @keyframes labo-thinking-glow {
   from { opacity: 0.45; transform: scaleX(0.7); }
   to { opacity: 1; transform: scaleX(1); }
 }
 
 @media (max-width: 700px) {
-  .labo-composer .labo-quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
-  .labo-composer .labo-chip { flex: 0 0 auto; }
-  .labo-composer .labo-input-row { gap: 5px; }
-  .labo-chat-log .labo-msg { max-width: 100%; }
+  .labo-msg { max-width: 100%; padding: var(--space-3); }
 }
 
 @media (max-width: 580px) {
   .labo-voice-controls .btn span { display: none; }
+  .content:has(> .labo-page) { padding-block: var(--space-2); }
+  .content:has(> .labo-page) > .status-banner { margin-bottom: var(--space-2) !important; }
+  .labo-composer .labo-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .labo-chip { text-align: left; overflow-wrap: anywhere; }
+  .labo-composer .labo-input-row { display: grid; grid-template-columns: repeat(3, 40px) minmax(0, 1fr) auto; }
+  .labo-composer .filter-input { grid-column: 1 / 5; width: 100%; min-width: 0; }
+  .labo-composer .labo-input-row button[type="submit"] { grid-column: 5; grid-row: 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {

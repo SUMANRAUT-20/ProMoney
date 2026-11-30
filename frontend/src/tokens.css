@@ -1,0 +1,92 @@
+@font-face {
+  font-family: "Manrope";
+  src: url("./features/landing/manrope-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --font-ui: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --type-xs: .6875rem;
+  --type-sm: .75rem;
+  --type-label: .8125rem;
+  --type-base: .875rem;
+  --type-lead: 1rem;
+  --type-section: 1.0625rem;
+  --type-value: 1.4375rem;
+  --type-title: clamp(1.625rem, 2.4vw, 2.125rem);
+  --type-hero: clamp(1.875rem, 4vw, 3.375rem);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --radius-sm: 6px;
+  --radius-control: 9px;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+  --control-height: 40px;
+  --compact-height: 34px;
+  --card-padding: clamp(var(--space-4), 2vw, var(--space-6));
+
+  --paper: #fff;
+  --ink: #1b2924;
+  --quiet-ink: #4f6660;
+  --body: #f8faf9;
+  --surface: var(--paper);
+  --surface-alt: #f6faf8;
+  --text: var(--ink);
+  --muted: var(--quiet-ink);
+  --border: #e1e9e5;
+  --green: #078653;
+  --green-dark: #006b41;
+  --primary: #0b8554;
+  --primary-hover: #087049;
+  --mint: #e0f4e9;
+  --mint-soft: #eef8f2;
+  --red: #b84a4a;
+  --red-soft: #fdecec;
+  --warning: #ad6a1b;
+  --warning-soft: #fff4e5;
+  --focus: #71c59b;
+  --border-accent: color-mix(in srgb, var(--green) 23%, var(--border));
+  --overlay: #0a1c177d;
+  --shadow: 0 3px 18px rgba(25, 56, 41, .035);
+  --shadow-raised: 0 16px 48px rgba(25, 56, 41, .16);
+  --shadow-control: 0 2px 7px #138a6026;
+
+  --landing-intro: #f7f9f2;
+  --landing-paper: var(--paper);
+  --landing-ink: var(--ink);
+  --landing-muted: var(--quiet-ink);
+  --landing-border: #d1ddd0;
+  --landing-forest: #123a2e;
+  --landing-forest-hover: #205942;
+  --landing-field: #e8efdf;
+  --landing-accent: #deed91;
+  --landing-focus: #217552;
+  --landing-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --body: #111b18;
+  --surface: #1b2924;
+  --surface-alt: #21342c;
+  --text: #eef6f1;
+  --muted: #a3b5ab;
+  --border: #31443b;
+  --green: #47c892;
+  --green-dark: #2ba976;
+  --mint: #243f31;
+  --mint-soft: #1d352b;
+  --red: #f18c80;
+  --red-soft: #3b2222;
+  --warning: #f3c677;
+  --warning-soft: #42331d;
+  --shadow: none;
+}

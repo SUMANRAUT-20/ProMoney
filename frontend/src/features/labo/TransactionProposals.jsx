@@ -7,18 +7,11 @@ export default function TransactionProposals({
 }) {
   return (
     <div
-      className="card"
+      className="card confirm-card"
       role="region"
       aria-label="Confirm proposed transactions"
-      style={{
-        padding: 14,
-        marginTop: 10,
-        marginBottom: 10,
-        background: "var(--mint-soft)",
-        border: "1px solid var(--green)",
-      }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+      <div className="section-title">
         <strong>
           Confirm Before Saving ({pendingProposals.length}{" "}
           {pendingProposals.length === 1 ? "item" : "items"} · {money(proposalsTotal)})
@@ -33,25 +26,12 @@ export default function TransactionProposals({
         </button>
       </div>
 
-      <div style={{ display: "grid", gap: 8, marginBottom: 12 }}>
+      <div className="labo-proposal-list">
         {pendingProposals.map((item) => {
           const catsOfKind = categories.filter((c) => c.kind === item.kind);
           return (
-            <div
-              key={item.itemId}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
-                alignItems: "center",
-                gap: 8,
-                padding: "10px",
-                borderRadius: 8,
-                background: "var(--surface)",
-                border: "1px solid var(--border)",
-                fontSize: 12.5,
-              }}
-            >
-              <label style={{ display: "flex", flexDirection: "column", gap: 2, margin: 0 }}>
+            <div className="labo-proposal-item" key={item.itemId}>
+              <label>
                 <span className="muted small">Payee / Title</span>
                 <input
                   type="text"
@@ -59,11 +39,10 @@ export default function TransactionProposals({
                   maxLength={120}
                   aria-label="Proposed payee or title"
                   onChange={(e) => updateProposalItem(item.itemId, { note: e.target.value })}
-                  style={{ padding: "5px 8px", fontSize: 12.5 }}
                 />
               </label>
 
-              <label style={{ display: "flex", flexDirection: "column", gap: 2, margin: 0 }}>
+              <label>
                 <span className="muted small">Amount (JPY)</span>
                 <input
                   type="number"
@@ -72,28 +51,25 @@ export default function TransactionProposals({
                   value={item.amount ?? ""}
                   aria-label="Proposed amount JPY"
                   onChange={(e) => updateProposalItem(item.itemId, { amount: e.target.value })}
-                  style={{ padding: "5px 8px", fontSize: 12.5 }}
                 />
               </label>
 
-              <label style={{ display: "flex", flexDirection: "column", gap: 2, margin: 0 }}>
+              <label>
                 <span className="muted small">Date</span>
                 <input
                   type="date"
                   value={item.transaction_date ?? ""}
                   aria-label="Proposed transaction date"
                   onChange={(e) => updateProposalItem(item.itemId, { transaction_date: e.target.value })}
-                  style={{ padding: "5px 8px", fontSize: 12.5 }}
                 />
               </label>
 
-              <label style={{ display: "flex", flexDirection: "column", gap: 2, margin: 0 }}>
+              <label>
                 <span className="muted small">Category</span>
                 <select
                   value={item.category_id ?? ""}
                   aria-label="Proposed category"
                   onChange={(e) => updateProposalItem(item.itemId, { category_id: e.target.value })}
-                  style={{ padding: "5px 8px", fontSize: 12.5 }}
                 >
                   {catsOfKind.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -121,7 +97,7 @@ export default function TransactionProposals({
         })}
       </div>
 
-      <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+      <div className="form-actions">
         <button type="button" className="btn secondary compact" onClick={dismissProposal} disabled={busy}>
           Cancel
         </button>

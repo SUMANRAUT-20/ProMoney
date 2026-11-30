@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowDownLeft, ArrowUpRight, Download, Pencil, Plus, Scale, Trash2 } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Download, Plus, Scale, Search } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
-import { Amount, EmptyState, Metric, Modal, PageHeading } from '../../components/ui';
-import { exportTransactionsCsv, formatDate, money } from '../../utils/formatters';
+import { EmptyState, Metric, Modal, PageHeading } from '../../components/ui';
+import { exportTransactionsCsv, money } from '../../utils/formatters';
 import { REFUND_KINDS } from '../../utils/financeMath';
 import TransactionFormModal from './TransactionFormModal';
+import TransactionList from './TransactionList';
+import './transactions.css';
 
 export default function TransactionsView() {
   const {
@@ -78,12 +80,12 @@ export default function TransactionsView() {
   };
 
   return (
-    <>
+    <div className="transactions-view">
       <PageHeading
         title="Transactions"
         subtitle="Record and review your JPY income, expenses, and card payments."
         action={
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="tx-heading-actions">
             <button
               className="btn secondary"
               type="button"
@@ -101,18 +103,23 @@ export default function TransactionsView() {
         }
       />
 
-      <section className="metrics-grid" style={{ marginBottom: 16 }}>
+      <section className="metrics-grid tx-summary" aria-label="Period summary">
         <Metric icon={ArrowDownLeft} label="Period income" value={money(periodIncome)} small={`${filtered.filter((t) => t.kind === 'income').length} entries`} />
         <Metric icon={ArrowUpRight} label="Period expenses" value={money(periodExpense)} small={`${filtered.filter((t) => t.kind === 'expense').length} entries`} />
-        <Metric icon={Scale} label="Period balance" value={money(periodIncome - periodExpense)} small="Income minus expenses" />
+        <Metric accent icon={Scale} label="Period balance" value={money(periodIncome - periodExpense)} small="Income minus expenses" />
       </section>
 
-      <section className="section-card card">
-        <div className="section-toolbar" style={{ flexWrap: 'wrap' }}>
-          <input className="filter-input" type="search" value={search} placeholder="Search by note, category, or account..." aria-label="Search transactions" onChange={(e) => setSearch(e.target.value)} />
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <input className="filter-select" type="month" value={monthFilter} aria-label="Filter by month" onChange={(e) => setMonthFilter(e.target.value)} />
-            {monthFilter && <button className="btn secondary compact" type="button" onClick={() => setMonthFilter('')}>All Months</button>}
+      <section className="section-card card tx-ledger" aria-label="Transaction list">
+        <div className="tx-toolbar">
+          <div className="tx-search">
+            <Search size={16} aria-hidden="true" />
+            <input className="filter-input" type="search" value={search} placeholder="Search by note, category, or account..." aria-label="Search transactions" onChange={(e) => setSearch(e.target.value)} />
+          </div>
+          <div className="tx-filters">
+            <div className="tx-month-filter">
+              <input className="filter-select" type="month" value={monthFilter} aria-label="Filter by month" onChange={(e) => setMonthFilter(e.target.value)} />
+              {monthFilter && <button className="btn secondary compact" type="button" onClick={() => setMonthFilter('')}>All Months</button>}
+            </div>
             <select className="filter-select" value={categoryFilter} aria-label="Filter by category" onChange={(e) => setCategoryFilter(e.target.value)}>
               <option value="all">All Categories</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -143,32 +150,7 @@ export default function TransactionsView() {
             }
           />
         ) : (
-          <div className="table-scroll">
-            <table className="finance-table">
-              <thead>
-                <tr>
-                  <th>Date</th><th>Note</th><th>Category</th><th>Account</th><th>Type</th>
-                  <th className="align-right">Amount</th><th className="align-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((tx) => (
-                  <tr key={tx.id}>
-                    <td>{formatDate(tx.transaction_date)}</td>
-                    <td className="table-strong">{tx.title || tx.note}</td>
-                    <td>{tx.kind === 'card_payment' ? '—' : <span className="neutral-badge">{getCatName(tx)}</span>}</td>
-                    <td>{getTxAccount(tx)}</td>
-                    <td><span className={`type-badge ${tx.kind}`}>{tx.kind === 'card_payment' ? 'Card payment' : tx.kind}</span></td>
-                    <td className="align-right table-strong">{tx.kind === 'card_payment' ? money(tx.amount) : <Amount amount={tx.amount} type={tx.kind} />}</td>
-                    <td className="align-right">
-                      <button className="icon-button" type="button" onClick={() => openEdit(tx)} aria-label={`Edit ${tx.title || tx.note}`}><Pencil size={15} /></button>
-                      <button className="icon-button" type="button" onClick={() => setDeleteTarget(tx)} aria-label={`Delete ${tx.title || tx.note}`}><Trash2 size={15} /></button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <TransactionList transactions={filtered} getCategory={getCatName} getAccount={getTxAccount} onEdit={openEdit} onDelete={setDeleteTarget} />
         )}
       </section>
 
@@ -192,6 +174,6 @@ export default function TransactionsView() {
           </div>
         </Modal>
       )}
-    </>
+    </div>
   );
 }

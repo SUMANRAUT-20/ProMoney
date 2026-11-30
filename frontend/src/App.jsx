@@ -94,7 +94,7 @@ function LandingEntry({ sessionAvailable = false }) {
 
 function RootEntry() {
   const { user, isCheckingSession } = useAuth();
-  if (isCheckingSession) return <p role="status">Checking your session…</p>;
+  if (isCheckingSession) return <p className="loading-state" role="status">Checking your session…</p>;
   return <ResolvedRootEntry signedIn={Boolean(user)} />;
 }
 

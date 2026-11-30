@@ -44,7 +44,7 @@ export function AllocationCard({ plan, closed, busy, onConfirm }) {
       {!plan.proposals.length && <p>Add a target on Savings Goals or check available funds on My Accounts.</p>}
       {closed && <small>Ask for a fresh allocation to review another action.</small>}
       {!!selected && !closed && (
-        <div className="card section-card" aria-label="Confirm allocation">
+        <div className="card confirm-card" aria-label="Confirm allocation">
           <p>{proposalLabel(selected)}?</p>
           <div className="inline-editor">
             <button type="button" className="btn secondary compact" disabled={busy} onClick={() => setSelected(null)}>Cancel</button>

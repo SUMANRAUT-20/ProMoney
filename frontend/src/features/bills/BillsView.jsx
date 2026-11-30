@@ -99,7 +99,7 @@ export default function BillsView() {
       />
 
       <section className="dashboard-metrics" style={{ marginBottom: 16 }}>
-        <Metric icon={Wallet} label="Unpaid bills total" value={money(unpaidTotal)} small="Remaining unpaid" />
+        <Metric accent icon={Wallet} label="Unpaid bills total" value={money(unpaidTotal)} small="Remaining unpaid" />
         <Metric icon={Clock3} label="Due soon (next 7d)" value={dueSoonCount} small="Needs attention soon" />
         <Metric icon={AlertTriangle} label="Overdue" value={overdueCount} small="Past due date" />
         <Metric icon={CheckCircle2} label="Paid" value={paidCount} small="Completed bills" />
@@ -131,10 +131,10 @@ export default function BillsView() {
             {filteredBills.map((bill) => {
               const status = getBillStatus(bill, today);
               return (
-                <div key={bill.id} className="bill-row" style={{ flexWrap: 'wrap' }}>
+                <div key={bill.id} className="bill-row">
                   <div className="bill-icon"><ReceiptText size={18} /></div>
-                  <div style={{ minWidth: 180, flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <div>
+                    <div className="bill-details">
                       <strong>{bill.name}</strong>
                       <span className={`status-pill ${status}`}>{STATUS_LABELS[status]}</span>
                     </div>
@@ -143,8 +143,8 @@ export default function BillsView() {
                       {bill.notes ? ` · ${bill.notes}` : ''}
                     </p>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginLeft: 'auto' }}>
-                    <strong style={{ fontSize: 16, marginRight: 6 }}>{money(bill.amount)}</strong>
+                  <div className="bill-actions">
+                    <strong>{money(bill.amount)}</strong>
                     <button className={`btn compact ${bill.is_paid ? 'secondary' : 'primary'}`} type="button" onClick={() => toggleBillPaid(bill.id)}>
                       <CheckCircle2 size={14} /> {bill.is_paid ? 'Mark Unpaid' : 'Mark as Paid'}
                     </button>

@@ -168,7 +168,7 @@ export default function GoalsView() {
 
       <section className="dashboard-metrics" style={{ marginBottom: 16 }}>
         <Metric icon={Target} label="Total target" value={money(totalTarget)} small={`${goals.length} goals`} />
-        <Metric icon={Wallet} label="Total saved" value={money(totalSaved)} small="Across all goals" />
+        <Metric accent icon={Wallet} label="Total saved" value={money(totalSaved)} small="Across all goals" />
         <Metric icon={TrendingUp} label="Monthly saving pace" value={`${money(monthlyPace)}/mo`} small="Avg income − expenses" />
         <Metric icon={CheckCircle2} label="Completed goals" value={`${completedCount} / ${goals.length}`} small="Targets reached" />
       </section>

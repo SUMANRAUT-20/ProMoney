@@ -33,7 +33,7 @@ function StatementAccountPicker({ statement, group, busy }) {
   }
 
   return (
-    <section className="card labo-statement-review" aria-label={group ? title : 'Choose statement account'}>
+    <section className="card confirm-card labo-statement-review" aria-label={group ? title : 'Choose statement account'}>
       <h3>{title}</h3>
       {!group && <StatementSheetList sheets={statement.sheets} />}
       {statement.accounts.length > 0 && (
@@ -62,8 +62,8 @@ function StatementRow({ row, categories, statement, disabled }) {
   const issue = statementRowError(row);
   const update = (patch) => statement.update(row.id, patch);
   return (
-    <tr>
-      <td>
+    <tr role="row">
+      <td role="cell" data-label="Add">
         <input
           type="checkbox"
           aria-label={`Select ${label}`}
@@ -72,14 +72,14 @@ function StatementRow({ row, categories, statement, disabled }) {
           onChange={(event) => update({ selected: event.target.checked })}
         />
       </td>
-      <td>
+      <td role="cell" data-label="Date">
         <input type="date" aria-label={`Date for ${label}`} value={row.transaction_date}
           disabled={disabled} onChange={(event) => update({ transaction_date: event.target.value })} />
       </td>
-      <td>
+      <td role="cell" data-label="Title">
         <input type="text" aria-label={`Title for ${label}`} value={row.title} maxLength={150}
           disabled={disabled} onChange={(event) => update({ title: event.target.value })} />
-        {issue && <p className="negative small" role="alert">{issue}</p>}
+        {issue && <p className="form-error" role="alert">{issue}</p>}
         {row.possibleDuplicate && <span className="status-pill due_soon">Possible duplicate</span>}
         {row.aiIssues?.length > 0 && (
           <details>
@@ -93,7 +93,7 @@ function StatementRow({ row, categories, statement, disabled }) {
           <span className="status-pill paid">Remembered from last time</span>
         )}
       </td>
-      <td>
+      <td role="cell" data-label="Amount">
         <input type="number" min="1" step="1" inputMode="numeric" aria-label={`Amount for ${label}`} value={row.amount ?? ''}
           disabled={disabled} onChange={(event) => update({ amount: event.target.value })} />
         {row.aiCleaned ? (
@@ -105,14 +105,14 @@ function StatementRow({ row, categories, statement, disabled }) {
           </select>
         ) : <span className="muted small">{row.kind === 'expense' ? 'Expense' : 'Income'}</span>}
       </td>
-      <td>
+      <td role="cell" data-label="Account">
         <select className="filter-select" aria-label={`Account for ${label}`} value={statement.resolveAccountId(row)}
           disabled={disabled} onChange={(event) => update({ account_id: event.target.value })}>
           <option value="" disabled>Choose an account</option>
           {statement.accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
         </select>
       </td>
-      <td>
+      <td role="cell" data-label="Category">
         <select
           className="filter-select"
           aria-label={`Category for ${label}`}
@@ -126,7 +126,7 @@ function StatementRow({ row, categories, statement, disabled }) {
           ))}
         </select>
       </td>
-      <td>
+      <td role="cell" data-label="Note">
         <input type="text" aria-label={`Note for ${label}`} value={row.note} maxLength={255}
           disabled={disabled} onChange={(event) => update({ note: event.target.value })} />
       </td>
@@ -140,7 +140,7 @@ export function StatementReview({ statement, categories, busy }) {
   const selected = statement.rows.filter((row) => row.selected);
   const parsedCount = accountGroups?.reduce((total, group) => total + group.count, 0);
   return (
-    <section className="card labo-statement-review" aria-label="Statement review">
+    <section className="card confirm-card labo-statement-review" aria-label="Statement review">
       <h3>Review statement</h3>
       <StatementSheetList sheets={statement.sheets} />
       {accountGroups && (
@@ -169,9 +169,9 @@ export function StatementReview({ statement, categories, busy }) {
         </label>
       )}
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Statement transactions">
-        <table className="finance-table">
+        <table className="finance-table stack-table" role="table">
           <thead>
-            <tr>
+            <tr role="row">
               <th scope="col">Add</th>
               <th scope="col">Date</th>
               <th scope="col">Title</th>

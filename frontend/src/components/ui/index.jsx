@@ -14,9 +14,9 @@ export function PageHeading({ title, subtitle, action }) {
   );
 }
 
-export function Metric({ icon: Icon, label, value, small }) {
+export function Metric({ icon: Icon, label, value, small, accent = false }) {
   return (
-    <div className="metric card">
+    <div className={accent ? 'metric card card-accent' : 'metric card'}>
       <span className="metric-icon">
         <Icon size={21} />
       </span>
@@ -78,10 +78,10 @@ export function Modal({ title, onClose, inactive = false, children }) {
 export function EmptyState({ icon = '✨', title, description, action }) {
   return (
     <div className="empty-state">
-      <div>{icon}</div>
+      <div className="empty-icon" aria-hidden="true">{icon}</div>
       <h3>{title}</h3>
       {description && <p>{description}</p>}
-      {action && <div style={{ marginTop: 14 }}>{action}</div>}
+      {action && <div className="empty-actions">{action}</div>}
     </div>
   );
 }

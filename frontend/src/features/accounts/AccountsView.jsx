@@ -72,7 +72,7 @@ export default function AccountsView() {
             <span className="neutral-badge">{group.label}</span>
           </div>
           {account.ui_details?.note && <p style={{ marginTop: 8 }}>{account.ui_details.note}</p>}
-          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+          <div className="inline-editor">
             <button className="btn secondary compact" type="button" onClick={() => openAccount("debit", account)}>
               <Pencil size={14} /> Edit
             </button>
@@ -165,7 +165,7 @@ export default function AccountsView() {
           </div>
         )}
         {account.ui_details?.note && <p>{account.ui_details.note}</p>}
-        <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+        <div className="inline-editor">
           <button className="btn secondary compact" type="button" onClick={() => openAccount(group.id, account)}>
             <Pencil size={14} /> Edit
           </button>
@@ -198,15 +198,12 @@ export default function AccountsView() {
       />
 
       <section className="metrics-grid" aria-label="Accounts summary" style={{ marginBottom: 14 }}>
-        <Metric icon={Wallet} label="Money you hold" value={money(held)} />
+        <Metric accent icon={Wallet} label="Money you hold" value={money(held)} />
         <Metric icon={CreditCard} label="Money you owe" value={money(owed)} small="Credit card balances" />
         <Metric icon={Scale} label="Net balance" value={money(net)} small="Matches Home total" />
       </section>
 
-      <section
-        aria-label="Account groups"
-        style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: 10, marginBottom: 16 }}
-      >
+      <section className="account-groups" aria-label="Account groups">
         {accountGroups.map((group) => {
           const count = accounts.filter((a) => accountGroup(a).id === group.id).length;
           return (
@@ -215,7 +212,6 @@ export default function AccountsView() {
               key={group.id}
               type="button"
               onClick={() => setSelectedGroup(group)}
-              style={{ minHeight: 54, whiteSpace: "normal" }}
             >
               {group.label} · {count}
             </button>

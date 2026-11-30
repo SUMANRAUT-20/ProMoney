@@ -1,21 +1,9 @@
 .labo-statement-review {
-  flex-shrink: 0;
-  padding: 14px;
-  margin-block: 10px;
-  border-color: var(--green);
+  margin-block: var(--space-2);
 }
 
 .labo-statement-review .table-scroll {
   max-height: 22rem;
-}
-
-.labo-statement-review td input:not([type="checkbox"]),
-.labo-statement-review td select {
-  min-width: 8rem;
-}
-
-.labo-statement-review td input[type="text"] {
-  min-width: 12rem;
 }
 
 .labo-statement-review .status-pill {
@@ -34,8 +22,15 @@
 .labo-statement-account {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
+}
+
+@media (max-width: 620px) {
+  .labo-statement-review .table-scroll { max-height: none; }
+  .labo-statement-review .stack-table td { grid-template-columns: minmax(0, 1fr); }
+  .labo-statement-review .stack-table td::before { font-size: var(--type-sm); }
 }
 
 .labo-statement-actions {

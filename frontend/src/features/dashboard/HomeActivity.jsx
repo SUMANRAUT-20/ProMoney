@@ -12,7 +12,7 @@ export function AccountRows({ accounts }) {
     <div className="recent-list">
       {accounts.map((account) => (
         <div className="recent-row" key={account.id}>
-          <span className="home-account-icon" aria-hidden="true"><Wallet size={16} /></span>
+          <span className="icon-tile" aria-hidden="true"><Wallet size={16} /></span>
           <div>
             <strong>{account.name}</strong>
             <small>{account.kind}</small>
@@ -45,7 +45,7 @@ export function SpendingActivity({ series }) {
     <section className="section-card card home-activity" aria-labelledby="home-activity-title">
       <div className="section-title">
         <h2 id="home-activity-title">Spending Activity</h2>
-        <span className="home-account-icon" aria-hidden="true"><ChartNoAxesColumn size={17} /></span>
+        <span className="icon-tile" aria-hidden="true"><ChartNoAxesColumn size={17} /></span>
       </div>
       <p className="muted small">Net expenses by recorded month</p>
       {series.length === 0 ? (

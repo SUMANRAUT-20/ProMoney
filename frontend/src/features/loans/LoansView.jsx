@@ -6,7 +6,7 @@ import { money } from '../../utils/formatters';
 
 function PayoffResult({ label, result }) {
   return (
-    <section className="section-card card">
+    <section className="section-card card loan-result">
       <h3>{label}</h3>
       <p>Payment priority: {result.priority.join(' → ')}</p>
       {result.months === null ? <p>The plan does not pay off all debts within the projection.</p> : (
@@ -22,7 +22,7 @@ function PayoffResult({ label, result }) {
 
 function DebtFields({ debt, busy }) {
   return (
-    <fieldset className="form-row">
+    <fieldset className="form-row loan-terms">
       <legend>{debt.name} · {money(debt.balance)} owed</legend>
       <label>Annual interest rate (APR %)
         <input name={`apr-${debt.id}`} type="number" min="0" max="1000" step="any"
@@ -76,13 +76,13 @@ export default function LoansView() {
   return (
     <>
       <PageHeading title="Loans" subtitle="Review credit card and loan balances and compare payoff strategies." />
-      {error && <p role="alert">{error}</p>}
-      {!debts && !error && <p role="status">Loading loans…</p>}
-      {debts?.length === 0 && <p>Add a liability account on <Link to="/my-accounts">My Accounts</Link> to see it here.</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {!debts && !error && <p className="loading-state" role="status">Loading loans…</p>}
+      {debts?.length === 0 && <p className="section-card card">Add a liability account on <Link className="text-action" to="/my-accounts">My Accounts</Link> to see it here.</p>}
       {debts?.length > 0 && (
         <section className="section-card card">
           <h2>Liability accounts</h2>
-          <ul>
+          <ul className="loan-list">
             {debts.map((debt) => <li key={debt.id}>{debt.name} · {money(debt.balance)} owed ·
               {' '}{debt.apr === null ? 'APR unknown' : `${debt.apr}% APR`} ·
               {' '}{debt.monthlyPayment === null ? 'Monthly payment unknown' : `${money(debt.monthlyPayment)} per month`}</li>)}

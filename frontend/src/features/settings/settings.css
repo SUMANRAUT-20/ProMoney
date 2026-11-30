@@ -1,69 +1,23 @@
-/* Settings & Preferences — feature-local styles (Arpan, Settings).
-   Layout rows come from the shared .settings-card / .setting-row /
-   .segmented classes in styles.css; only form controls live here. */
-
 .settings-control {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .settings-select,
 .settings-input {
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 12px;
   min-width: 210px;
-}
-
-.settings-select:focus,
-.settings-input:focus {
-  outline: 2px solid var(--green);
-  outline-offset: 1px;
-}
-
-.settings-button {
-  background: var(--green);
-  color: #fff;
-  border: 0;
-  border-radius: 8px;
-  padding: 8px 16px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.settings-button:hover {
-  background: var(--green-dark);
-}
-
-.settings-button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.settings-button-secondary {
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-
-.settings-button-secondary:hover {
-  background: var(--surface-alt);
-  opacity: 0.85;
+  width: auto;
 }
 
 .settings-upload-button {
   cursor: pointer;
-  display: inline-block;
 }
 
 .settings-avatar-preview {
   width: 40px;
   height: 40px;
-  font-size: 14px;
+  font-size: var(--type-base);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -79,15 +33,15 @@
 .settings-stack {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2);
   align-items: flex-end;
 }
 
 .settings-field {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 12px;
+  gap: var(--space-2);
+  font-size: var(--type-sm);
 }
 
 .settings-field label {
@@ -97,28 +51,27 @@
 }
 
 .settings-message {
-  font-size: 12px;
-  margin-top: 10px;
+  font-size: var(--type-sm);
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
 }
 
 .settings-message.success {
-  color: var(--green);
+  background: var(--mint-soft);
+  color: var(--green-dark);
 }
 
 .settings-message.error {
+  background: var(--red-soft);
   color: var(--red);
 }
 
 .settings-readonly {
-  font-size: 12px;
+  font-size: var(--type-sm);
   color: var(--muted);
 }
 
-/* Responsive — phones (2026-11-10). This file previously had no
-   media queries: the 210px-minimum controls and 130px right-aligned
-   labels could not fit a narrow screen next to the row label.
-   The matching .setting-row stacking rule lives in styles.css
-   (Responsive Hardening section). */
 @media (max-width: 650px) {
   .settings-select,
   .settings-input {

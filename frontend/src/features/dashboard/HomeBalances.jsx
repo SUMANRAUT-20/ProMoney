@@ -8,7 +8,7 @@ export function MoneyCard({ balance }) {
 
   return (
     <section
-      className="section-card card home-tap-card home-money"
+      className="section-card card card-accent home-tap-card home-money"
       aria-label="Money you hold"
       onClick={() => setShowMoneyProof((v) => !v)}
     >

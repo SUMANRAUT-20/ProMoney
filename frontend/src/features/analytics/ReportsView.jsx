@@ -11,8 +11,8 @@ function SavingsGrowthSvg({ series }) {
   const minVal = Math.min(0, ...values);
   const maxVal = Math.max(1, ...values);
   const span = Math.max(1, maxVal - minVal);
-  const left = 54;
-  const right = 576;
+  const left = 64;
+  const right = Math.max(576, left + (series.length - 1) * 116);
   const top = 30;
   const bottom = 166;
 
@@ -23,19 +23,21 @@ function SavingsGrowthSvg({ series }) {
   };
 
   const points = series.map(toPoint);
+  const latest = points.at(-1);
   const zeroY = Math.round(bottom - ((0 - minVal) / span) * (bottom - top));
   const polylinePoints = points.map((p) => `${p.x},${p.y}`).join(' ');
 
   return (
-    <svg viewBox="0 0 620 205" width="100%" role="img" aria-label="Cumulative savings growth across months">
+    <svg className="report-savings-plot" viewBox={`0 0 ${right + 64} 205`} width="100%" role="img" aria-label="Cumulative savings growth across months">
       <line x1={left} y1={top} x2={right} y2={top} stroke="var(--border)" strokeDasharray="4 4" />
       <line x1={left} y1={zeroY} x2={right} y2={zeroY} stroke="var(--border)" />
+      {latest && <line x1={latest.x} y1={top} x2={latest.x} y2={bottom} stroke="var(--border-accent)" strokeDasharray="4 4" />}
       {points.length > 1 && (
         <polyline fill="none" stroke="var(--green)" strokeWidth="3" strokeLinejoin="round" points={polylinePoints} />
       )}
       {points.map((p) => (
         <g key={p.month}>
-          <circle cx={p.x} cy={p.y} r="5" fill="var(--green)" />
+          <circle cx={p.x} cy={p.y} r={p === latest ? 6 : 4} fill="var(--green)" stroke="var(--surface)" strokeWidth="2" />
           <text x={p.x} y={Math.max(16, p.y - 10)} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
             {money(p.cumulative)}
           </text>
@@ -83,10 +85,11 @@ export default function ReportsView() {
           </label>
         }
       />
-      <p className="muted small">Want this explained? <Link to="/labo">Ask Nidhi</Link></p>
+      <p className="muted small">Want this explained? <Link className="text-action" to="/labo">Ask Nidhi</Link></p>
 
       <section className="dashboard-metrics" style={{ marginBottom: 16 }}>
         <Metric
+          accent
           icon={PiggyBank}
           label="Total saved (all months)"
           value={money(totalSaved)}
@@ -132,10 +135,10 @@ export default function ReportsView() {
           ) : (
             <>
               <SavingsGrowthSvg series={series} />
-              <div className="table-scroll" style={{ marginTop: 10 }}>
-                <table className="finance-table" style={{ minWidth: 440 }}>
+              <div className="report-series">
+                <table className="finance-table stack-table" role="table">
                   <thead>
-                    <tr>
+                    <tr role="row">
                       <th>Month</th>
                       <th className="align-right">Income</th>
                       <th className="align-right">Expenses</th>
@@ -145,12 +148,12 @@ export default function ReportsView() {
                   </thead>
                   <tbody>
                     {series.map((row) => (
-                      <tr key={row.month}>
-                        <td className="table-strong">{formatMonth(row.month)}</td>
-                        <td className="align-right positive">{money(row.income)}</td>
-                        <td className="align-right negative">{money(row.expense)}</td>
-                        <td className={`align-right ${row.net >= 0 ? 'positive' : 'negative'}`}>{money(row.net)}</td>
-                        <td className="align-right table-strong">{money(row.cumulative)}</td>
+                      <tr role="row" key={row.month}>
+                        <td role="cell" data-label="Month" className="table-strong">{formatMonth(row.month)}</td>
+                        <td role="cell" data-label="Income" className="align-right positive">{money(row.income)}</td>
+                        <td role="cell" data-label="Expenses" className="align-right negative">{money(row.expense)}</td>
+                        <td role="cell" data-label="Monthly Saved" className={`align-right ${row.net >= 0 ? 'positive' : 'negative'}`}>{money(row.net)}</td>
+                        <td role="cell" data-label="Cumulative" className="align-right table-strong">{money(row.cumulative)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -177,10 +180,10 @@ export default function ReportsView() {
               }
             />
           ) : (
-            <div style={{ display: 'grid', gap: 14 }}>
+            <div className="report-category-list">
               {breakdown.items.map((cat) => (
                 <div key={cat.id}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, fontSize: 12 }}>
+                  <div className="report-category-row">
                     <strong>{cat.name}</strong>
                     <span>
                       {money(cat.amount)} <span className="muted">({cat.percent}%)</span>

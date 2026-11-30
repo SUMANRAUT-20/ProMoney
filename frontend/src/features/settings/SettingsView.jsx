@@ -324,7 +324,7 @@ export default function SettingsView() {
               <div className="muted small">Warn when a category&apos;s remaining budget falls to or below this % (default 20%).</div>
             </div>
             <input
-              className="settings-input"
+              className="filter-input settings-input"
               type="number"
               min="1"
               max="100"
@@ -341,7 +341,7 @@ export default function SettingsView() {
               <div className="muted small">Warn on Home when a bill is due within N days (default 3 days).</div>
             </div>
             <input
-              className="settings-input"
+              className="filter-input settings-input"
               type="number"
               min="0"
               max="30"
@@ -358,7 +358,7 @@ export default function SettingsView() {
               <div className="muted small">Untouchable JPY kept out of safe-to-spend (default ¥0).</div>
             </div>
             <input
-              className="settings-input"
+              className="filter-input settings-input"
               type="number"
               min="0"
               step="1000"
@@ -374,7 +374,7 @@ export default function SettingsView() {
               <div className="muted small">Day income usually arrives (1–31, e.g. 25th).</div>
             </div>
             <input
-              className="settings-input"
+              className="filter-input settings-input"
               type="number"
               min="1"
               max="31"
@@ -392,7 +392,7 @@ export default function SettingsView() {
               <div className="muted small">If blank, the engine uses recorded income only and says so.</div>
             </div>
             <input
-              className="settings-input"
+              className="filter-input settings-input"
               type="number"
               min="0"
               step="1000"
@@ -418,7 +418,7 @@ export default function SettingsView() {
                       <label className="small">
                         Close day{' '}
                         <input
-                          className="settings-input"
+                          className="filter-input settings-input"
                           style={{ minWidth: 64, width: 64 }}
                           type="number"
                           min="1"
@@ -430,7 +430,7 @@ export default function SettingsView() {
                       <label className="small">
                         Pay day{' '}
                         <input
-                          className="settings-input"
+                          className="filter-input settings-input"
                           style={{ minWidth: 64, width: 64 }}
                           type="number"
                           min="1"
@@ -472,7 +472,7 @@ export default function SettingsView() {
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-            <button type="submit" className="settings-button">
+            <button type="submit" className="btn primary">
               Save Engine Rules
             </button>
           </div>
@@ -512,7 +512,7 @@ export default function SettingsView() {
         <div className="setting-row">
           <span>Base Currency</span>
           <select
-            className="settings-select"
+            className="filter-select settings-select"
             aria-label="Base currency"
             value={preferences.currency}
             onChange={(event) => {
@@ -531,7 +531,7 @@ export default function SettingsView() {
         <div className="setting-row">
           <span>Calendar &amp; Date Format</span>
           <select
-            className="settings-select"
+            className="filter-select settings-select"
             aria-label="Date format"
             value={preferences.date_format}
             onChange={(event) => {
@@ -571,12 +571,12 @@ export default function SettingsView() {
                   .toUpperCase()
               )}
             </span>
-            <label className="settings-button settings-upload-button">
+            <label className="btn primary settings-upload-button">
               Upload photo
               <input type="file" accept="image/*" hidden onChange={saveAvatarFile} />
             </label>
             {avatarUrl && (
-              <button type="button" className="settings-button settings-button-secondary" onClick={removeAvatar}>
+              <button type="button" className="btn secondary" onClick={removeAvatar}>
                 Remove
               </button>
             )}
@@ -592,13 +592,13 @@ export default function SettingsView() {
             <span>Display Name</span>
             <div className="settings-control">
               <input
-                className="settings-input"
+                className="filter-input settings-input"
                 value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
                 maxLength={100}
                 aria-label="Display name"
               />
-              <button className="settings-button" type="submit" disabled={savingProfile || !displayName.trim()}>
+              <button className="btn primary" type="submit" disabled={savingProfile || !displayName.trim()}>
                 Save
               </button>
             </div>
@@ -641,7 +641,7 @@ export default function SettingsView() {
                   <label htmlFor="settings-current-password">Current password</label>
                   <input
                     id="settings-current-password"
-                    className="settings-input"
+                    className="filter-input settings-input"
                     type="password"
                     value={currentPassword}
                     onChange={(event) => setCurrentPassword(event.target.value)}
@@ -652,7 +652,7 @@ export default function SettingsView() {
                   <label htmlFor="settings-new-password">New password</label>
                   <input
                     id="settings-new-password"
-                    className="settings-input"
+                    className="filter-input settings-input"
                     type="password"
                     value={newPassword}
                     onChange={(event) => setNewPassword(event.target.value)}
@@ -663,7 +663,7 @@ export default function SettingsView() {
                   <label htmlFor="settings-confirm-password">Confirm new password</label>
                   <input
                     id="settings-confirm-password"
-                    className="settings-input"
+                    className="filter-input settings-input"
                     type="password"
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
@@ -671,7 +671,7 @@ export default function SettingsView() {
                   />
                 </div>
                 <button
-                  className="settings-button"
+                  className="btn primary"
                   type="submit"
                   disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword}
                 >

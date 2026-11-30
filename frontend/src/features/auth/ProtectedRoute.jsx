@@ -23,7 +23,7 @@ export default function ProtectedRoute({ children }) {
   if (isCheckingSession) {
     return (
       <main className="content" aria-live="polite">
-        <p className="muted">Checking your session…</p>
+        <p className="loading-state">Checking your session…</p>
       </main>
     );
   }

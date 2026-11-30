@@ -1,30 +1,11 @@
-@font-face {
-  font-family: "ProMoney Landing Manrope";
-  src: url("./manrope-latin.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-}
-
 .landing-root {
-  --landing-intro: #f7f9f2;
-  --landing-paper: #fff;
-  --landing-ink: #15281e;
-  --landing-muted: #476052;
-  --landing-border: #d1ddd0;
-  --landing-forest: #123a2e;
-  --landing-forest-hover: #205942;
-  --landing-field: #e8efdf;
-  --landing-accent: #deed91;
-  --landing-focus: #217552;
-  --landing-ease: cubic-bezier(.22, 1, .36, 1);
   min-height: 100vh;
   padding-top: 24px;
   background: var(--landing-intro);
   color: var(--landing-ink);
   color-scheme: light;
-  font-family: "ProMoney Landing Manrope", sans-serif;
-  font-size: 16px;
+  font-family: var(--font-ui);
+  font-size: var(--type-lead);
   line-height: 1.5;
   --text: var(--landing-ink);
   --muted: var(--landing-muted);

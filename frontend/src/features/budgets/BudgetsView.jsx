@@ -126,7 +126,7 @@ export default function BudgetsView() {
         </div>
       </section>
 
-      <section className="budget-overview card">
+      <section className="budget-overview card card-accent">
         <div>
           <span className="eyebrow">MONTHLY BUDGET OVERVIEW · {formatMonth(selectedMonth)}</span>
           <h2>

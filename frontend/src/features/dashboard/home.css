@@ -4,7 +4,7 @@
 
 .home-grid {
   display: grid;
-  gap: 16px;
+  gap: var(--space-4);
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -47,11 +47,6 @@
   border-color: var(--green);
 }
 
-.home-grid > .home-money {
-  background: var(--mint-soft);
-  border-color: color-mix(in srgb, var(--green) 23%, var(--border));
-}
-
 .home-card-head {
   display: flex;
   align-items: center;
@@ -67,7 +62,7 @@
 }
 
 .home-big-amount {
-  font-size: 32px;
+  font-size: var(--type-hero);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
@@ -84,8 +79,8 @@
 .home-sublines {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  font-size: 12.5px;
+  gap: var(--space-3);
+  font-size: var(--type-sm);
   color: var(--muted);
   padding-top: 12px;
   border-top: 1px solid var(--border);
@@ -162,7 +157,7 @@
 }
 
 .home-bill-item.overdue {
-  background: rgba(196, 56, 56, 0.08);
+  background: var(--red-soft);
   border-color: var(--red);
 }
 
@@ -209,14 +204,14 @@
 }
 
 .home-warning-item.danger {
-  background: rgba(196, 56, 56, 0.09);
+  background: var(--red-soft);
   border-color: var(--red);
   color: var(--red);
 }
 
 .home-warning-item.warning {
-  background: rgba(217, 130, 43, 0.1);
-  border-color: #d9822b;
+  background: var(--warning-soft);
+  border-color: var(--warning);
 }
 
 .home-goals-rings-grid {
@@ -260,17 +255,6 @@
   font-size: 13px;
 }
 
-.home-account-icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--mint-soft);
-  color: var(--green);
-  flex-shrink: 0;
-}
-
 .home-activity { display: flex; flex-direction: column; }
 .home-grid .home-activity .section-title { margin-bottom: 0; }
 .home-activity-empty { margin: 24px 0 0; }
@@ -297,7 +281,7 @@
 .home-activity-label strong { color: var(--text); }
 
 @container (max-width: 480px) {
-  .home-grid { gap: 12px; }
-  .home-grid > .section-card { padding: 16px; }
+  .home-grid { gap: var(--space-3); }
+  .home-grid > .section-card { padding: var(--space-4); }
   .home-big-amount { font-size: 29px; }
 }

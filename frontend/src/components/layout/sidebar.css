@@ -45,17 +45,17 @@
   align-items: center;
   justify-content: center;
   padding: 2px 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.4px;
   background: var(--green);
-  color: #fff;
+  color: var(--paper);
   line-height: 1.2;
 }
 
 .nav-item.active .nav-ai-badge {
-  background: #fff;
+  background: var(--surface);
   color: var(--green-dark);
 }
 
@@ -70,15 +70,6 @@
 
   .side-layer:not(.show) .nav-item > span {
     display: none;
-  }
-
-  .side-layer:not(.show) .nav-item > span.nav-ai-badge {
-    display: inline-flex;
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    padding: 1px 4px;
-    font-size: 8px;
   }
 
   .side-layer:not(.show) .nav-group-chevron {
@@ -135,7 +126,7 @@
   padding: 6px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
 }
 
 .sidebar-profile-menu .nav-item {
