@@ -1,8 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from '../../context/AuthContext';
 import { authFailure } from '../auth/authValidation';
-import HomeDemo from './demo/HomeDemo';
+
+// Lazy: the demo kit is the heaviest part of the landing page; the
+// hero copy paints first and the phone demo streams in after.
+const HomeDemo = lazy(() => import('./demo/HomeDemo'));
 import HeroSatellites from './HeroSatellites';
 import LandingLogin from './LandingLogin';
 import { FAQ, NidhiTeaser, ProofStrip, Statement, StatBand, Tagline, UseCases } from './LandingContent';
@@ -32,7 +35,9 @@ function Hero({ demo }) {
       </div>
       <div className="landing-hero-scene">
         <HeroSatellites />
-        <HomeDemo />
+        <Suspense fallback={null}>
+          <HomeDemo />
+        </Suspense>
       </div>
     </section>
   );
@@ -53,6 +58,7 @@ function FinalCall({ demo }) {
 
 export default function LandingPage({ sessionAvailable }) {
   const [loginOpen, setLoginOpen] = useState(false);
+  const [loginSignup, setLoginSignup] = useState(false);
   const [demo, setDemo] = useState(null);
   const page = useRef(null);
   const demoPending = Boolean(demo && !demo.error);
@@ -67,7 +73,7 @@ export default function LandingPage({ sessionAvailable }) {
   );
   const authActions = (
     <>
-      {loginOpen && <LandingLogin onClose={() => setLoginOpen(false)} />}
+      {loginOpen && <LandingLogin signup={loginSignup} onClose={() => setLoginOpen(false)} />}
       {demoPending && <DemoEntry onError={(error) => setDemo({ ...demo, error: authFailure(error) })} />}
     </>
   );
@@ -98,9 +104,10 @@ export default function LandingPage({ sessionAvailable }) {
     <div className="landing-root" ref={page}>
       <a className="landing-skip" href="#landing-content">Skip to content</a>
       <header className="landing-header landing-shell">
-        <span className="landing-brand"><img src="/promoney-symbol.webp" width="32" height="32" alt="" /> ProMoney</span>
-        <nav aria-label="Landing navigation">
-          <button className="landing-login-link" type="button" disabled={demoPending} onClick={() => setLoginOpen(true)}>Log in <span aria-hidden="true">↗</span></button>
+        <span className="landing-brand"><img src="/promoney-symbol.webp" width="68" height="68" alt="" /> ProMoney</span>
+        <nav className="landing-nav" aria-label="Landing navigation">
+          <button className="landing-login-link" type="button" disabled={demoPending} onClick={() => { setLoginSignup(false); setLoginOpen(true); }}>Log in <span aria-hidden="true">↗</span></button>
+          <button className="landing-signup-btn" type="button" disabled={demoPending} onClick={() => { setLoginSignup(true); setLoginOpen(true); }}>Sign up</button>
         </nav>
       </header>
       <main id="landing-content" tabIndex={-1}>

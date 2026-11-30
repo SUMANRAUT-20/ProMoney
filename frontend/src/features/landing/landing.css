@@ -28,19 +28,16 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 8px 16px;
-  border: 1px solid var(--landing-border);
-  border-radius: 16px;
-  background: #ffffffc9;
-  backdrop-filter: blur(12px);
+  padding: 10px 8px;
 }
-.landing-root .landing-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; letter-spacing: -.025em; }
+.landing-root .landing-brand { display: inline-flex; align-items: center; gap: 14px; font-size: clamp(30px, 5vw, 44px); font-weight: 800; letter-spacing: -.03em; }
+.landing-root .landing-nav { display: flex; align-items: center; gap: 12px; font-size: 20px; }
 .landing-root .landing-brand > img {
   flex: none;
   padding: 2px;
   object-fit: contain;
 }
-.landing-root :is(.landing-demo-link, .landing-login-link) {
+.landing-root :is(.landing-demo-link, .landing-login-link, .landing-signup-btn) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -60,8 +57,10 @@
 }
 .landing-root .landing-demo-link { background: var(--landing-forest); color: var(--landing-paper); }
 .landing-root .landing-demo-link:hover { background: var(--landing-forest-hover); }
+.landing-root .landing-signup-btn { background: var(--landing-forest); color: var(--landing-paper); padding: 12px 28px; border-radius: 10px; }
+.landing-root .landing-signup-btn:hover { background: var(--landing-forest-hover); }
 .landing-root .landing-login-link:hover { background: var(--landing-field); }
-.landing-root :is(.landing-demo-link, .landing-login-link):active { transform: scale(.98); }
+.landing-root :is(.landing-demo-link, .landing-login-link, .landing-signup-btn):active { transform: scale(.98); }
 
 .landing-root .landing-hero {
   padding-top: 64px;
@@ -93,5 +92,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-root :is(.landing-demo-link, .landing-login-link) { transition: none; }
+  .landing-root :is(.landing-demo-link, .landing-login-link, .landing-signup-btn) { transition: none; }
 }

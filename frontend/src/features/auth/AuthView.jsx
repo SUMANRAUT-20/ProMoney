@@ -4,7 +4,7 @@ import AuthForm from './AuthForm';
 import './auth.css';
 
 export default function AuthView({ signup = false, onClose }) {
-  const [modalSignup, setModalSignup] = useState(false);
+  const [modalSignup, setModalSignup] = useState(signup);
   const location = useLocation();
   const creating = onClose ? modalSignup : signup;
   const Heading = onClose ? 'h2' : 'h1';

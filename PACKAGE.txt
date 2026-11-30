@@ -1,0 +1,9 @@
+PACKAGE: promoney-landing-header-signup-2026-11-30 (supersedes promoney-landing-header-2026-11-30)
+BASE: main 1b8e70d + settings port + home-calendar-export + light-dark-only + forgot-password-cleanup + ponytail-fixes + duplicates-removed (chore/cleanup)
+BUILT: 2026-11-30
+FILES:
+FIX.md
+frontend/src/features/auth/AuthView.jsx
+frontend/src/features/landing/LandingLogin.jsx
+frontend/src/features/landing/LandingPage.jsx
+frontend/src/features/landing/landing.css
