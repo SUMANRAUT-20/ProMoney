@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import AuthView from '../auth/AuthView';
 import './landingLogin.css';
 
-export default function LandingLogin({ onClose }) {
+export default function LandingLogin({ onClose, signup = false }) {
   const dialogRef = useRef(null);
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -19,7 +19,7 @@ export default function LandingLogin({ onClose }) {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
     >
-      <AuthView onClose={() => dialogRef.current.close()} />
+      <AuthView signup={signup} onClose={() => dialogRef.current.close()} />
     </dialog>
   );
 }
