@@ -100,10 +100,20 @@ export function AuthProvider({ children }) {
   );
 
   const register = useCallback(
-    async ({ display_name, email, password }) => {
-      const payload = await apiClient.register({ display_name, email, password });
+    async ({ display_name, email, password, gender, date_of_birth }) => {
+      const payload = await apiClient.register({ display_name, email, password, gender, date_of_birth });
       saveSession(payload.data);
       return payload.data.user;
+    },
+    [saveSession]
+  );
+
+  // QR login: the status poll returns the same { token, user } shape
+  // as a password login once the phone approves — adopt it as-is.
+  const adoptSession = useCallback(
+    (data) => {
+      saveSession(data);
+      return data.user;
     },
     [saveSession]
   );
@@ -161,13 +171,14 @@ export function AuthProvider({ children }) {
       isCheckingSession,
       login,
       register,
+      adoptSession,
       loginWithGoogle,
       loginDemo,
       logout,
       logoutAll,
       updateUser,
     }),
-    [user, isCheckingSession, login, register, loginWithGoogle, loginDemo, logout, logoutAll, updateUser]
+    [user, isCheckingSession, login, register, adoptSession, loginWithGoogle, loginDemo, logout, logoutAll, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

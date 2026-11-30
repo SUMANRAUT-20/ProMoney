@@ -49,6 +49,30 @@ export const apiClient = {
     return request('/auth/login', { method: 'POST', body: JSON.stringify(body) });
   },
 
+  // QR login: start a code, poll its status, read a code's state
+  // (phone approve page), and approve a code (logged-in phone).
+  async qrStart() {
+    return request('/auth/qr/start', { method: 'POST', body: JSON.stringify({}) });
+  },
+  async qrStatus(codeId, pollSecret) {
+    const q = `code_id=${encodeURIComponent(codeId)}&poll_secret=${encodeURIComponent(pollSecret)}`;
+    return request(`/auth/qr/status?${q}`, { method: 'GET' });
+  },
+  async qrInfo(codeId) {
+    return request(`/auth/qr/info?code_id=${encodeURIComponent(codeId)}`, { method: 'GET' });
+  },
+  async qrApprove(codeId) {
+    return request('/auth/qr/approve', { method: 'POST', body: JSON.stringify({ code_id: codeId }) });
+  },
+
+  // Forgot password: request an emailed one-time code, then reset.
+  async passwordForgot(body) {
+    return request('/auth/password/forgot', { method: 'POST', body: JSON.stringify(body) });
+  },
+  async passwordReset(body) {
+    return request('/auth/password/reset', { method: 'POST', body: JSON.stringify(body) });
+  },
+
   async logout() {
     return request('/auth/logout', { method: 'POST' });
   },
@@ -89,6 +113,7 @@ export const apiClient = {
   async calculateLoanPayoff(body) {
     return request('/labo/loans', { method: 'POST', body: JSON.stringify(body) });
   },
+
 
   async laboScan(body) {
     return request('/labo/scan', { method: 'POST', body: JSON.stringify(body) });
@@ -134,6 +159,10 @@ export const apiClient = {
 
   async changePassword(body) {
     return request('/settings/password', { method: 'PUT', body: JSON.stringify(body) });
+  },
+
+  async deleteAccount(body) {
+    return request('/settings/account', { method: 'DELETE', body: JSON.stringify(body) });
   },
 
   async updateAvatar(body) {

@@ -1,0 +1,357 @@
+/* Theme variable blocks ported with the Settings stack:
+   FinanceContext sets data-theme on <html>; each block
+   re-skins the app variables for that theme. */
+
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --body: #111b18;
+  --surface: #1b2924;
+  --surface-alt: #21342c;
+  --text: #eef6f1;
+  --muted: #a3b5ab;
+  --border: #31443b;
+  --green: #47c892;
+  --green-dark: #2ba976;
+  --mint: #243f31;
+  --mint-soft: #1d352b;
+  --red: #f18c80;
+  --shadow: none;
+}
+
+
+:root[data-theme="dark"] .goal-feature { background: linear-gradient(110deg, var(--mint-soft), var(--surface)); }
+
+
+:root[data-theme="dark"] .goal-feature > span:not(.feature-watermark) { color: var(--muted); }
+
+
+:root[data-theme="dark"] .progress-track { background: #405147; }
+
+
+:root[data-theme="dark"] .type-badge.expense { background: #47332a; color: #f3c19d; }
+
+
+:root[data-theme="dark"] .status-banner.danger { background: #3b2222; border-color: #663838; }
+
+
+:root[data-theme="dark"] .status-pill.overdue { background: #3b2222; color: var(--red); }
+
+
+:root[data-theme="dark"] .status-pill.due_soon { background: #42331d; color: #f3c677; }
+
+
+
+/* Design themes (feat/themes): Board, Paper, Midnight Flat.
+   Blue is the primary colour, green is the accent. Each block re-points
+   the shared variables above; a few overrides below split the roles the
+   variables entangle: --green/--green-dark carry the primary (blue),
+   while income/positive elements are pinned back to the accent green.
+   Values follow the approved Canva design (ProMoney UI/UX Themes).
+   Default stays light (repo rule); themes are per-account opt-in. */
+:root[data-theme="board"] {
+  --body: #eaf1fc;
+  --surface: #ffffff;
+  --surface-alt: #eef3fd;
+  --text: #12233d;
+  --muted: #64748f;
+  --border: #d5e1f5;
+  --green: #2563eb;
+  --green-dark: #1d4ed8;
+  --mint: #dbe7fd;
+  --mint-soft: #eef3fd;
+  --red: #cf4b4b;
+  --shadow: 0 3px 18px rgba(18, 35, 61, .05);
+}
+
+
+:root[data-theme="paper"] {
+  --body: #faf9f6;
+  --surface: #fffdf9;
+  --surface-alt: #f4efe3;
+  --text: #1d1a16;
+  --muted: #7c7462;
+  --border: #e2dac6;
+  --green: #2563eb;
+  --green-dark: #1d4ed8;
+  --mint: #dfe9fb;
+  --mint-soft: #f3efe4;
+  --red: #b4453c;
+  --shadow: 0 3px 18px rgba(29, 26, 22, .04);
+}
+
+
+:root[data-theme="midnight"] {
+  color-scheme: dark;
+  --body: #10151b;
+  --surface: #1a222c;
+  --surface-alt: #131a21;
+  --text: #e8edf2;
+  --muted: #7d8894;
+  --border: #2b3644;
+  --green: #5b93f5;
+  --green-dark: #8fb4f8;
+  --mint: #1d3557;
+  --mint-soft: #182a45;
+  --red: #e0655f;
+  --shadow: none;
+}
+
+
+/* Primary actions and brand mark take the blue in all three themes. */
+:root[data-theme="board"] .btn.primary, :root[data-theme="paper"] .btn.primary, :root[data-theme="midnight"] .btn.primary { background: #2563eb; border-color: #2563eb; }
+
+
+:root[data-theme="board"] .btn.primary:hover, :root[data-theme="paper"] .btn.primary:hover, :root[data-theme="midnight"] .btn.primary:hover { background: #1d4ed8; }
+
+
+:root[data-theme="board"] .brand-logo, :root[data-theme="paper"] .brand-logo, :root[data-theme="midnight"] .brand-logo { background: #2563eb; box-shadow: none; }
+
+
+:root[data-theme="board"] :focus-visible, :root[data-theme="paper"] :focus-visible, :root[data-theme="midnight"] :focus-visible { outline-color: #93b8f8; }
+
+
+/* Accent green stays on income / positive elements. */
+:root[data-theme="board"] .positive, :root[data-theme="paper"] .positive { color: #0b8554; }
+
+
+:root[data-theme="midnight"] .positive { color: #4da871; }
+
+
+:root[data-theme="board"] .type-badge.income, :root[data-theme="paper"] .type-badge.income { background: #e0f4e9; color: #0a6e46; }
+
+
+:root[data-theme="midnight"] .type-badge.income { background: #16241b; color: #4da871; }
+
+
+:root[data-theme="board"] .transaction-dot.income, :root[data-theme="paper"] .transaction-dot.income { background: #eef8f2; color: #0b8554; }
+
+
+:root[data-theme="midnight"] .transaction-dot.income { background: #16241b; color: #4da871; }
+
+
+/* Midnight mirrors the dark component overrides with its own palette. */
+:root[data-theme="midnight"] .goal-feature { background: linear-gradient(110deg, var(--mint-soft), var(--surface)); }
+
+
+:root[data-theme="midnight"] .goal-feature > span:not(.feature-watermark) { color: var(--muted); }
+
+
+:root[data-theme="midnight"] .progress-track { background: #232e39; }
+
+
+:root[data-theme="midnight"] .type-badge.expense { background: #3d2b23; color: #f3c19d; }
+
+
+:root[data-theme="midnight"] .status-banner.danger { background: #331f22; border-color: #5c3238; }
+
+
+:root[data-theme="midnight"] .status-pill.overdue { background: #331f22; color: var(--red); }
+
+
+:root[data-theme="midnight"] .status-pill.due_soon { background: #3a2f1a; color: #f3c677; }
+
+
+
+/* Fresh (added after Arpan's review, 2026-11-24): airy pale-sky
+   background, white cards with a larger 18px radius, a solid blue
+   active nav pill with white text, green kept as the accent. */
+:root[data-theme="fresh"] {
+  --body: #f2f6fd;
+  --surface: #ffffff;
+  --surface-alt: #eef3fc;
+  --text: #0f1f38;
+  --muted: #66788f;
+  --border: #e0e9f6;
+  --green: #2563eb;
+  --green-dark: #1d4ed8;
+  --mint: #2563eb;
+  --mint-soft: #e8effc;
+  --red: #cf4b4b;
+  --shadow: 0 6px 24px rgba(15, 31, 56, .06);
+}
+
+
+:root[data-theme="fresh"] .card { border-radius: 18px; }
+
+
+:root[data-theme="fresh"] .nav-item.active { background: #2563eb; color: #ffffff; }
+
+
+:root[data-theme="fresh"] .nav-item.active svg { color: #ffffff; }
+
+
+:root[data-theme="fresh"] .btn.primary { background: #2563eb; border-color: #2563eb; }
+
+
+:root[data-theme="fresh"] .btn.primary:hover { background: #1d4ed8; }
+
+
+:root[data-theme="fresh"] .brand-logo { background: #2563eb; box-shadow: none; }
+
+
+:root[data-theme="fresh"] .avatar { background: #dbe7fd; color: #1d4ed8; }
+
+
+:root[data-theme="fresh"] :focus-visible { outline-color: #93b8f8; }
+
+
+:root[data-theme="fresh"] .positive { color: #0b8554; }
+
+
+:root[data-theme="fresh"] .type-badge.income { background: #e0f4e9; color: #0a6e46; }
+
+
+:root[data-theme="fresh"] .transaction-dot.income { background: #eef8f2; color: #0b8554; }
+
+
+
+/* Von Doom (LATVERIA OS): Sovereign Titanium & Cloak Emerald, after
+   Arpan's design prompts. Obsidian canvas, titanium plates, 1px steel
+   hairlines, Cinzel headlines, JetBrains Mono metrics, numbered
+   sidebar sectors via CSS counters, gold in the --red slot (warnings
+   and expenses take the imperial accent, per the design language). */
+:root[data-theme="doom"] {
+  color-scheme: dark;
+  --body: #0b0e0d;
+  --surface: #121715;
+  --surface-alt: #1a221f;
+  --text: #d7ddd9;
+  --muted: #9ca3af;
+  --border: #26332d;
+  --green: #10b981;
+  --green-dark: #34d399;
+  --mint: #1a221f;
+  --mint-soft: #0e2a1e;
+  --red: #d4af37;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+
+
+:root[data-theme="doom"] body { font-family: 'Inter', system-ui, sans-serif; }
+
+
+:root[data-theme="doom"] h1 { font-family: 'Cinzel', 'Playfair Display', Georgia, serif; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; color: #ecfdf5; }
+
+
+:root[data-theme="doom"] h2 { font-family: 'Cinzel', 'Playfair Display', Georgia, serif; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: #ecfdf5; }
+
+
+:root[data-theme="doom"] .brand span { font-family: 'Cinzel', Georgia, serif; text-transform: uppercase; letter-spacing: .14em; color: #ecfdf5; }
+
+
+:root[data-theme="doom"] .brand-logo { background: #0f3d26; border: 1px solid #d4af37; color: #d4af37; box-shadow: none; }
+
+
+:root[data-theme="doom"] .eyebrow { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .18em; color: var(--green); }
+
+
+:root[data-theme="doom"] .home-big-amount, :root[data-theme="doom"] .metric-number { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; letter-spacing: .01em; }
+
+
+:root[data-theme="doom"] .card { border-radius: 12px; }
+
+
+:root[data-theme="doom"] .btn.primary { background: #0f3d26; border-color: #0f3d26; }
+
+
+:root[data-theme="doom"] .btn.primary:hover { background: #14532d; }
+
+
+:root[data-theme="doom"] .avatar { background: #0f3d26; color: #ecfdf5; }
+
+
+:root[data-theme="doom"] .progress-track span { background: #10b981; }
+
+
+:root[data-theme="doom"] :focus-visible { outline-color: #34d399; }
+
+
+:root[data-theme="doom"] .status-banner.danger { background: rgba(212, 175, 55, .10); border-color: rgba(212, 175, 55, .45); }
+
+
+:root[data-theme="doom"] .status-pill.overdue { background: rgba(212, 175, 55, .14); color: #d4af37; }
+
+
+:root[data-theme="doom"] .home-bill-due-tag { background: rgba(212, 175, 55, .14); color: #d4af37; }
+
+
+:root[data-theme="doom"] .transaction-dot.income { background: rgba(16, 185, 129, .14); color: #10b981; }
+
+
+:root[data-theme="doom"] .transaction-dot.expense { background: rgba(212, 175, 55, .14); color: #d4af37; }
+
+
+:root[data-theme="doom"] .type-badge.expense { background: rgba(212, 175, 55, .14); color: #d4af37; }
+
+
+
+/* Mint (Skymetrics-style, per Arpan's brief 2026-11-24): near-black
+   canvas, charcoal panels, hairline borders, off-white text, single
+   mint accent. In this theme --green/--green-dark carry the mint;
+   primary buttons flip to mint with near-black text, and expense
+   amounts render off-white (income keeps the mint). */
+:root[data-theme="mint"] {
+  color-scheme: dark;
+  --body: #0b0d0e;
+  --surface: #141617;
+  --surface-alt: #1a1c1d;
+  --text: #f3f4f1;
+  --muted: #9ba1a6;
+  --border: #303334;
+  --green: #b1dfbd;
+  --green-dark: #b1dfbd;
+  --mint: #1e2a21;
+  --mint-soft: #18211a;
+  --red: #e0655f;
+  --shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+
+
+:root[data-theme="mint"] .btn.primary { background: #b1dfbd; border-color: #b1dfbd; color: #0b0d0e; }
+
+
+:root[data-theme="mint"] .btn.primary:hover { background: #9ccba9; }
+
+
+
+/* Color grading (Arpan, 2026-11-30): .settings-button and the
+   AI badge paint var(--green) as their background and assumed
+   white text — in the themes where --green grades pale or
+   bright (mint, dark, doom) that washes out. Those themes get
+   dark text on the green, matching how .btn.primary is graded
+   in the mint block above. */
+:root[data-theme="mint"] .settings-button { background: #b1dfbd; color: #0b0d0e; }
+
+
+:root[data-theme="mint"] .settings-button:hover { background: #9ccba9; }
+
+
+:root[data-theme="mint"] .hnav-badge { color: #0b0d0e; }
+
+
+:root[data-theme="dark"] .settings-button { color: #0c1a13; }
+
+
+:root[data-theme="dark"] .hnav-badge { color: #0c1a13; }
+
+
+:root[data-theme="doom"] .settings-button { color: #0b0d0e; }
+
+
+:root[data-theme="doom"] .hnav-badge { color: #0b0d0e; }
+
+
+:root[data-theme="mint"] .brand-logo { background: #b1dfbd; color: #0b0d0e; box-shadow: none; }
+
+
+:root[data-theme="mint"] .negative { color: var(--text); }
+
+
+:root[data-theme="mint"] .progress-track span { background: #b1dfbd; }
+
+
+:root[data-theme="mint"] .avatar { background: #1e2a21; color: #b1dfbd; }
+
+
+:root[data-theme="mint"] :focus-visible { outline-color: #b1dfbd; }

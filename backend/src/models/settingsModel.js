@@ -9,9 +9,20 @@ import { getDbPool } from '../db.js';
  * server restarts.
  */
 
-const SUPPORTED_THEMES = ['light', 'dark'];
-const SUPPORTED_CURRENCIES = ['JPY', 'USD', 'EUR', 'GBP', 'NPR', 'INR', 'AUD', 'CAD'];
+const SUPPORTED_THEMES = ['light', 'dark', 'board', 'paper', 'midnight', 'fresh', 'doom', 'mint'];
+// 30 currencies (2026-11-30 port of PR #13) — must match the
+// frontend list in frontend/src/utils/currencies.js exactly.
+export const SUPPORTED_CURRENCIES = [
+  'JPY', 'USD', 'EUR', 'GBP', 'NPR', 'INR', 'AUD', 'CAD',
+  'KRW', 'CNY', 'TWD', 'HKD', 'SGD', 'THB', 'VND', 'PHP',
+  'IDR', 'MYR', 'AED', 'SAR', 'CHF', 'NZD', 'ZAR', 'BRL',
+  'MXN', 'TRY', 'SEK', 'NOK', 'DKK', 'PLN',
+];
 const SUPPORTED_DATE_FORMATS = ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'DD MMM YYYY'];
+const SUPPORTED_WEEK_STARTS = ['monday', 'sunday'];
+// UI languages (2026-11-30 port of PR #14): built-in translations
+// only — no online translation service is involved.
+export const SUPPORTED_LANGUAGES = ['en', 'ja'];
 
 export const DEFAULT_WARNING_SWITCHES = {
   budget: true,
@@ -23,7 +34,9 @@ export const DEFAULT_WARNING_SWITCHES = {
 export const DEFAULT_PREFERENCES = {
   theme: 'light',
   currency: 'JPY',
+  language: 'en',
   date_format: 'YYYY-MM-DD',
+  week_starts_on: 'monday',
   budget_warning_percent: 20,
   minimum_buffer: 0,
   bill_reminder_days: 3,
@@ -177,6 +190,20 @@ export function validatePreferences(body) {
       return { error: `date_format must be one of: ${SUPPORTED_DATE_FORMATS.join(', ')}` };
     }
     preferences.date_format = body.date_format;
+  }
+
+  if (body.week_starts_on !== undefined) {
+    if (!SUPPORTED_WEEK_STARTS.includes(body.week_starts_on)) {
+      return { error: `week_starts_on must be one of: ${SUPPORTED_WEEK_STARTS.join(', ')}` };
+    }
+    preferences.week_starts_on = body.week_starts_on;
+  }
+
+  if (body.language !== undefined) {
+    if (!SUPPORTED_LANGUAGES.includes(body.language)) {
+      return { error: `language must be one of: ${SUPPORTED_LANGUAGES.join(', ')}` };
+    }
+    preferences.language = body.language;
   }
 
   if (body.budget_warning_percent !== undefined) {

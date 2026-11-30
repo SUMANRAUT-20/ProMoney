@@ -15,5 +15,6 @@ router.put('/preferences', settingsController.updatePreferences);
 router.put('/profile', settingsController.updateProfile);
 router.put('/avatar', settingsController.updateAvatar);
 router.put('/password', settingsController.changePassword);
+router.delete('/account', settingsController.deleteAccount);
 
 export default router;

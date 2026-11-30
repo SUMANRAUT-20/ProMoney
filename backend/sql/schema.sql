@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NULL,
   google_sub VARCHAR(255) NULL UNIQUE,
   token_version INT UNSIGNED NOT NULL DEFAULT 0,
+  gender VARCHAR(20) NULL,
+  date_of_birth DATE NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -51,6 +53,9 @@ CREATE TABLE IF NOT EXISTS transactions (
   title VARCHAR(150) NOT NULL,
   note VARCHAR(255) NULL,
   amount DECIMAL(14,2) NOT NULL,
+  currency CHAR(3) NOT NULL DEFAULT 'JPY',
+  base_amount BIGINT NULL,
+  fx_rate DECIMAL(18, 8) NULL,
   transaction_date DATE NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT chk_positive_amount CHECK (amount > 0),

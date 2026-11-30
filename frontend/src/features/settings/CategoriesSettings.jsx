@@ -3,7 +3,7 @@ import { Modal } from '../../components/ui';
 import { useFinance } from '../../context/FinanceContext';
 
 export default function CategoriesSettings() {
-  const { budgets, categories, saveCategory, removeCategory } = useFinance();
+  const { budgets, categories, saveCategory, removeCategory, t } = useFinance();
   const [draft, setDraft] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -46,7 +46,7 @@ export default function CategoriesSettings() {
   return (
     <section className="section-card card settings-card" aria-labelledby="categories-heading">
       <div className="section-title">
-        <h2 id="categories-heading">Categories</h2>
+        <h2 id="categories-heading">{t('set.tabCategories')}</h2>
         <button className="btn secondary" type="button" onClick={() => openCategory()}>Add category</button>
       </div>
       {[true, false].map((isDefault) => (

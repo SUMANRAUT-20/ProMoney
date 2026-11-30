@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { categories as defaultCategories } from '../data/initialData';
 import { apiClient } from '../services/api';
 import { useAuth } from './AuthContext';
+import { translations, SUPPORTED_UI_LANGUAGES } from '../i18n/translations';
 
 /**
  * FinanceProvider — Unified Backend API Data Layer (including Real Demo Account)
@@ -39,11 +40,13 @@ function clearLegacyLocalStorage() {
   }
 }
 
+const THEME_NAMES = ['light', 'dark', 'board', 'paper', 'midnight', 'fresh', 'doom', 'mint'];
+
 function loadTheme() {
   try {
     const stored = localStorage.getItem('pm_theme_v2');
     const parsed = stored ? JSON.parse(stored) : 'light';
-    return parsed === 'dark' ? 'dark' : 'light';
+    return THEME_NAMES.includes(parsed) ? parsed : 'light';
   } catch {
     return 'light';
   }
@@ -51,7 +54,9 @@ function loadTheme() {
 
 const DEFAULT_PREFERENCES = {
   currency: 'JPY',
+  language: 'en',
   date_format: 'YYYY-MM-DD',
+  week_starts_on: 'monday',
   budget_warning_percent: 20,
   minimum_buffer: 0,
   bill_reminder_days: 3,
@@ -103,6 +108,45 @@ export function FinanceProvider({ children }) {
     });
   }, []);
 
+  // UI language (2026-11-30 port of PR #14): a preference like the
+  // others — cached in pm_preferences_v1 so even the login page
+  // renders in the last-used language, and saved per account.
+  const language = SUPPORTED_UI_LANGUAGES.includes(preferences.language)
+    ? preferences.language
+    : 'en';
+
+  const setLanguage = useCallback(
+    (next) => {
+      if (!SUPPORTED_UI_LANGUAGES.includes(next)) return;
+      setPreferences({ language: next });
+      if (user) {
+        apiClient.updatePreferences({ language: next }).catch(() => {
+          // Local switch already applied; the account save retries
+          // next time Settings saves preferences.
+        });
+      }
+    },
+    [setPreferences, user],
+  );
+
+  // Translator: active language, English fallback, {var} inserts.
+  const t = useCallback(
+    (key, vars) => {
+      let text = translations[language]?.[key] ?? translations.en[key] ?? key;
+      if (vars) {
+        for (const [name, value] of Object.entries(vars)) {
+          text = text.replaceAll(`{${name}}`, String(value));
+        }
+      }
+      return text;
+    },
+    [language],
+  );
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const refreshFinanceData = useCallback(async () => {
     if (!user) {
       setAccounts([]);
@@ -150,6 +194,30 @@ export function FinanceProvider({ children }) {
       // Ignore storage quota errors
     }
   }, [theme]);
+
+  // Restore the account-saved theme on sign-in: Settings saves it to
+  // the server per account, but until now nothing read it back, so a
+  // fresh browser or device always fell back to the local default.
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    apiClient
+      .getSettings()
+      .then((res) => {
+        const saved = res?.data?.preferences?.theme;
+        if (!cancelled && THEME_NAMES.includes(saved)) setTheme(saved);
+        const savedLanguage = res?.data?.preferences?.language;
+        if (!cancelled && SUPPORTED_UI_LANGUAGES.includes(savedLanguage)) {
+          setPreferences({ language: savedLanguage });
+        }
+      })
+      .catch(() => {
+        // Keep the local theme if settings cannot be read
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   /** Constitution O2: Resets ONLY the Demo Account's data in TiDB back to canonical sample records. */
   const resetDemoData = useCallback(async () => {
@@ -343,6 +411,9 @@ export function FinanceProvider({ children }) {
       setTheme,
       preferences,
       setPreferences,
+      language,
+      setLanguage,
+      t,
     }),
     [
       isDemo,
@@ -377,6 +448,9 @@ export function FinanceProvider({ children }) {
       theme,
       preferences,
       setPreferences,
+      language,
+      setLanguage,
+      t,
     ]
   );
 
