@@ -8,7 +8,7 @@ import AccountFormModal from '../accounts/AccountFormModal';
 import TransactionCategoryPicker from './TransactionCategoryPicker';
 
 export default function TransactionFormModal({ transaction, onClose }) {
-  const { accounts, categories, addAccount, addTransaction, editTransaction } = useFinance();
+  const { accounts, categories, addAccount, addTransaction, editTransaction, t } = useFinance();
   const firstCategory = (kind) => categories.find((category) => category.kind === kind)?.id ?? '';
   const [form, setForm] = useState(() => ({
     kind: transaction?.kind ?? 'expense',
@@ -53,23 +53,23 @@ export default function TransactionFormModal({ transaction, onClose }) {
   async function handleSave(event) {
     event.preventDefault();
     if (saving) return;
-    if (!isPayment && !['income', 'expense'].includes(form.kind)) return setError('Choose a transaction type.');
+    if (!isPayment && !['income', 'expense'].includes(form.kind)) return setError(t('tx.errType'));
     const amount = parseWholeYen(form.amount);
-    if (amount === null) return setError('Amount must be a whole number greater than ¥0.');
-    if (!isValidISODate(form.transaction_date)) return setError('Please select a valid date (YYYY-MM-DD).');
+    if (amount === null) return setError(t('tx.errAmount'));
+    if (!isValidISODate(form.transaction_date)) return setError(t('tx.errDate'));
     const category = categories.find((item) => String(item.id) === form.category_id && item.kind === form.kind);
     if (!isPayment && !category && !(allowUncategorized && form.category_id === '')) {
-      return setError('Please select or create a category.');
+      return setError(t('tx.errCategory'));
     }
     if ((isPayment || accounts.length > 0) && !accountChoices.some((item) => String(item.id) === form.account_id)) {
-      return setError(isPayment ? 'Choose an account to pay from.' : 'Please select a valid account.');
+      return setError(isPayment ? t('tx.errPayFrom') : t('tx.errAccount'));
     }
     if (isPayment && !cards.some((item) => String(item.id) === form.to_account_id)) {
-      return setError('Choose a credit card or BNPL account to pay.');
+      return setError(t('tx.errPayTo'));
     }
     const note = form.note.trim() || (isPayment ? 'Card payment' : '');
     if ((!note && !transaction?.title) || note.length > noteLimit) {
-      return setError(`Enter a short note (1–${noteLimit} characters).`);
+      return setError(t('tx.errNote', { limit: noteLimit }));
     }
 
     setSaving(true);
@@ -85,7 +85,7 @@ export default function TransactionFormModal({ transaction, onClose }) {
       else await addTransaction(payload);
       onClose();
     } catch (err) {
-      setError(err.message || 'Could not save transaction.');
+      setError(err.message || t('tx.errSave'));
     } finally {
       setSaving(false);
     }
@@ -93,34 +93,34 @@ export default function TransactionFormModal({ transaction, onClose }) {
 
   return (
     <>
-      <Modal title={transaction ? 'Edit Transaction' : 'Record Transaction'} inactive={accountFormOpen} onClose={() => !saving && onClose()}>
+      <Modal title={transaction ? t('tx.editTitle') : t('tx.recordOne')} inactive={accountFormOpen} onClose={() => !saving && onClose()}>
         <form className="form" onSubmit={handleSave} noValidate>
-          {!transaction && <p className="muted small" style={{ margin: 0 }}>In a hurry? <Link to="/labo">Just tell Nidhi</Link> — try &apos;spent 500 on lunch&apos;</p>}
+          {!transaction && <p className="muted small" style={{ margin: 0 }}>{t('tx.hurryPrefix')} <Link to="/labo">{t('tx.tellNidhi')}</Link> {t('tx.hurrySuffix')}</p>}
           {kinds.length > 0 && (
             <div className="segmented">
               {kinds.map((kind) => (
                 <button key={kind} type="button" aria-pressed={form.kind === kind} style={{ flex: 1 }} className={form.kind === kind ? 'selected' : ''} onClick={() => selectKind(kind)}>
-                  {{ expense: 'Expense', income: 'Income', card_payment: 'Card payment' }[kind]}
+                  {{ expense: t('tx.expense'), income: t('tx.income'), card_payment: t('tx.cardPayment') }[kind]}
                 </button>
               ))}
             </div>
           )}
           <div className="form-row">
             <label>
-              Amount (JPY)
-              <input type="number" min="1" step="1" value={form.amount} placeholder="e.g. 3200" onChange={(event) => change({ amount: event.target.value })} required />
+              {t('tx.amountJpy')}
+              <input type="number" min="1" step="1" value={form.amount} placeholder={t('tx.amountPlaceholder')} onChange={(event) => change({ amount: event.target.value })} required />
             </label>
             <label>
-              Date
+              {t('tx.date')}
               <input type="date" value={form.transaction_date} onChange={(event) => change({ transaction_date: event.target.value })} required />
             </label>
           </div>
           <div className="form-row">
             {isPayment ? (
               <label>
-                Pay to
+                {t('tx.payTo')}
                 <select name="to_account_id" value={form.to_account_id} onChange={(event) => change({ to_account_id: event.target.value })} required>
-                  <option value="">Select a credit card or BNPL account</option>
+                  <option value="">{t('tx.selectCardAccount')}</option>
                   {cards.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
                 </select>
               </label>
@@ -134,7 +134,7 @@ export default function TransactionFormModal({ transaction, onClose }) {
               />
             )}
             <label>
-              {isPayment ? 'Pay from' : 'Account'}
+              {isPayment ? t('tx.payFrom') : t('tx.account')}
               <select ref={accountPicker} name="account_id" value={form.account_id} disabled={!canAddAccount && accountChoices.length === 0}
                 onChange={(event) => {
                   const accountId = event.target.value;
@@ -142,20 +142,20 @@ export default function TransactionFormModal({ transaction, onClose }) {
                   change({ account_id: accountId });
                 }}
               >
-                {accountChoices.length === 0 && <option value="">{isPayment ? 'Add an asset account first' : 'Unassigned (add account first)'}</option>}
+                {accountChoices.length === 0 && <option value="">{isPayment ? t('tx.addAssetFirst') : t('tx.unassignedAddFirst')}</option>}
                 {accountChoices.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
-                {canAddAccount && <option value="__new__">+ New account</option>}
+                {canAddAccount && <option value="__new__">{t('tx.newAccount')}</option>}
               </select>
             </label>
           </div>
           <label>
-            Note
-            <input type="text" value={form.note} maxLength={noteLimit} placeholder={isPayment ? 'Card payment' : 'e.g. Supermarket groceries'} onChange={(event) => change({ note: event.target.value })} required={!isPayment && !transaction?.title} />
+            {t('tx.note')}
+            <input type="text" value={form.note} maxLength={noteLimit} placeholder={isPayment ? t('tx.cardPayment') : t('tx.notePlaceholder')} onChange={(event) => change({ note: event.target.value })} required={!isPayment && !transaction?.title} />
           </label>
           {error && <p className="negative" role="alert" style={{ margin: 0 }}>{error}</p>}
           <div className="form-actions">
-            <button className="btn secondary" type="button" onClick={onClose} disabled={saving}>Cancel</button>
-            <button className="btn primary" type="submit" disabled={saving}>{transaction ? 'Save Changes' : 'Record Transaction'}</button>
+            <button className="btn secondary" type="button" onClick={onClose} disabled={saving}>{t('common.cancel')}</button>
+            <button className="btn primary" type="submit" disabled={saving}>{transaction ? t('common.saveChanges') : t('tx.recordOne')}</button>
           </div>
         </form>
       </Modal>

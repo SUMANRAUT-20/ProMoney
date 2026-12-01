@@ -17,6 +17,7 @@ export default function TransactionsView() {
     removeTransaction,
     accounts,
     categories,
+    t,
   } = useFinance();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -55,7 +56,7 @@ export default function TransactionsView() {
     else if (kind === 'xlsx') void downloadTransactionsXlsx({ rows: filtered, getCatName, getAccName });
     else if (kind === 'pdf') {
       downloadTransactionsPdf({
-        periodLabel: monthFilter || 'All dates',
+        periodLabel: monthFilter || t('tx.allDates'),
         rows: filtered,
         getCatName,
         getAccName,
@@ -67,9 +68,9 @@ export default function TransactionsView() {
   const getCatName = (tx) =>
     categories.find((c) => String(c.id) === String(tx.category_id))?.name ||
     tx.category_name ||
-    'Uncategorized';
+    t('tx.uncategorized');
   const getAccName = (accountId) =>
-    accounts.find((a) => String(a.id) === String(accountId))?.name || 'Unassigned';
+    accounts.find((a) => String(a.id) === String(accountId))?.name || t('tx.unassigned');
   const getTxAccount = (tx) => tx.kind === 'card_payment'
     ? `${getAccName(tx.account_id)} → ${getAccName(tx.to_account_id)}`
     : getAccName(tx.account_id);
@@ -117,25 +118,25 @@ export default function TransactionsView() {
   return (
     <div className="transactions-view">
       <PageHeading
-        title="Transactions"
-        subtitle="Record and review your JPY income, expenses, and card payments."
+        title={t('tx.title')}
+        subtitle={t('tx.subtitle')}
         action={
           <div className="tx-heading-actions">
             <div className="tx-export" ref={exportRef}>
               <button
                 className="btn secondary"
                 type="button"
-                title="Export"
-                aria-label="Export"
+                title={t('tx.export')}
+                aria-label={t('tx.export')}
                 aria-haspopup="menu"
                 aria-expanded={exportOpen}
                 disabled={filtered.length === 0}
                 onClick={() => setExportOpen((v) => !v)}
               >
-                <Download size={15} /> Export <ChevronDown size={15} />
+                <Download size={15} /> {t('tx.export')} <ChevronDown size={15} />
               </button>
               {exportOpen && (
-                <div className="tx-export-menu" role="menu" aria-label="Export format">
+                <div className="tx-export-menu" role="menu" aria-label={t('tx.exportFormat')}>
                   <button type="button" role="menuitem" onClick={() => runExport('csv')}>
                     CSV
                   </button>
@@ -148,39 +149,39 @@ export default function TransactionsView() {
                 </div>
               )}
             </div>
-            <button className="btn primary" type="button" title="Record transactions" aria-label="Record transactions" onClick={openAdd}>
-              <Plus size={16} /> Record transactions
+            <button className="btn primary" type="button" title={t('tx.record')} aria-label={t('tx.record')} onClick={openAdd}>
+              <Plus size={16} /> {t('tx.record')}
             </button>
           </div>
         }
       />
 
-      <section className="metrics-grid tx-summary" aria-label="Period summary">
-        <Metric icon={ArrowDownLeft} label="Period income" value={money(periodIncome)} small={`${filtered.filter((t) => t.kind === 'income').length} entries`} />
-        <Metric icon={ArrowUpRight} label="Period expenses" value={money(periodExpense)} small={`${filtered.filter((t) => t.kind === 'expense').length} entries`} />
-        <Metric accent icon={Scale} label="Period balance" value={money(periodIncome - periodExpense)} small="Income minus expenses" />
+      <section className="metrics-grid tx-summary" aria-label={t('tx.periodSummary')}>
+        <Metric icon={ArrowDownLeft} label={t('tx.periodIncome')} value={money(periodIncome)} small={t('tx.entries', { count: filtered.filter((tx) => tx.kind === 'income').length })} />
+        <Metric icon={ArrowUpRight} label={t('tx.periodExpenses')} value={money(periodExpense)} small={t('tx.entries', { count: filtered.filter((tx) => tx.kind === 'expense').length })} />
+        <Metric accent icon={Scale} label={t('tx.periodBalance')} value={money(periodIncome - periodExpense)} small={t('tx.incomeMinusExpenses')} />
       </section>
 
-      <section className="section-card card tx-ledger" aria-label="Transaction list">
+      <section className="section-card card tx-ledger" aria-label={t('tx.listLabel')}>
         <div className="tx-toolbar">
           <div className="tx-search">
             <Search size={16} aria-hidden="true" />
-            <input className="filter-input" type="search" value={search} placeholder="Search by note, category, or account..." aria-label="Search transactions" onChange={(e) => setSearch(e.target.value)} />
+            <input className="filter-input" type="search" value={search} placeholder={t('tx.searchPlaceholder')} aria-label={t('tx.searchLabel')} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <div className="tx-filters">
             <div className="tx-month-filter">
-              <input className="filter-select" type="month" value={monthFilter} aria-label="Filter by month" onChange={(e) => setMonthFilter(e.target.value)} />
-              {monthFilter && <button className="btn secondary compact" type="button" onClick={() => setMonthFilter('')}>All Months</button>}
+              <input className="filter-select" type="month" value={monthFilter} aria-label={t('tx.filterMonth')} onChange={(e) => setMonthFilter(e.target.value)} />
+              {monthFilter && <button className="btn secondary compact" type="button" onClick={() => setMonthFilter('')}>{t('tx.allMonths')}</button>}
             </div>
-            <select className="filter-select" value={categoryFilter} aria-label="Filter by category" onChange={(e) => setCategoryFilter(e.target.value)}>
-              <option value="all">All Categories</option>
+            <select className="filter-select" value={categoryFilter} aria-label={t('tx.filterCategory')} onChange={(e) => setCategoryFilter(e.target.value)}>
+              <option value="all">{t('tx.allCategories')}</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            <select className="filter-select" value={kindFilter} aria-label="Filter by type" onChange={(e) => setKindFilter(e.target.value)}>
-              <option value="all">All Types</option>
-              <option value="income">Income</option>
-              <option value="expense">Expense</option>
-              <option value="card_payment">Card payment</option>
+            <select className="filter-select" value={kindFilter} aria-label={t('tx.filterType')} onChange={(e) => setKindFilter(e.target.value)}>
+              <option value="all">{t('tx.allTypes')}</option>
+              <option value="income">{t('tx.income')}</option>
+              <option value="expense">{t('tx.expense')}</option>
+              <option value="card_payment">{t('tx.cardPayment')}</option>
             </select>
           </div>
         </div>
@@ -188,17 +189,17 @@ export default function TransactionsView() {
         {filtered.length === 0 ? (
           <EmptyState
             icon="💳"
-            title={transactions.length === 0 ? 'No transactions recorded yet' : 'No matching transactions'}
-            description={transactions.length === 0 ? 'Add your income and expenses to keep balances, budgets, and reports updated.' : 'Adjust your search or clear active filters to view entries.'}
+            title={transactions.length === 0 ? t('tx.emptyTitle') : t('tx.noMatchTitle')}
+            description={transactions.length === 0 ? t('tx.emptyDesc') : t('tx.noMatchDesc')}
             action={
               transactions.length === 0
                 ? (
                   <div className="inline-editor" style={{ justifyContent: 'center' }}>
-                    <button className="btn primary" type="button" onClick={openAdd}><Plus size={15} /> Add First Transaction</button>
-                    <Link className="btn secondary" to="/labo">Ask Nidhi</Link>
+                    <button className="btn primary" type="button" onClick={openAdd}><Plus size={15} /> {t('tx.addFirst')}</button>
+                    <Link className="btn secondary" to="/labo">{t('tx.askNidhi')}</Link>
                   </div>
                 )
-                : <button className="btn secondary" type="button" onClick={resetFilters}>Reset Filters</button>
+                : <button className="btn secondary" type="button" onClick={resetFilters}>{t('tx.resetFilters')}</button>
             }
           />
         ) : (
@@ -209,10 +210,10 @@ export default function TransactionsView() {
       {modalOpen && <TransactionFormModal transaction={editingTx} onClose={() => setModalOpen(false)} />}
 
       {deleteTarget && (
-        <Modal title="Delete Transaction" onClose={() => setDeleteTarget(null)}>
-          <p>Delete <strong>{deleteTarget.note || deleteTarget.title}</strong> ({money(deleteTarget.amount)})?</p>
+        <Modal title={t('tx.deleteTitle')} onClose={() => setDeleteTarget(null)}>
+          <p>{t('tx.deleteBody', { name: deleteTarget.note || deleteTarget.title, amount: money(deleteTarget.amount) })}</p>
           <div className="form-actions">
-            <button className="btn secondary" type="button" onClick={() => setDeleteTarget(null)}>Cancel</button>
+            <button className="btn secondary" type="button" onClick={() => setDeleteTarget(null)}>{t('common.cancel')}</button>
             <button
               className="btn primary"
               type="button"
@@ -221,7 +222,7 @@ export default function TransactionsView() {
                 setDeleteTarget(null);
               }}
             >
-              Delete
+              {t('common.delete')}
             </button>
           </div>
         </Modal>

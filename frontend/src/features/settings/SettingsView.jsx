@@ -543,6 +543,27 @@ export default function SettingsView() {
             >
               日本語
             </button>
+            <button
+              type="button"
+              className={language === 'my' ? 'selected' : ''}
+              onClick={() => setLanguage('my')}
+            >
+              မြန်မာ
+            </button>
+            <button
+              type="button"
+              className={language === 'ru' ? 'selected' : ''}
+              onClick={() => setLanguage('ru')}
+            >
+              Русский
+            </button>
+            <button
+              type="button"
+              className={language === 'ne' ? 'selected' : ''}
+              onClick={() => setLanguage('ne')}
+            >
+              नेपाली
+            </button>
           </div>
         </div>
 

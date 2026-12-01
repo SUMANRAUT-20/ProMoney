@@ -7,51 +7,65 @@ export const accountGroups = [
   {
     id: "bank",
     label: "Bank account",
+    labelKey: "acc.group.bank",
     kind: "bank",
     providers: ["Japan Post Bank", "MUFG", "SMBC", "Mizuho", "Rakuten Bank", "WISE"],
     ruleHint: "Own money pot (counts in money-you-hold).",
+    ruleHintKey: "acc.hintOwnPot",
   },
   {
     id: "cash",
     label: "Cash",
+    labelKey: "acc.group.cash",
     kind: "cash",
     providers: [],
     ruleHint: "Own money pot (counts in money-you-hold).",
+    ruleHintKey: "acc.hintOwnPot",
   },
   {
     id: "app",
     label: "Payment app",
+    labelKey: "acc.group.app",
     kind: "digital",
     providers: ["PayPay", "WISE", "FamiPay", "Rakuten Pay balance", "LINE Pay"],
     ruleHint: "Own money pot (counts in money-you-hold).",
+    ruleHintKey: "acc.hintOwnPot",
   },
   {
     id: "prepaid",
     label: "Prepaid card",
+    labelKey: "acc.group.prepaid",
     kind: "prepaid",
     providers: ["Suica", "PASMO", "ICOCA", "nanaco", "WAON"],
     ruleHint: "Own pot, filled only by TRANSFERS from an account (never income/expense).",
+    ruleHintKey: "acc.hintPrepaid",
   },
   {
     id: "debit",
     label: "Debit card",
+    labelKey: "acc.group.debit",
     kind: "debit_card",
     providers: [],
     ruleHint: "NO own balance — a tag on its parent account; spending draws from the parent directly.",
+    ruleHintKey: "acc.hintDebit",
   },
   {
     id: "credit",
     label: "Credit card",
+    labelKey: "acc.group.credit",
     kind: "credit_card",
     providers: [],
     ruleHint: "DEBT (counts in money-you-owe; paying it off is a transfer).",
+    ruleHintKey: "acc.hintCredit",
   },
   {
     id: "loan",
     label: "Loan",
+    labelKey: "acc.group.loan",
     kind: "loan",
     providers: [],
     ruleHint: "Counts in money you owe. Use Loans to compare payoff plans.",
+    ruleHintKey: "acc.hintLoan",
   },
 ];
 
@@ -137,27 +151,27 @@ export function findCloselyMatchingAccount(inputName, inputProvider, existingAcc
 
 const VALID_KINDS = accountGroups.map(({ kind }) => kind);
 
-function validateAccount(values, isDebit, parentAccountId) {
+function validateAccount(values, isDebit, parentAccountId, t) {
   const errors = {};
   const name = values.name.trim();
-  if (!name || name.length > 80) errors.name = "Enter an account or card name (1–80 characters).";
-  if (!VALID_KINDS.includes(values.kind)) errors.kind = "Choose a valid account kind.";
+  if (!name || name.length > 80) errors.name = t('acc.errName');
+  if (!VALID_KINDS.includes(values.kind)) errors.kind = t('acc.errKind');
 
   if (isDebit) {
     if (!parentAccountId) {
-      errors.parent_account_id = "Choose the parent bank or payment app account this debit card belongs to.";
+      errors.parent_account_id = t('acc.errParent');
     }
   } else {
     const balText = String(values.manual_balance ?? "").trim();
     if (!/^\d+$/.test(balText) || !Number.isSafeInteger(Number(balText)) || Number(balText) > 1000000000) {
-      errors.manual_balance = "Enter a non-negative whole JPY amount (no decimals).";
+      errors.manual_balance = t('acc.errBalance');
     }
   }
   return errors;
 }
 
 export default function AccountFormModal({ account, initialGroup = "bank", initialName = "", focusKind = false, onClose, onSave }) {
-  const { accounts } = useFinance();
+  const { accounts, t } = useFinance();
   const startingGroup = account
     ? accountGroup(account)
     : accountGroups.find((g) => g.id === initialGroup) || accountGroups[0];
@@ -201,8 +215,9 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
         .filter((item) => item && item !== "Other"),
     ]),
   ];
-  const providerLabel =
-    groupId === "bank" ? "bank account" : groupId === "app" ? "payment app" : "prepaid card";
+  const providerLabel = t(
+    groupId === "bank" ? "acc.group.bank" : groupId === "app" ? "acc.group.app" : "acc.group.prepaid"
+  ).toLowerCase();
   const hintStyle = { color: "var(--red, #c43838)", fontSize: 12, fontWeight: 400 };
 
   const parentAccount = parentCandidates.find((a) => String(a.id) === String(parentAccountId)) || null;
@@ -236,9 +251,9 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
   async function submit(event) {
     event.preventDefault();
     if (saving) return;
-    const nextErrors = validateAccount(values, isDebit, parentAccountId);
+    const nextErrors = validateAccount(values, isDebit, parentAccountId, t);
     if (!isDebit && groupId !== "cash" && (!chosenProvider || chosenProvider.length > 80)) {
-      nextErrors.provider = "Enter or select a provider name (max 80 characters).";
+      nextErrors.provider = t('acc.errProvider');
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
@@ -262,14 +277,14 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
         }
       );
     } catch (error) {
-      setErrors({ save: error.message || "Could not save account." });
+      setErrors({ save: error.message || t('acc.errSave') });
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <Modal title={account ? "Edit Account / Card" : "Add Account / Card"} onClose={() => !saving && onClose()}>
+    <Modal title={account ? t('acc.editTitle') : t('acc.addTitle')} onClose={() => !saving && onClose()}>
       <form
         className="form"
         noValidate
@@ -277,12 +292,12 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
         style={{ maxHeight: "70dvh", overflowY: "auto", paddingRight: 4 }}
       >
         <p className="muted" style={{ margin: 0 }}>
-          {group.ruleHint}
+          {t(group.ruleHintKey)}
         </p>
 
         <div className="form-row">
           <label htmlFor="account-group">
-            1. What kind is it?
+            {t('acc.kindLabel')}
             <select
               id="account-group"
               autoFocus={focusKind}
@@ -306,7 +321,7 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
             >
               {accountGroups.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.label}
+                  {t(item.labelKey)}
                 </option>
               ))}
             </select>
@@ -314,7 +329,7 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
 
           {isDebit ? (
             <label htmlFor="account-parent">
-              2. What does it belong to? (Parent account)
+              {t('acc.parentLabel')}
               <select
                 id="account-parent"
                 value={parentAccountId}
@@ -323,7 +338,7 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
                   setErrors((c) => ({ ...c, parent_account_id: undefined }));
                 }}
               >
-                <option value="">Select parent bank / payment app</option>
+                <option value="">{t('acc.selectParent')}</option>
                 {parentCandidates.map((cand) => (
                   <option key={cand.id} value={cand.id}>
                     {cand.name}
@@ -340,13 +355,13 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
           ) : (
             groupId !== "cash" && (
               <label htmlFor="account-provider">
-                2. What does it belong to? (Provider)
+                {t('acc.providerLabel')}
                 {isDebt ? (
                   <input
                     id="account-provider"
                     value={provider}
                     maxLength={80}
-                    placeholder={groupId === "loan" ? "Name of lender" : "e.g. Rakuten Card"}
+                    placeholder={groupId === "loan" ? t('acc.lenderPlaceholder') : t('acc.providerPlaceholder')}
                     onChange={(e) => {
                       setProvider(e.target.value);
                       setErrors((c) => ({ ...c, provider: undefined }));
@@ -363,12 +378,12 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
                     }}
                   >
                     <option value="" disabled>
-                      Select a {providerLabel}
+                      {t('acc.selectProvider', { provider: providerLabel })}
                     </option>
                     {providerOptions.map((item) => (
                       <option key={item}>{item}</option>
                     ))}
-                    <option value="__add__">+ Add {providerLabel}</option>
+                    <option value="__add__">{t('acc.addProvider', { provider: providerLabel })}</option>
                   </select>
                 )}
                 {errors.provider && (
@@ -383,12 +398,12 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
 
         {addingProvider && !isDebit && groupId !== "cash" && !isDebt && (
           <label htmlFor="custom-provider">
-            Add {providerLabel}
+            {t('acc.addProviderLabel', { provider: providerLabel })}
             <input
               id="custom-provider"
               value={customProvider}
               maxLength={80}
-              placeholder="e.g. SBI Sumishin Net Bank"
+              placeholder={t('acc.customProviderPlaceholder')}
               onChange={(e) => {
                 setCustomProvider(e.target.value);
                 setErrors((c) => ({ ...c, provider: undefined }));
@@ -398,7 +413,7 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
         )}
 
         <label htmlFor="account-name">
-          {isDebit ? "Debit card name" : "Account nickname"}
+          {isDebit ? t('acc.debitName') : t('acc.nickname')}
           <input
             id="account-name"
             name="name"
@@ -407,12 +422,12 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
             onChange={update}
             placeholder={
               isDebit
-                ? "e.g. WISE Master Card"
+                ? t('acc.namePhDebit')
                 : groupId === "cash"
-                  ? "e.g. Daily wallet"
+                  ? t('acc.namePhCash')
                   : groupId === "credit"
-                    ? "e.g. Shopping card"
-                    : "e.g. Salary account"
+                    ? t('acc.namePhCredit')
+                    : t('acc.namePhDefault')
             }
           />
           {errors.name && (
@@ -438,7 +453,7 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
             }}
           >
             <span>
-              ⚠️ Name closely matches existing account <strong>{duplicateMatch.name}</strong> — link it as a card of that account instead so your money is not counted twice.
+              {t('acc.dupPrefix')} <strong>{duplicateMatch.name}</strong> {t('acc.dupSuffix')}
             </span>
             <div>
               <button
@@ -446,7 +461,7 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
                 className="btn secondary compact"
                 onClick={() => switchToLinkedDebit(duplicateMatch)}
               >
-                Link it as a card of {duplicateMatch.name} instead
+                {t('acc.linkAsCard', { name: duplicateMatch.name })}
               </button>
             </div>
           </div>
@@ -455,7 +470,7 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
         <div className="form-row">
           {!isDebit ? (
             <label htmlFor="account-balance">
-              {isDebt ? "Opening amount owed (JPY)" : "Opening balance (JPY)"}
+              {isDebt ? t('acc.openingOwed') : t('acc.openingBalance')}
               <input
                 id="account-balance"
                 name="manual_balance"
@@ -463,7 +478,7 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
                 inputMode="numeric"
                 value={values.manual_balance}
                 onChange={update}
-                placeholder="e.g. 50000"
+                placeholder={t('acc.balancePlaceholder')}
               />
               {errors.manual_balance && (
                 <span role="alert" style={hintStyle}>
@@ -474,20 +489,20 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
           ) : (
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
               <span className="muted small">
-                💳 Linked debit card has no own balance — spending draws directly from{" "}
-                <strong>{parentAccount?.name || "its parent account"}</strong>.
+                💳 {t('acc.debitNoteA')}{" "}
+                <strong>{parentAccount?.name || t('acc.itsParent')}</strong>{t('acc.debitNoteB')}
               </span>
             </div>
           )}
 
           <label htmlFor="account-note">
-            Note (Optional)
+            {t('acc.noteOptional')}
             <input
               id="account-note"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               maxLength={150}
-              placeholder={isDebit ? "e.g. Linked debit card" : "e.g. Main account"}
+              placeholder={isDebit ? t('acc.notePhDebit') : t('acc.notePhDefault')}
             />
           </label>
         </div>
@@ -495,10 +510,10 @@ export default function AccountFormModal({ account, initialGroup = "bank", initi
         {errors.save && <p className="negative" role="alert">{errors.save}</p>}
         <div className="form-actions">
           <button className="btn secondary" type="button" onClick={onClose} disabled={saving}>
-            Cancel
+            {t('common.cancel')}
           </button>
           <button className="btn primary" type="submit" disabled={saving}>
-            {account ? "Save Changes" : isDebit ? "Link Debit Card" : "Add Account"}
+            {account ? t('common.saveChanges') : isDebit ? t('acc.linkDebitCard') : t('acc.addAccount')}
           </button>
         </div>
       </form>

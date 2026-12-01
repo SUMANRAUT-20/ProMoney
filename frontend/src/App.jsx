@@ -23,7 +23,7 @@ const LandingPage = lazy(() => import('./features/landing/LandingPage'));
 
 function WorkspaceLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { isDemo, resetDemoData } = useFinance();
+  const { isDemo, resetDemoData, t } = useFinance();
 
   return (
     <div className="app-shell">
@@ -47,13 +47,13 @@ function WorkspaceLayout() {
             <div
               className="status-banner"
               role="status"
-              aria-label="Sample data demo account notice"
+              aria-label={t('demo.bannerAria')}
               style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}
             >
               <div>
-                <strong>Sample data</strong>
+                <strong>{t('demo.bannerTitle')}</strong>
                 <span>
-                  You are viewing the Demo Account — all figures on this screen are sample data only and kept separate from real user accounts.
+                  {t('demo.bannerBody')}
                 </span>
               </div>
               <button
@@ -61,7 +61,7 @@ function WorkspaceLayout() {
                 className="btn secondary compact"
                 onClick={resetDemoData}
               >
-                Reset sample data
+                {t('demo.reset')}
               </button>
             </div>
           )}

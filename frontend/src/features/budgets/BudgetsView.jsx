@@ -6,7 +6,7 @@ import { currentMonthISO, formatMonth, money, parseWholeYen, sum, todayISO } fro
 import { getBudgetStatus } from '../../utils/financeMath';
 
 export default function BudgetsView() {
-  const { budgets, saveBudget, removeBudget, transactions, categories } = useFinance();
+  const { budgets, saveBudget, removeBudget, transactions, categories, t } = useFinance();
   const expenseCategories = categories.filter((c) => c.kind === 'expense');
 
   const [selectedMonth, setSelectedMonth] = useState(currentMonthISO);
@@ -48,12 +48,12 @@ export default function BudgetsView() {
   const handleSave = async (event) => {
     event.preventDefault();
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(selectedMonth)) {
-      return setError('Select a valid budget month (YYYY-MM).');
+      return setError(t('bud.errMonth'));
     }
     const category = expenseCategories.find((c) => String(c.id) === String(categoryId));
-    if (!category) return setError('Please select an expense category.');
+    if (!category) return setError(t('bud.errCategory'));
     const limit = parseWholeYen(amountLimit);
-    if (limit === null) return setError('Monthly limit must be a whole number greater than ¥0.');
+    if (limit === null) return setError(t('bud.errLimit'));
 
     const duplicate = budgets.some(
       (b) =>
@@ -61,7 +61,7 @@ export default function BudgetsView() {
         String(b.category_id) === String(category.id) &&
         b.id !== editingBudget?.id,
     );
-    if (duplicate) return setError(`${category.name} already has a budget for ${formatMonth(selectedMonth)}.`);
+    if (duplicate) return setError(t('bud.errDuplicate', { name: category.name, month: formatMonth(selectedMonth) }));
 
     const payload = {
       category_id: category.id,
@@ -73,7 +73,7 @@ export default function BudgetsView() {
       await saveBudget(payload, editingBudget?.id ?? null);
       setModalOpen(false);
     } catch (err) {
-      setError(err.message || 'Could not save budget.');
+      setError(err.message || t('bud.errSave'));
     }
   };
 
@@ -86,11 +86,11 @@ export default function BudgetsView() {
   return (
     <>
       <PageHeading
-        title="Monthly Budgets"
-        subtitle="Set monthly JPY category limits with live spending tracked from transactions."
+        title={t('bud.title')}
+        subtitle={t('bud.subtitle')}
         action={
           <button className="btn primary" type="button" onClick={openAdd}>
-            <Plus size={16} /> Add Budget
+            <Plus size={16} /> {t('bud.addBudget')}
           </button>
         }
       />
@@ -100,11 +100,11 @@ export default function BudgetsView() {
           <AlertTriangle size={18} color="var(--red)" />
           <div>
             <strong>
-              Over-Budget Warning ({overBudgetItems.length} {overBudgetItems.length === 1 ? 'category' : 'categories'})
+              {t('bud.overWarning')} ({overBudgetItems.length} {overBudgetItems.length === 1 ? t('bud.categoryOne') : t('bud.categoryMany')})
             </strong>
             <span>
               {overBudgetItems
-                .map((b) => `${b.category_name} exceeded by ${money(Math.abs(b.remaining_amount))}`)
+                .map((b) => t('bud.exceededBy', { name: b.category_name, amount: money(Math.abs(b.remaining_amount)) }))
                 .join(' · ')}
             </span>
           </div>
@@ -113,14 +113,14 @@ export default function BudgetsView() {
 
       <section className="section-card card">
         <div className="section-title" style={{ marginBottom: 0 }}>
-          <h2>Budget Period</h2>
+          <h2>{t('bud.period')}</h2>
           <label className="inline-editor" style={{ marginTop: 0, alignItems: 'center' }}>
             <CalendarDays size={18} />
             <input
               type="month"
               value={selectedMonth}
               onChange={(e) => e.target.value && setSelectedMonth(e.target.value)}
-              aria-label="Budget month"
+              aria-label={t('bud.monthAria')}
             />
           </label>
         </div>
@@ -128,14 +128,14 @@ export default function BudgetsView() {
 
       <section className="budget-overview card card-accent">
         <div>
-          <span className="eyebrow">MONTHLY BUDGET OVERVIEW · {formatMonth(selectedMonth)}</span>
+          <span className="eyebrow">{t('bud.overview', { month: formatMonth(selectedMonth) })}</span>
           <h2>
             {money(totalSpent)} / {money(totalLimit)}
           </h2>
           <p className={totalRemaining < 0 ? 'negative' : ''}>
             {totalRemaining < 0
-              ? `Over total budget by ${money(Math.abs(totalRemaining))}`
-              : `Remaining across budgeted categories: ${money(totalRemaining)}`}
+              ? t('bud.overTotal', { amount: money(Math.abs(totalRemaining)) })
+              : t('bud.remainingTotal', { amount: money(totalRemaining) })}
           </p>
         </div>
         <div className="illustration-circle">
@@ -146,11 +146,11 @@ export default function BudgetsView() {
       {monthlyBudgets.length === 0 ? (
         <EmptyState
           icon="📊"
-          title={`No budgets set for ${formatMonth(selectedMonth)}`}
-          description="Set spending limits on categories like Groceries, Housing, or Food & Dining."
+          title={t('bud.emptyTitle', { month: formatMonth(selectedMonth) })}
+          description={t('bud.emptyDesc')}
           action={
             <button className="btn primary" type="button" onClick={openAdd}>
-              <Plus size={15} /> Add First Budget
+              <Plus size={15} /> {t('bud.addFirst')}
             </button>
           }
         />
@@ -161,10 +161,10 @@ export default function BudgetsView() {
               <div className="budget-top">
                 <h3>{budget.category_name}</h3>
                 <div style={{ display: 'flex', gap: 4 }}>
-                  <button className="icon-button" type="button" onClick={() => openEdit(budget)} aria-label={`Edit ${budget.category_name} budget`}>
+                  <button className="icon-button" type="button" onClick={() => openEdit(budget)} aria-label={t('bud.editAria', { name: budget.category_name })}>
                     <Pencil size={15} />
                   </button>
-                  <button className="icon-button" type="button" onClick={() => setDeleteTarget(budget)} aria-label={`Delete ${budget.category_name} budget`}>
+                  <button className="icon-button" type="button" onClick={() => setDeleteTarget(budget)} aria-label={t('bud.deleteAria', { name: budget.category_name })}>
                     <Trash2 size={15} />
                   </button>
                 </div>
@@ -172,7 +172,7 @@ export default function BudgetsView() {
 
               <div className="budget-figures">
                 <strong>{money(budget.spent_amount)}</strong>
-                <span>of {money(budget.amount_limit)}</span>
+                <span>{t('common.ofAmount', { amount: money(budget.amount_limit) })}</span>
               </div>
 
               <ProgressBar
@@ -183,8 +183,8 @@ export default function BudgetsView() {
 
               <p className={budget.over_budget ? 'negative' : 'muted'} style={{ fontWeight: budget.over_budget ? 700 : 400 }}>
                 {budget.over_budget
-                  ? `⚠️ Over budget by ${money(Math.abs(budget.remaining_amount))} (${budget.progress_percent}% used)`
-                  : `${money(budget.remaining_amount)} remaining · ${budget.progress_percent}% used · ${budget.pace_label}`}
+                  ? t('bud.overBy', { amount: money(Math.abs(budget.remaining_amount)), pct: budget.progress_percent })
+                  : t('bud.remainingLine', { amount: money(budget.remaining_amount), pct: budget.progress_percent, pace: budget.pace_label })}
               </p>
             </article>
           ))}
@@ -192,10 +192,10 @@ export default function BudgetsView() {
       )}
 
       {modalOpen && (
-        <Modal title={editingBudget ? 'Edit Budget' : 'Add Budget'} onClose={() => setModalOpen(false)}>
+        <Modal title={editingBudget ? t('bud.editBudget') : t('bud.addBudget')} onClose={() => setModalOpen(false)}>
           <form className="form" onSubmit={handleSave} noValidate>
             <label>
-              Expense Category
+              {t('bud.category')}
               <select
                 value={categoryId}
                 onChange={(e) => {
@@ -204,7 +204,7 @@ export default function BudgetsView() {
                 }}
                 disabled={Boolean(editingBudget)}
               >
-                <option value="">Select a category</option>
+                <option value="">{t('bud.selectCategory')}</option>
                 {expenseCategories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -213,17 +213,17 @@ export default function BudgetsView() {
               </select>
             </label>
             <label>
-              Month
+              {t('bud.month')}
               <input type="month" value={selectedMonth} readOnly />
             </label>
             <label>
-              Monthly Limit (JPY)
+              {t('bud.limit')}
               <input
                 type="number"
                 min="1"
                 step="1"
                 value={amountLimit}
-                placeholder="e.g. 25000"
+                placeholder={t('bud.limitPlaceholder')}
                 onChange={(e) => {
                   setAmountLimit(e.target.value);
                   setError('');
@@ -233,22 +233,21 @@ export default function BudgetsView() {
             </label>
             {error && <p role="alert" className="negative" style={{ margin: 0 }}>{error}</p>}
             <div className="form-actions">
-              <button className="btn secondary" type="button" onClick={() => setModalOpen(false)}>Cancel</button>
-              <button className="btn primary" type="submit">{editingBudget ? 'Save Changes' : 'Add Budget'}</button>
+              <button className="btn secondary" type="button" onClick={() => setModalOpen(false)}>{t('common.cancel')}</button>
+              <button className="btn primary" type="submit">{editingBudget ? t('common.saveChanges') : t('bud.addBudget')}</button>
             </div>
           </form>
         </Modal>
       )}
 
       {deleteTarget && (
-        <Modal title="Delete Budget" onClose={() => setDeleteTarget(null)}>
+        <Modal title={t('bud.deleteBudget')} onClose={() => setDeleteTarget(null)}>
           <p>
-            Delete the <strong>{deleteTarget.category_name}</strong> budget ({money(deleteTarget.amount_limit)}) for{' '}
-            {formatMonth(selectedMonth)}?
+            {t('bud.deletePre')} <strong>{deleteTarget.category_name}</strong>{t('bud.deletePost', { amount: money(deleteTarget.amount_limit), month: formatMonth(selectedMonth) })}
           </p>
           <div className="form-actions">
-            <button className="btn secondary" type="button" onClick={() => setDeleteTarget(null)}>Cancel</button>
-            <button className="btn primary" type="button" onClick={confirmDelete}>Delete Budget</button>
+            <button className="btn secondary" type="button" onClick={() => setDeleteTarget(null)}>{t('common.cancel')}</button>
+            <button className="btn primary" type="button" onClick={confirmDelete}>{t('bud.deleteBudget')}</button>
           </div>
         </Modal>
       )}

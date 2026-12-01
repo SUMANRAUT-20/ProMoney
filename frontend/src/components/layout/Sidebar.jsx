@@ -18,13 +18,14 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useFinance } from '../../context/FinanceContext';
 import './sidebar.css';
 
 const planItems = [
-  { to: '/budgets', title: 'Budgets', icon: ChartNoAxesColumn },
-  { to: '/bills', title: 'Bills & Subscriptions', icon: Receipt },
-  { to: '/goals', title: 'Savings Goals', icon: Goal },
-  { to: '/loans', title: 'Loans', icon: Landmark },
+  { to: '/budgets', labelKey: 'nav.budgets', icon: ChartNoAxesColumn },
+  { to: '/bills', labelKey: 'nav.bills', icon: Receipt },
+  { to: '/goals', labelKey: 'nav.goals', icon: Goal },
+  { to: '/loans', labelKey: 'nav.loans', icon: Landmark },
 ];
 
 /**
@@ -35,6 +36,7 @@ const planItems = [
  */
 export default function Sidebar({ onNavigate }) {
   const { user, logout } = useAuth();
+  const { t } = useFinance();
   const location = useLocation();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
@@ -58,19 +60,19 @@ export default function Sidebar({ onNavigate }) {
 
   return (
     <aside className="sidebar">
-      <NavLink to="/home" className="brand" aria-label="ProMoney home" onClick={onNavigate}>
+      <NavLink to="/home" className="brand" aria-label={t('nav.proMoneyHome')} onClick={onNavigate}>
         <img className="brand-logo" src="/promoney-symbol.webp" width="40" height="40" alt="" />
         <span>ProMoney</span>
       </NavLink>
 
-      <nav className="nav" aria-label="Main navigation">
+      <nav className="nav" aria-label={t('nav.mainNavigation')}>
         <NavLink
           to="/home"
           onClick={onNavigate}
           className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
         >
           <LayoutDashboard size={17} strokeWidth={1.9} />
-          <span>Home</span>
+          <span>{t('nav.home')}</span>
         </NavLink>
 
         <NavLink
@@ -79,7 +81,7 @@ export default function Sidebar({ onNavigate }) {
           className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
         >
           <ArrowLeftRight size={17} strokeWidth={1.9} />
-          <span>Transactions</span>
+          <span>{t('nav.transactions')}</span>
         </NavLink>
 
         <NavLink
@@ -88,7 +90,7 @@ export default function Sidebar({ onNavigate }) {
           className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
         >
           <Wallet size={17} strokeWidth={1.9} />
-          <span>My Accounts</span>
+          <span>{t('nav.myAccounts')}</span>
         </NavLink>
 
         <div className="nav-group">
@@ -99,7 +101,7 @@ export default function Sidebar({ onNavigate }) {
             onClick={() => setPlansOpen((open) => !open)}
           >
             <FolderKanban size={17} strokeWidth={1.9} />
-            <span>My Plans</span>
+            <span>{t('nav.myPlans')}</span>
             {plansOpen ? (
               <ChevronDown size={15} className="nav-group-chevron" />
             ) : (
@@ -108,8 +110,8 @@ export default function Sidebar({ onNavigate }) {
           </button>
 
           {plansOpen && (
-            <div className="nav-subitems" role="group" aria-label="My Plans submenu">
-              {planItems.map(({ to, title, icon: Icon }) => (
+            <div className="nav-subitems" role="group" aria-label={t('nav.myPlansSubmenu')}>
+              {planItems.map(({ to, labelKey, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -117,7 +119,7 @@ export default function Sidebar({ onNavigate }) {
                   className={({ isActive }) => `nav-item nav-subitem ${isActive ? 'active' : ''}`}
                 >
                   <Icon size={15} strokeWidth={1.9} />
-                  <span>{title}</span>
+                  <span>{t(labelKey)}</span>
                 </NavLink>
               ))}
             </div>
@@ -130,7 +132,7 @@ export default function Sidebar({ onNavigate }) {
           className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
         >
           <CreditCard size={17} strokeWidth={1.9} />
-          <span>Reports &amp; Insights</span>
+          <span>{t('nav.reports')}</span>
         </NavLink>
 
         <NavLink
@@ -140,7 +142,7 @@ export default function Sidebar({ onNavigate }) {
         >
           <FlaskConical size={17} strokeWidth={1.9} />
           <span>Nidhi</span>
-          <span className="nav-ai-badge" aria-label="AI feature">
+          <span className="nav-ai-badge" aria-label={t('nav.aiFeature')}>
             AI
           </span>
         </NavLink>
@@ -153,16 +155,16 @@ export default function Sidebar({ onNavigate }) {
           className={({ isActive }) => `nav-item sidebar-settings-link ${isActive ? 'active' : ''}`}
         >
           <Settings2 size={17} strokeWidth={1.9} />
-          <span>Settings</span>
+          <span>{t('nav.settings')}</span>
         </NavLink>
 
         {user && (
-          <div className="sidebar-auth-links sidebar-profile-wrap" aria-label="Account">
+          <div className="sidebar-auth-links sidebar-profile-wrap" aria-label={t('nav.account')}>
             {profileMenuOpen && (
-              <div className="sidebar-profile-menu" role="menu" aria-label="Profile menu">
+              <div className="sidebar-profile-menu" role="menu" aria-label={t('nav.profileMenu')}>
                 <button type="button" className="nav-item" role="menuitem" onClick={handleLogout}>
                   <LogOut size={16} strokeWidth={1.9} />
-                  <span>Log out</span>
+                  <span>{t('nav.logout')}</span>
                 </button>
               </div>
             )}
@@ -171,7 +173,7 @@ export default function Sidebar({ onNavigate }) {
               className="nav-item sidebar-profile"
               aria-haspopup="menu"
               aria-expanded={profileMenuOpen}
-              aria-label={`Signed in as ${user.display_name} — open profile menu`}
+              aria-label={t('nav.signedInAs', { name: user.display_name })}
               title={user.email}
               onClick={() => setProfileMenuOpen((open) => !open)}
             >

@@ -10,7 +10,7 @@ import './topbar.css';
  * Displays a "Sample data" badge when the Demo Account is active (Constitution O1).
  */
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAY_KEYS = ['top.sun', 'top.mon', 'top.tue', 'top.wed', 'top.thu', 'top.fri', 'top.sat'];
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function formatDateByPreference(date, format) {
@@ -31,6 +31,7 @@ function formatDateByPreference(date, format) {
 }
 
 function HeaderClock({ dateFormat }) {
+  const { t } = useFinance();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -42,9 +43,9 @@ function HeaderClock({ dateFormat }) {
   const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
   return (
-    <div className="topbar-clock" aria-label="Current date and time">
+    <div className="topbar-clock" aria-label={t('top.currentDateTime')}>
       <span className="topbar-clock-date">
-        {WEEKDAYS[now.getDay()]}, {formatDateByPreference(now, dateFormat)}
+        {t(WEEKDAY_KEYS[now.getDay()])}, {formatDateByPreference(now, dateFormat)}
       </span>
       <span className="topbar-clock-time">{time}</span>
     </div>
@@ -52,7 +53,7 @@ function HeaderClock({ dateFormat }) {
 }
 
 export default function Topbar({ toggleMenu }) {
-  const { isDemo, theme, setTheme, preferences, setPreferences } = useFinance();
+  const { isDemo, theme, setTheme, preferences, setPreferences, t } = useFinance();
   const { user, updateUser } = useAuth();
 
   const loadedForUserRef = useRef(null);
@@ -86,16 +87,16 @@ export default function Topbar({ toggleMenu }) {
         <button
           className="icon-button mobile-menu"
           type="button"
-          aria-label="Toggle menu"
+          aria-label={t('top.toggleMenu')}
           onClick={toggleMenu}
         >
           <Menu size={20} />
         </button>
         <span className="topbar-title">
-          Financial Workspace ({preferences.currency})
+          {t('top.financialWorkspace', { currency: preferences.currency })}
           {isDemo && (
             <span className="neutral-badge" style={{ marginLeft: 8 }}>
-              Sample data
+              {t('top.sampleData')}
             </span>
           )}
         </span>
@@ -106,7 +107,7 @@ export default function Topbar({ toggleMenu }) {
         <button
           type="button"
           className="icon-button"
-          aria-label="Toggle theme mode"
+          aria-label={t('top.toggleTheme')}
           onClick={toggleTheme}
         >
           {theme === 'light' ? <Sun size={19} /> : <Moon size={19} />}
