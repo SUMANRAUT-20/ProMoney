@@ -15,11 +15,11 @@ import BillsView from './features/bills/BillsView';
 import GoalsView from './features/goals/GoalsView';
 import LoansView from './features/loans/LoansView';
 import ReportsView from './features/analytics/ReportsView';
-import LaboView from './features/labo/LaboView';
 import SettingsView from './features/settings/SettingsView';
 import AuthView from './features/auth/AuthView';
 
 const LandingPage = lazy(() => import('./features/landing/LandingPage'));
+const LaboView = lazy(() => import('./features/labo/LaboView'));
 
 function WorkspaceLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -78,7 +78,11 @@ function WorkspaceLayout() {
             <Route path="/loans" element={<LoansView />} />
             <Route path="/reports-insights" element={<ReportsView />} />
             <Route path="/reports" element={<Navigate to="/reports-insights" replace />} />
-            <Route path="/labo" element={<LaboView />} />
+            <Route path="/labo" element={
+              <Suspense fallback={<p className="loading-state" role="status" style={{ width: 'fit-content' }}>Loading Nidhi…</p>}>
+                <LaboView />
+              </Suspense>
+            } />
             <Route path="/settings" element={<SettingsView />} />
             <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>

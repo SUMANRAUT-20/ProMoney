@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-  FlaskConical,
-  BellRing,
-  Info,
-  RotateCcw,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { StatementReview } from "./StatementImport";
 import LaboComposer from "./LaboComposer";
 import { sendChatDraft, stageChatAttachment } from "./composerDraft";
@@ -15,7 +8,7 @@ import { AllocationCard, PurchaseCard } from "./SimulatorCards";
 import ChatActionCard from "./ChatActionCard";
 import ChatMarkdown from "./ChatMarkdown";
 import MemoryReview from "./MemoryReview";
-import LaboResources from "./LaboResources";
+import NidhiAvatar from "./NidhiAvatar";
 import TransactionProposals from "./TransactionProposals";
 import { useChatScroll } from "./useChatScroll";
 import { useLaboAgent } from "./useLaboAgent";
@@ -37,12 +30,8 @@ export default function LaboView() {
     error,
     pendingProposals,
     quickQuestions,
-    voiceMuted,
-    toggleVoiceMuted,
     voiceLang,
-    setVoiceLang,
     isListening,
-    isSpeaking,
     speechSupported,
     toggleListening,
     ask,
@@ -108,71 +97,14 @@ export default function LaboView() {
           stageFiles(event.dataTransfer.files);
         }}
       >
-        <header className="labo-header">
-          <div className="labo-heading">
-            <FlaskConical size={19} color="var(--green)" aria-hidden="true" />
-            <h1>Nidhi</h1>
-            {isListening && (
-              <span className="status-pill due_soon" role="status">
-                🎤 Listening ({voiceLang === "ja-JP" ? "JA" : "EN"})…
-              </span>
-            )}
-            {isSpeaking && !voiceMuted && (
-              <span className="status-pill paid" role="status">
-                🔊 Speaking…
-              </span>
-            )}
-          </div>
-
-          <div className="labo-voice-controls">
-            <div className="segmented" aria-label="Voice recognition language">
-              <button
-                type="button"
-                className={voiceLang === "en-US" ? "selected" : ""}
-                onClick={() => setVoiceLang("en-US")}
-                title="English voice recognition"
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                className={voiceLang === "ja-JP" ? "selected" : ""}
-                onClick={() => setVoiceLang("ja-JP")}
-                title="Japanese voice recognition (日本語)"
-              >
-                日本語
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className="btn secondary compact"
-              onClick={toggleVoiceMuted}
-              aria-pressed={voiceMuted}
-              aria-label={voiceMuted ? "Unmute Nidhi voice replies" : "Mute Nidhi voice replies"}
-              title={voiceMuted ? "Voice replies muted — tap to unmute" : "Voice replies on — tap to mute"}
-            >
-              {voiceMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-              <span>{voiceMuted ? "Muted" : "Voice On"}</span>
-            </button>
-            <button type="button" className="btn secondary compact" disabled={busy} aria-label="Hear alerts" title="Hear alerts"
-              onClick={() => ask(voiceLang === "ja-JP" ? "アラートを聞く" : "Hear alerts")}>
-              <BellRing size={15} aria-hidden="true" /> <span>Hear alerts</span>
-            </button>
-          </div>
+        <header className="labo-hero">
+          <NidhiAvatar thinking={busy} size={112} />
+          <h1>Nidhi</h1>
+          <p className="muted small">Your money assistant</p>
         </header>
 
         <div className="labo-log-frame">
           <div className="labo-chat-log" ref={logRef} onScroll={onScroll} role="log" aria-label="Chat messages" tabIndex={0}>
-            <p className="labo-review-note muted small">
-              <Info size={15} aria-hidden="true" /> Review proposed transactions before saving.
-            </p>
-            <LaboResources categories={categories} />
-            {messages.length === 0 && (
-              <p className="muted small" style={{ margin: 0 }}>
-                Quick add or question: ask here. See or fix everything: use the pages. Keep a copy: download a report.
-              </p>
-            )}
             {messages.map((m, i) => (
               <div
                 key={m.id || i}

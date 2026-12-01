@@ -14,8 +14,6 @@ import {
   isUndoCommand,
   loadVoiceLang,
   loadVoiceMuted,
-  saveVoiceLang,
-  saveVoiceMuted,
   scanLaboReceiptPhoto,
   sendLaboQuestion,
   speakLaboReply,
@@ -26,7 +24,7 @@ import {
  * useLaboAgent Hook (Phase 4 & Phase 6 Branch 1: Voice, Multi-Add, Undo)
  *
  * Owns all LA-BO state and actions:
- * - Chat Q&A (`ask`) with spoken replies via Web Speech Synthesis (`voiceMuted` toggle)
+ * - Chat Q&A (`ask`) with spoken replies via Web Speech Synthesis
  * - Voice recognition (`toggleListening`, `voiceLang`) via Web Speech Recognition
  * - Multi-add transaction parsing (`pendingProposals`, `removeProposalItem`)
  * - Confirm-before-save (`confirmProposal`) — voice or text alone never saves (K2)
@@ -44,32 +42,13 @@ export function useLaboAgent() {
   const confirmAllocation = useAllocationConfirmation({ finance, busy, setBusy, setError, setMessages });
   const chatActions = useChatActions({ finance, setBusy, setError, setMessages });
 
-  const [voiceMuted, setVoiceMuted] = useState(loadVoiceMuted);
-  const [voiceLang, setVoiceLangState] = useState(loadVoiceLang);
+  const [voiceMuted] = useState(loadVoiceMuted);
+  const [voiceLang] = useState(loadVoiceLang);
   const [isListening, setIsListening] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
 
   const recognizerRef = useRef(null);
   const initialQueryHandledRef = useRef(false);
   const speechSupported = isSpeechRecognitionSupported();
-
-  const toggleVoiceMuted = useCallback(() => {
-    setVoiceMuted((prev) => {
-      const next = !prev;
-      saveVoiceMuted(next);
-      if (next) {
-        stopLaboSpeech();
-        setIsSpeaking(false);
-      }
-      return next;
-    });
-  }, []);
-
-  const setVoiceLang = useCallback((lang) => {
-    const next = lang === 'ja-JP' ? 'ja-JP' : 'en-US';
-    setVoiceLangState(next);
-    saveVoiceLang(next);
-  }, []);
 
   const speak = useCallback(
     (text, verbatim = false) => {
@@ -77,8 +56,6 @@ export function useLaboAgent() {
         muted: voiceMuted,
         preferredLang: voiceLang,
         verbatim,
-        onStart: () => setIsSpeaking(true),
-        onEnd: () => setIsSpeaking(false),
       });
     },
     [voiceMuted, voiceLang]
@@ -387,12 +364,8 @@ export function useLaboAgent() {
     pendingProposal: pendingProposals[0] || null,
     pendingProposals,
     quickQuestions: QUICK_QUESTIONS,
-    voiceMuted,
-    toggleVoiceMuted,
     voiceLang,
-    setVoiceLang,
     isListening,
-    isSpeaking,
     speechSupported,
     toggleListening,
     ask,

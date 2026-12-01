@@ -85,9 +85,6 @@ export const apiClient = {
   async laboReportExport(body) {
     return request('/labo/report/export', { method: 'POST', body: JSON.stringify(body) }, 'blob');
   },
-  async laboWhatIf(body) {
-    return request('/labo/what-if', { method: 'POST', body: JSON.stringify(body) });
-  },
   async getLoans() {
     return request('/labo/loans');
   },

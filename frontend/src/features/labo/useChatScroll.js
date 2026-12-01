@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
-const nearBottom = (log) => log.scrollHeight - log.clientHeight - log.scrollTop <= 20;
+const nearBottom = (log) => log.scrollHeight - log.clientHeight - log.scrollTop <= 200;
 
 export function useChatScroll(messages, busy, proposalCount, statementCount) {
   const logRef = useRef(null);

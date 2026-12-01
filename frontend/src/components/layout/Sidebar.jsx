@@ -7,7 +7,6 @@ import {
   ChevronRight,
   ChevronUp,
   CreditCard,
-  FlaskConical,
   FolderKanban,
   Goal,
   Landmark,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useFinance } from '../../context/FinanceContext';
+import nidhiIcon from '../../assets/nidhi-sidebar-icon.webp';
 import './sidebar.css';
 
 const planItems = [
@@ -140,7 +140,7 @@ export default function Sidebar({ onNavigate }) {
           onClick={onNavigate}
           className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
         >
-          <FlaskConical size={17} strokeWidth={1.9} />
+          <img className="nav-nidhi-icon" src={nidhiIcon} alt="" width={26} height={26} />
           <span>Nidhi</span>
           <span className="nav-ai-badge" aria-label={t('nav.aiFeature')}>
             AI

@@ -1,0 +1,15 @@
+.nidhi-avatar { position: relative; display: inline-block; }
+.nidhi-face { position: absolute; inset: 9%; width: 82%; height: 82%; object-fit: cover; border-radius: 50%; }
+.nidhi-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nidhi-arc { fill: none; stroke: url(#nidhiBlue); stroke-linecap: round; stroke-dasharray: 88 208; opacity: 0.28; transition: opacity 0.35s ease; transform-origin: 50% 50%; }
+.nidhi-arc-b { stroke-dasharray: 30 265; opacity: 0; }
+.nidhi-orbit { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease; }
+.nidhi-dot { position: absolute; top: -2px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #7dd3fc; box-shadow: 0 0 8px 2px rgba(56, 189, 248, 0.8); }
+.is-thinking .nidhi-arc-a { opacity: 1; animation: nidhi-spin 1.5s linear infinite; filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.75)); }
+.is-thinking .nidhi-arc-b { opacity: 0.65; animation: nidhi-spin-rev 2.6s linear infinite; }
+.is-thinking .nidhi-orbit { opacity: 1; animation: nidhi-spin 1.5s linear infinite; }
+.is-thinking .nidhi-face { animation: nidhi-breathe 1.8s ease-in-out infinite; }
+@keyframes nidhi-spin { to { transform: rotate(360deg); } }
+@keyframes nidhi-spin-rev { to { transform: rotate(-360deg); } }
+@keyframes nidhi-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .is-thinking .nidhi-arc-a, .is-thinking .nidhi-arc-b, .is-thinking .nidhi-orbit, .is-thinking .nidhi-face { animation: none; } }

@@ -39,6 +39,11 @@
   padding: 7px 10px;
 }
 
+.nav-nidhi-icon {
+  flex: none;
+  object-fit: contain;
+}
+
 .nav-ai-badge {
   margin-left: auto;
   display: inline-flex;

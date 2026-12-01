@@ -40,28 +40,22 @@
   box-shadow: var(--shadow);
 }
 
-.labo-header,
-.labo-heading,
-.labo-voice-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.labo-header {
+.labo-hero {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
   flex: none;
-  justify-content: space-between;
-  padding: var(--space-3) var(--chat-gutter);
+  padding: var(--space-4) var(--chat-gutter);
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  text-align: center;
 }
 
-.labo-header h1 {
+.labo-hero h1 {
   margin: 0;
   font-size: var(--type-section);
-  letter-spacing: -0.4px;
 }
+
+.labo-hero p { margin: 0; }
 
 .labo-log-frame {
   position: relative;
@@ -98,10 +92,29 @@
 }
 
 .labo-msg-user { align-self: flex-end; background: var(--mint-soft); border-color: var(--border-accent); }
-.labo-msg-ai { align-self: flex-start; background: var(--surface); }
+.labo-msg-ai {
+  --chat-face-size: 28px;
+  --chat-face-space: calc(var(--chat-face-size) + var(--space-2));
+  position: relative;
+  align-self: flex-start;
+  margin-inline-start: var(--chat-face-space);
+  max-width: min(88%, 740px, 100% - var(--chat-face-space));
+  background: var(--surface);
+}
+
+.labo-msg-ai::before {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: calc(-1px - var(--chat-face-space));
+  width: var(--chat-face-size);
+  height: var(--chat-face-size);
+  border-radius: var(--radius-pill);
+  background: var(--surface) url('../../assets/nidhi-avatar-3d-face.webp') center / cover;
+  content: '';
+}
+
 .labo-chat-log .confirm-card { width: 100%; max-width: 740px; }
 .labo-chat-log .labo-statement-review { max-width: 100%; }
-.labo-review-note svg { flex: none; }
 
 .labo-markdown ul {
   margin: 4px 0;
@@ -130,13 +143,6 @@
   height: auto;
   border-radius: 8px;
   margin-bottom: 6px;
-}
-
-.labo-review-note {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
 }
 
 .labo-composer {
@@ -207,12 +213,6 @@
   transform: translateX(-50%);
 }
 
-.labo-resources summary {
-  width: fit-content;
-  padding: 6px 0;
-  cursor: pointer;
-}
-
 .labo-thinking {
   width: 58px;
   height: 3px;
@@ -243,10 +243,11 @@
 
 @media (max-width: 700px) {
   .labo-msg { max-width: 100%; padding: var(--space-3); }
+  .labo-msg-ai { max-width: calc(100% - var(--chat-face-space)); }
 }
 
 @media (max-width: 580px) {
-  .labo-voice-controls .btn span { display: none; }
+  .labo-hero { padding-block: var(--space-3); }
   .content:has(> .labo-page) { padding-block: var(--space-2); }
   .content:has(> .labo-page) > .status-banner { margin-bottom: var(--space-2); }
   .labo-composer .labo-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

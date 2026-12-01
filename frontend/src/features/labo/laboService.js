@@ -31,28 +31,12 @@ export function loadVoiceMuted() {
   }
 }
 
-export function saveVoiceMuted(muted) {
-  try {
-    localStorage.setItem(VOICE_MUTE_STORAGE_KEY, muted ? 'true' : 'false');
-  } catch {
-    // Ignore storage errors
-  }
-}
-
 export function loadVoiceLang() {
   try {
     const saved = localStorage.getItem(VOICE_LANG_STORAGE_KEY);
     return saved === 'ja-JP' ? 'ja-JP' : 'en-US';
   } catch {
     return 'en-US';
-  }
-}
-
-export function saveVoiceLang(lang) {
-  try {
-    localStorage.setItem(VOICE_LANG_STORAGE_KEY, lang === 'ja-JP' ? 'ja-JP' : 'en-US');
-  } catch {
-    // Ignore storage errors
   }
 }
 
@@ -78,29 +62,18 @@ export function stopLaboSpeech() {
   }
 }
 
-export function speakLaboReply(text, { muted = false, preferredLang = 'en-US', onStart, onEnd, verbatim = false } = {}) {
-  if (muted || typeof window === 'undefined' || !window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-    if (onEnd) onEnd();
-    return;
-  }
+export function speakLaboReply(text, { muted = false, preferredLang = 'en-US', verbatim = false } = {}) {
+  if (muted || typeof window === 'undefined' || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
   try {
     window.speechSynthesis.cancel();
     const cleanText = verbatim ? text : String(text || '').replace(/[*_`#]/g, '').trim();
-    if (!cleanText) {
-      if (onEnd) onEnd();
-      return;
-    }
+    if (!cleanText) return;
     const utterance = new window.SpeechSynthesisUtterance(cleanText);
     utterance.lang = detectSpeechLang(cleanText, preferredLang);
     utterance.rate = 1.0;
-    if (onStart) utterance.onstart = onStart;
-    if (onEnd) {
-      utterance.onend = onEnd;
-      utterance.onerror = onEnd;
-    }
     window.speechSynthesis.speak(utterance);
   } catch {
-    if (onEnd) onEnd();
+    // Ignore speech synthesis errors
   }
 }
 
