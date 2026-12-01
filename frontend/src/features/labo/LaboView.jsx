@@ -98,7 +98,7 @@ export default function LaboView() {
         }}
       >
         <header className="labo-hero">
-          <NidhiAvatar thinking={busy} size={112} />
+          <NidhiAvatar thinking={busy} size="var(--labo-avatar-size)" />
           <h1>Nidhi</h1>
           <p className="muted small">Your money assistant</p>
         </header>
