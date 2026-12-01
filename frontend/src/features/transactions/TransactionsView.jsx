@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowDownLeft, ArrowUpRight, Download, Plus, Scale, Search } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ChevronDown, Download, Plus, Scale, Search } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
 import { EmptyState, Metric, Modal, PageHeading } from '../../components/ui';
-import { exportTransactionsCsv, money } from '../../utils/formatters';
+import { exportTransactionsCsv, money, todayISO } from '../../utils/formatters';
+import { downloadTransactionsPdf } from '../../utils/exportPdf';
+import { downloadTransactionsXlsx } from '../../utils/exportXlsx';
 import { REFUND_KINDS } from '../../utils/financeMath';
 import TransactionFormModal from './TransactionFormModal';
 import TransactionList from './TransactionList';
@@ -26,8 +28,41 @@ export default function TransactionsView() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [exportOpen, setExportOpen] = useState(false);
+  const exportRef = useRef(null);
 
   useEffect(() => setSearch(searchParams.get('search') || ''), [searchParams]);
+
+  useEffect(() => {
+    if (!exportOpen) return undefined;
+    const onDown = (e) => {
+      if (exportRef.current && !exportRef.current.contains(e.target)) setExportOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setExportOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [exportOpen]);
+
+  const runExport = (kind) => {
+    setExportOpen(false);
+    if (kind === 'csv') exportTransactionsCsv(filtered, getCatName, getAccName);
+    else if (kind === 'xlsx') void downloadTransactionsXlsx({ rows: filtered, getCatName, getAccName });
+    else if (kind === 'pdf') {
+      downloadTransactionsPdf({
+        periodLabel: monthFilter || 'All dates',
+        rows: filtered,
+        getCatName,
+        getAccName,
+        fileName: `promoney-transactions-${todayISO()}.pdf`,
+      });
+    }
+  };
 
   const getCatName = (tx) =>
     categories.find((c) => String(c.id) === String(tx.category_id))?.name ||
@@ -86,16 +121,33 @@ export default function TransactionsView() {
         subtitle="Record and review your JPY income, expenses, and card payments."
         action={
           <div className="tx-heading-actions">
-            <button
-              className="btn secondary"
-              type="button"
-              title="Export CSV"
-              aria-label="Export CSV"
-              disabled={filtered.length === 0}
-              onClick={() => exportTransactionsCsv(filtered, getCatName, getAccName)}
-            >
-              <Download size={15} /> Export CSV
-            </button>
+            <div className="tx-export" ref={exportRef}>
+              <button
+                className="btn secondary"
+                type="button"
+                title="Export"
+                aria-label="Export"
+                aria-haspopup="menu"
+                aria-expanded={exportOpen}
+                disabled={filtered.length === 0}
+                onClick={() => setExportOpen((v) => !v)}
+              >
+                <Download size={15} /> Export <ChevronDown size={15} />
+              </button>
+              {exportOpen && (
+                <div className="tx-export-menu" role="menu" aria-label="Export format">
+                  <button type="button" role="menuitem" onClick={() => runExport('csv')}>
+                    CSV
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => runExport('xlsx')}>
+                    Excel (.xlsx)
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => runExport('pdf')}>
+                    PDF
+                  </button>
+                </div>
+              )}
+            </div>
             <button className="btn primary" type="button" title="Record transactions" aria-label="Record transactions" onClick={openAdd}>
               <Plus size={16} /> Record transactions
             </button>
@@ -142,7 +194,7 @@ export default function TransactionsView() {
               transactions.length === 0
                 ? (
                   <div className="inline-editor" style={{ justifyContent: 'center' }}>
-                    <button className="btn primary" type="button" onClick={openAdd}><Plus size={15} /> Record transactions</button>
+                    <button className="btn primary" type="button" onClick={openAdd}><Plus size={15} /> Add First Transaction</button>
                     <Link className="btn secondary" to="/labo">Ask Nidhi</Link>
                   </div>
                 )

@@ -175,7 +175,7 @@ export default function ReportsView() {
               description="Record transactions in this month to see spending by category."
               action={
                 <button className="btn primary" type="button" onClick={() => navigate('/transactions')}>
-                  <Plus size={15} /> Record transactions
+                  <Plus size={15} /> Record Expense
                 </button>
               }
             />
