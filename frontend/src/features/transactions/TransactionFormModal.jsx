@@ -93,7 +93,7 @@ export default function TransactionFormModal({ transaction, onClose }) {
 
   return (
     <>
-      <Modal title={transaction ? 'Edit Transaction' : 'Record transactions'} inactive={accountFormOpen} onClose={() => !saving && onClose()}>
+      <Modal title={transaction ? 'Edit Transaction' : 'Record Transaction'} inactive={accountFormOpen} onClose={() => !saving && onClose()}>
         <form className="form" onSubmit={handleSave} noValidate>
           {!transaction && <p className="muted small" style={{ margin: 0 }}>In a hurry? <Link to="/labo">Just tell Nidhi</Link> — try &apos;spent 500 on lunch&apos;</p>}
           {kinds.length > 0 && (
@@ -155,7 +155,7 @@ export default function TransactionFormModal({ transaction, onClose }) {
           {error && <p className="negative" role="alert" style={{ margin: 0 }}>{error}</p>}
           <div className="form-actions">
             <button className="btn secondary" type="button" onClick={onClose} disabled={saving}>Cancel</button>
-            <button className="btn primary" type="submit" disabled={saving}>{transaction ? 'Save Changes' : 'Record transactions'}</button>
+            <button className="btn primary" type="submit" disabled={saving}>{transaction ? 'Save Changes' : 'Record Transaction'}</button>
           </div>
         </form>
       </Modal>

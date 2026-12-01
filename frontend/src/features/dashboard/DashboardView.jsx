@@ -59,7 +59,7 @@ export default function DashboardView() {
           <p className="ds-date">{dateLabel}</p>
         </div>
         <button className="btn ds-add" type="button" onClick={() => setRecordOpen(true)}>
-          <Plus size={17} /> Add expense
+          <Plus size={17} /> Record transactions
         </button>
       </header>
 
