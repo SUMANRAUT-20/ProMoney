@@ -97,10 +97,12 @@ export default function LaboView() {
           stageFiles(event.dataTransfer.files);
         }}
       >
-        <header className="labo-hero">
+        <header className="labo-hero-pill">
           <NidhiAvatar thinking={busy} size="var(--labo-avatar-size)" />
-          <h1>Nidhi</h1>
-          <p className="muted small">Your money assistant</p>
+          <div>
+            <h1>Nidhi</h1>
+            <p className="muted">Your money assistant</p>
+          </div>
         </header>
 
         <div className="labo-log-frame">
