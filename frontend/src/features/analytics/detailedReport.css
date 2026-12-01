@@ -1,0 +1,36 @@
+.detail-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.detail-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  margin-bottom: var(--space-4);
+}
+
+.detail-clear { margin: 0 0 var(--space-3); }
+
+.detail-filter-line {
+  margin: var(--space-4) 0 var(--space-2);
+  font-weight: 700;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.detail-report .detail-card-payment { background: var(--mint-soft); }
+.detail-note { white-space: pre-wrap; }
+.detail-report-table td:last-child strong { white-space: nowrap; }
+
+.detail-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--surface-alt);
+}
+
+.detail-totals > div { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.detail-totals dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }

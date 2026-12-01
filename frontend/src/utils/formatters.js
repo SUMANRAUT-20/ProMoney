@@ -110,14 +110,21 @@ export function transactionExportRow(tx, getCatName, getAccName) {
   return [tx.transaction_date, tx.kind, getCatName(tx), getAccName(tx.account_id), tx.amount, tx.note || tx.title || ''];
 }
 
+export function detailedReportCells({ filterLine, columns, rows, summary }) {
+  return [[filterLine], columns, ...rows.map(({ date, item, note, amount }) => [date, item, note, amount]), [], ...summary];
+}
+
 export function exportTransactionsCsv(rows, getCatName, getAccName) {
-  const header = 'Date,Type,Category,Account,Amount (JPY),Note';
-  const lines = rows.map((tx) => transactionExportRow(tx, getCatName, getAccName).map(escapeCsv).join(','));
-  const blob = new Blob([`\uFEFF${[header, ...lines].join('\r\n')}`], { type: 'text/csv;charset=utf-8;' });
+  const detail = !Array.isArray(rows);
+  const lines = detail
+    ? detailedReportCells(rows).map((row) => row.map((cell) => typeof cell === 'number' ? cell : escapeCsv(cell)).join(','))
+    : ['Date,Type,Category,Account,Amount (JPY),Note',
+        ...rows.map((tx) => transactionExportRow(tx, getCatName, getAccName).map(escapeCsv).join(','))];
+  const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `promoney-transactions-${todayISO()}.csv`;
+  link.download = detail ? 'promoney-detailed-report.csv' : `promoney-transactions-${todayISO()}.csv`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

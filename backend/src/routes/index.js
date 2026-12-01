@@ -8,6 +8,7 @@ import budgetsRoutes from './budgetsRoutes.js';
 import goalsRoutes from './goalsRoutes.js';
 import billsRoutes from './billsRoutes.js';
 import laboRoutes from './laboRoutes.js';
+import reportsRoutes from './reportsRoutes.js';
 
 const apiRouter = Router();
 
@@ -20,5 +21,6 @@ apiRouter.use('/budgets', budgetsRoutes);
 apiRouter.use('/goals', goalsRoutes);
 apiRouter.use('/bills', billsRoutes);
 apiRouter.use('/labo', laboRoutes);
+apiRouter.use('/reports', reportsRoutes);
 
 export default apiRouter;
