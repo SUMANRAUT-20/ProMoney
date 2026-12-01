@@ -128,7 +128,7 @@ export default function ReportsView() {
               description="Record income and expenses to plot your cumulative JPY savings growth line."
               action={
                 <button className="btn primary" type="button" onClick={() => navigate('/transactions')}>
-                  <Plus size={15} /> Add Transactions
+                  <Plus size={15} /> Record transactions
                 </button>
               }
             />
@@ -172,10 +172,10 @@ export default function ReportsView() {
             <EmptyState
               icon="🥧"
               title={`No expenses in ${formatMonth(selectedMonth)}`}
-              description="Add expenses in this month to see spending by category."
+              description="Record transactions in this month to see spending by category."
               action={
                 <button className="btn primary" type="button" onClick={() => navigate('/transactions')}>
-                  <Plus size={15} /> Record Expense
+                  <Plus size={15} /> Record transactions
                 </button>
               }
             />

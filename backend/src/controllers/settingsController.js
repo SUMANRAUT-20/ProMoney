@@ -7,6 +7,7 @@ import {
   isDemoUser,
 } from '../models/userModel.js';
 import { SettingsModel, validatePreferences, validateAvatar } from '../models/settingsModel.js';
+import { clearSessionCookie } from '../middleware/authMiddleware.js';
 
 /**
  * Settings Controller — Arpan Khatiwada (Settings)
@@ -118,6 +119,49 @@ export const settingsController = {
       }
       await UserModel.updatePasswordHash(req.user.id, hashPassword(newPassword));
       return res.json({ status: 'ok', data: { changed: true } });
+    } catch (err) {
+      return next(err);
+    }
+  },
+
+  /**
+   * Danger zone: permanently delete the signed-in user's account.
+   * Same guards as changePassword (demo blocked, Google-only
+   * accounts have no password to confirm with), then the user row
+   * is deleted and the session cookie cleared.
+   */
+  async deleteAccount(req, res, next) {
+    try {
+      if (isDemoUser(req.user)) {
+        return res.status(403).json({
+          error: 'Account deletion is disabled for the shared Demo Account',
+          status: 403,
+        });
+      }
+      const pw = req.body?.current_password;
+      if (typeof pw !== 'string' || !pw) {
+        return res.status(400).json({ error: 'current_password is required', status: 400 });
+      }
+      const row = await UserModel.findByIdWithCredentials(req.user.id);
+      if (!row) return res.status(404).json({ error: 'User not found', status: 404 });
+      if (isDemoUser(row)) {
+        return res.status(403).json({
+          error: 'Account deletion is disabled for the shared Demo Account',
+          status: 403,
+        });
+      }
+      if (!row.password_hash) {
+        return res.status(400).json({
+          error: 'This account uses Google sign-in and has no password to confirm deletion',
+          status: 400,
+        });
+      }
+      if (!verifyPassword(pw, row.password_hash)) {
+        return res.status(401).json({ error: 'Current password is incorrect', status: 401 });
+      }
+      await UserModel.deleteAccount(req.user.id);
+      clearSessionCookie(res);
+      return res.json({ status: 'ok', data: { deleted: true } });
     } catch (err) {
       return next(err);
     }

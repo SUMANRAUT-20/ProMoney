@@ -872,6 +872,31 @@ export function getMonthlySavingsSeries(transactions = []) {
   });
 }
 
+// Daily expense totals for the `days` days ending at `today`
+// (inclusive), oldest first, missing days as 0. Same spending
+// definition as getMonthlySavingsSeries: expenses add, refunds net
+// back off, every other kind is ignored; a day never goes below 0.
+// Feeds the Home daily-spending chart (dashboard redesign,
+// 2026-12-01) so the frontend never totals transactions itself.
+export function getDailySpendingSeries(transactions = [], today = tokyoTodayISO(), days = 7) {
+  const span = Math.max(1, Math.round(Number(days) || 7));
+  const byDate = new Map();
+  for (const tx of transactions) {
+    const date = String(tx.transaction_date || '');
+    if (!date) continue;
+    const amt = Number(tx.amount || 0);
+    if (tx.kind === 'expense') byDate.set(date, (byDate.get(date) || 0) + amt);
+    else if (REFUND_KINDS.includes(tx.kind)) byDate.set(date, (byDate.get(date) || 0) - amt);
+  }
+  const [y, m, d] = String(today).split('-').map(Number);
+  const out = [];
+  for (let i = span - 1; i >= 0; i--) {
+    const iso = new Date(Date.UTC(y, m - 1, d - i)).toISOString().slice(0, 10);
+    out.push({ date: iso, expense: Math.max(0, byDate.get(iso) || 0) });
+  }
+  return out;
+}
+
 export function buildHomeSummary({
   accounts = [],
   transactions = [],

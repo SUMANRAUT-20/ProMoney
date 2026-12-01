@@ -205,7 +205,7 @@ export function RecentTransactions({ transactions }) {
           description="Recorded income and expenses appear here with their titles."
           action={
             <button className="btn primary compact" type="button" onClick={() => navigate('/transactions')}>
-              Add Transaction
+              Record transactions
             </button>
           }
         />

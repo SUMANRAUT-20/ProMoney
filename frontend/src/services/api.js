@@ -140,6 +140,10 @@ export const apiClient = {
     return request('/settings/avatar', { method: 'PUT', body: JSON.stringify(body) });
   },
 
+  async deleteAccount(body) {
+    return request('/settings/account', { method: 'DELETE', body: JSON.stringify(body) });
+  },
+
   // Categories
   async getCategories() {
     return request('/categories', { method: 'GET' });

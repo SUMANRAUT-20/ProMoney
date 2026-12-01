@@ -104,13 +104,15 @@ const escapeCsv = (value) => {
   return `"${safe.replace(/"/g, '""')}"`;
 };
 
+// One row shape for the CSV and XLSX exports (the PDF export is a
+// formatted report with its own layout).
+export function transactionExportRow(tx, getCatName, getAccName) {
+  return [tx.transaction_date, tx.kind, getCatName(tx), getAccName(tx.account_id), tx.amount, tx.note || tx.title || ''];
+}
+
 export function exportTransactionsCsv(rows, getCatName, getAccName) {
   const header = 'Date,Type,Category,Account,Amount (JPY),Note';
-  const lines = rows.map((tx) =>
-    [tx.transaction_date, tx.kind, getCatName(tx), getAccName(tx.account_id), tx.amount, tx.note || tx.title || '']
-      .map(escapeCsv)
-      .join(','),
-  );
+  const lines = rows.map((tx) => transactionExportRow(tx, getCatName, getAccName).map(escapeCsv).join(','));
   const blob = new Blob([`\uFEFF${[header, ...lines].join('\r\n')}`], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

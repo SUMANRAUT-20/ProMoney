@@ -45,7 +45,18 @@ p { line-height: 1.55; }
 }
 .text-action:hover { text-decoration: underline; }
 
-.card { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow); }
+.card { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow); animation: card-rise 0.5s ease backwards; }
+.card:nth-child(2) { animation-delay: 50ms; }
+.card:nth-child(3) { animation-delay: 100ms; }
+.card:nth-child(4) { animation-delay: 150ms; }
+.card:nth-child(n+5) { animation-delay: 200ms; }
+@keyframes card-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+}
 .card-accent { background: var(--mint-soft); border-color: var(--border-accent); }
 .section-card { padding: var(--card-padding); margin-bottom: var(--space-4); }
 .section-title, .section-toolbar {

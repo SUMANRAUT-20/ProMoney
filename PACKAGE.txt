@@ -1,9 +1,7 @@
-PACKAGE: promoney-landing-header-signup-2026-11-30 (supersedes promoney-landing-header-2026-11-30)
-BASE: main 1b8e70d + settings port + home-calendar-export + light-dark-only + forgot-password-cleanup + ponytail-fixes + duplicates-removed (chore/cleanup)
-BUILT: 2026-11-30
-FILES:
-FIX.md
-frontend/src/features/auth/AuthView.jsx
-frontend/src/features/landing/LandingLogin.jsx
-frontend/src/features/landing/LandingPage.jsx
-frontend/src/features/landing/landing.css
+promoney-today-combined-2026-12-01
+Base: GitHub main 10af7f3. All three of today's packs in one zip,
+for applying together on the current working clone:
+(1) Home dashboard redesign v2, (2) site-wide design rollout,
+(3) Settings port. tokens.css is pre-merged (radius-card 20px
+AND radius-lg 20px) so the extract order cannot break it.
+31 code files + FIX.md + this marker.

@@ -11,6 +11,7 @@ import {
   getAccountTransactions,
   getBudgetStatus,
   getCategoryBreakdown,
+  getDailySpendingSeries,
   getEngineAlerts,
   getGoalForecast,
   getHealthScore,
@@ -534,4 +535,37 @@ test('Account Linking (b): demo WISE money counts once — WISE (¥63) + linked 
   assert.equal(totals.held, 343813);
   assert.equal(totals.spendable, 343813);
   assert.equal(totals.net, 343813);
+});
+
+test('getDailySpendingSeries: per-day expenses net of refunds, window ending today', () => {
+  const txs = [
+    { kind: 'expense', amount: 2000, transaction_date: '2026-11-25' },
+    { kind: 'expense', amount: 1500, transaction_date: '2026-11-25' },
+    { kind: 'refund', amount: 500, transaction_date: '2026-11-25' },
+    { kind: 'expense', amount: 5000, transaction_date: '2026-12-01' },
+    { kind: 'transfer', amount: 9999, transaction_date: '2026-12-01' },
+    { kind: 'card_payment', amount: 8888, transaction_date: '2026-11-30' },
+    { kind: 'income', amount: 7777, transaction_date: '2026-11-30' },
+    { kind: 'expense', amount: 1234, transaction_date: '2026-11-24' },
+  ];
+  const s = getDailySpendingSeries(txs, '2026-12-01', 7);
+  assert.equal(s.length, 7);
+  assert.equal(s[0].date, '2026-11-25');
+  assert.equal(s[0].expense, 3000);
+  assert.equal(s[5].date, '2026-11-30');
+  assert.equal(s[5].expense, 0);
+  assert.equal(s[6].date, '2026-12-01');
+  assert.equal(s[6].expense, 5000);
+});
+
+test('getDailySpendingSeries: 30-day span, refund-heavy day clamps to 0', () => {
+  const txs = [
+    { kind: 'expense', amount: 300, transaction_date: '2026-11-20' },
+    { kind: 'refund', amount: 900, transaction_date: '2026-11-20' },
+  ];
+  const s = getDailySpendingSeries(txs, '2026-12-01', 30);
+  assert.equal(s.length, 30);
+  assert.equal(s[0].date, '2026-11-02');
+  assert.equal(s.find((d) => d.date === '2026-11-20').expense, 0);
+  assert.equal(s[29].date, '2026-12-01');
 });

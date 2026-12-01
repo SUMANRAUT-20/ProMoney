@@ -1,18 +1,25 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Landmark, Plus, ReceiptText, Wallet } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useFinance } from '../../context/FinanceContext';
-import TransactionFormModal from '../transactions/TransactionFormModal';
-import { PageHeading } from '../../components/ui';
-import { currentMonthISO, formatMonth, todayISO } from '../../utils/formatters';
+import { currentMonthISO, money, todayISO } from '../../utils/formatters';
 import { buildHomeSummary, getMonthlySavingsSeries } from '../../utils/financeMath';
+import TransactionFormModal from '../transactions/TransactionFormModal';
 import { AccountsCard, SpendingActivity } from './HomeActivity';
-import { MoneyCard, SafeToSpendCard } from './HomeBalances';
-import { NeedsAttention, NidhiAlert, RecentTransactions, SavingsGoals } from './HomeSections';
+import { BillToPayCard, DailySpendingCard, GoalFundCard, RecentList } from './DailySpending';
+import { NeedsAttention, NidhiAlert, SavingsGoals } from './HomeSections';
 import './home.css';
 
+// Home in the daily-spending design (dashboard redesign spec,
+// 2026-12-01): greeting header, three stat cards, the daily
+// spending chart with the bill/goal spotlights, recent
+// transactions, the Nidhi one-line alert as a slim strip, and the
+// remaining Home sections below. Every figure comes from
+// buildHomeSummary / financeMath — identical to the previous Home.
 export default function DashboardView() {
-  const [recordOpen, setRecordOpen] = useState(false);
+  const { user } = useAuth();
   const { accounts, transactions, budgets, bills, goals, categories, preferences } = useFinance();
+  const [recordOpen, setRecordOpen] = useState(false);
   const today = todayISO();
   const month = currentMonthISO();
   const home = buildHomeSummary({
@@ -27,27 +34,82 @@ export default function DashboardView() {
     month,
   });
 
+  const hour = Number(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo', hour: '2-digit', hour12: false }));
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const firstName = String(user?.display_name || '').trim().split(/\s+/)[0];
+  const [ty, tm, td] = today.split('-').map(Number);
+  const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(
+    new Date(ty, tm - 1, td),
+  );
+
+  const safe = home.safeToSpend;
+  // The engine already ranks unpaid bills (overdue first, then
+  // nearest due) — the spotlight is simply its first entry.
+  const bill = home.billsToPay.items[0] || null;
+  const goal = home.goalRings.find((g) => !g.completed) || home.goalRings[0] || null;
+
   return (
-    <div className="home-stack">
-      <PageHeading
-        title="Home"
-        subtitle={`Your daily JPY snapshot for ${formatMonth(month)} — tap any headline card to see its breakdown.`}
-        action={
-          <button className="btn primary" type="button" onClick={() => setRecordOpen(true)}>
-            <Plus size={16} /> Record Transaction
-          </button>
-        }
-      />
-      <div className="home-grid">
-        <MoneyCard balance={home.moneyYouHold} />
-        <SafeToSpendCard safe={home.safeToSpend} />
-        <NeedsAttention bills={home.billsToPay} warnings={home.warnings} preferences={preferences} />
-        <SavingsGoals goals={home.goalRings} />
-        <RecentTransactions transactions={home.recentTransactions} />
-        <AccountsCard accounts={home.moneyYouHold.accountBreakdown} />
-        <SpendingActivity series={getMonthlySavingsSeries(transactions).slice(-6)} />
+    <div className="home-stack ds">
+      <header className="ds-head ds-reveal" style={{ '--d': '0ms' }}>
+        <div>
+          <h1 className="ds-greeting">
+            {greeting}
+            {firstName ? `, ${firstName}` : ''}
+          </h1>
+          <p className="ds-date">{dateLabel}</p>
+        </div>
+        <button className="btn ds-add" type="button" onClick={() => setRecordOpen(true)}>
+          <Plus size={17} /> Add expense
+        </button>
+      </header>
+
+      <section className="ds-kpis" aria-label="Today at a glance">
+        <div className="ds-kpi ds-kpi-safe ds-reveal" style={{ '--d': '50ms' }}>
+          <span className="ds-kpi-label">
+            <Wallet size={17} /> Safe to spend today
+          </span>
+          <span className="ds-kpi-value">{money(Math.max(0, safe.dailySafe))}</span>
+          <span className="ds-kpi-sub">
+            Safe this month: {money(Math.max(0, safe.availablePool))} · Days left: {safe.daysLeft}d
+          </span>
+        </div>
+        <div className="ds-kpi ds-kpi-balance ds-reveal" style={{ '--d': '110ms' }}>
+          <span className="ds-kpi-label">
+            <Landmark size={17} /> Available balance
+          </span>
+          <span className="ds-kpi-value">{money(home.moneyYouHold.spendable)}</span>
+          <span className="ds-kpi-sub">Your real money: {money(home.moneyYouHold.realMoney)}</span>
+        </div>
+        <div className="ds-kpi ds-kpi-spent ds-reveal" style={{ '--d': '170ms' }}>
+          <span className="ds-kpi-label">
+            <ReceiptText size={17} /> Spent this month
+          </span>
+          <span className="ds-kpi-value">{money(home.monthlySummary.expense)}</span>
+        </div>
+      </section>
+
+      <div className="ds-grid">
+        <div className="ds-main">
+          <DailySpendingCard transactions={transactions} today={today} />
+          <RecentList transactions={home.recentTransactions} />
+        </div>
+        <div className="ds-side">
+          {bill && <BillToPayCard bill={bill} />}
+          {goal && <GoalFundCard goal={goal} />}
+        </div>
+      </div>
+
+      <div className="ds-nidhi ds-reveal" style={{ '--d': '230ms' }}>
         <NidhiAlert alertText={home.laboAlertText} />
       </div>
+
+      <div className="home-grid ds-rest">
+        <NeedsAttention bills={home.billsToPay} warnings={home.warnings} preferences={preferences} />
+        <SavingsGoals goals={home.goalRings} />
+        <AccountsCard accounts={home.moneyYouHold.accountBreakdown} />
+        <SpendingActivity series={getMonthlySavingsSeries(transactions).slice(-6)} />
+      </div>
+
       {recordOpen && <TransactionFormModal transaction={null} onClose={() => setRecordOpen(false)} />}
     </div>
   );

@@ -1,23 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useFinance } from '../../context/FinanceContext';
+import { CURRENCIES } from '../../utils/currencies';
 import { useAuth } from '../../context/AuthContext';
 import { PageHeading } from '../../components/ui';
 import { apiClient } from '../../services/api';
 import { isLiabilityAccount } from '../../utils/financeMath';
+import { User, Tags, Download, ShieldCheck } from 'lucide-react';
 import CategoriesSettings from './CategoriesSettings';
 import NidhiMemorySettings from './NidhiMemorySettings';
+import ExportSettings from './ExportSettings';
+import ImportSettings from './ImportSettings';
+import { SessionsCard, DangerZoneCard } from './SecurityExtras';
+import PasswordSettings from './PasswordSettings';
 import './settings.css';
-
-const CURRENCIES = [
-  { code: 'JPY', label: 'Japanese Yen (JPY, ¥)' },
-  { code: 'USD', label: 'US Dollar (USD, $)' },
-  { code: 'EUR', label: 'Euro (EUR, €)' },
-  { code: 'GBP', label: 'British Pound (GBP, £)' },
-  { code: 'NPR', label: 'Nepalese Rupee (NPR, Rs)' },
-  { code: 'INR', label: 'Indian Rupee (INR, ₹)' },
-  { code: 'AUD', label: 'Australian Dollar (AUD, $)' },
-  { code: 'CAD', label: 'Canadian Dollar (CAD, $)' },
-];
 
 const DATE_FORMATS = [
   { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD — 2026-11-06' },
@@ -27,7 +22,7 @@ const DATE_FORMATS = [
 ];
 
 export default function SettingsView() {
-  const { isDemo, accounts, theme, setTheme, preferences, setPreferences } = useFinance();
+  const { isDemo, accounts, theme, setTheme, preferences, setPreferences, language, setLanguage, t } = useFinance();
   const { user, updateUser } = useAuth();
 
   const [loadError, setLoadError] = useState('');
@@ -64,12 +59,8 @@ export default function SettingsView() {
     ...(preferences.warning_switches || {}),
   });
 
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [passwordMessage, setPasswordMessage] = useState(null);
   const [savingProfile, setSavingProfile] = useState(false);
-  const [savingPassword, setSavingPassword] = useState(false);
+  const [tab, setTab] = useState('profile');
 
   const creditCards = accounts.filter(isLiabilityAccount);
 
@@ -83,7 +74,10 @@ export default function SettingsView() {
         setProfile(loadedProfile);
         setAvatarUrl(loadedProfile.avatar_data_url || null);
         setDisplayName(loadedProfile.display_name || '');
-        if (loadedPrefs.theme && loadedPrefs.theme !== theme) setTheme(loadedPrefs.theme);
+        // Theme is NOT re-applied here: the live theme (FinanceContext)
+        // is the single source of truth, restored once at sign-in.
+        // Re-applying the server copy on every Settings visit made the
+        // theme flip whenever the saved copy disagreed with the live one.
         setPreferences(loadedPrefs);
 
         setBudgetWarningPct(String(loadedPrefs.budget_warning_percent ?? 20));
@@ -263,44 +257,13 @@ export default function SettingsView() {
     }
   };
 
-  const savePassword = async (event) => {
-    event.preventDefault();
-    setPasswordMessage(null);
-    if (newPassword.length < 10 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
-      setPasswordMessage({
-        kind: 'error',
-        text: 'New password must be at least 10 characters and include a letter and a number.',
-      });
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordMessage({ kind: 'error', text: 'New password and confirmation do not match.' });
-      return;
-    }
-    setSavingPassword(true);
-    try {
-      await apiClient.changePassword({ current_password: currentPassword, new_password: newPassword });
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
-      setPasswordMessage({ kind: 'success', text: 'Password changed.' });
-    } catch (err) {
-      setPasswordMessage({
-        kind: 'error',
-        text: err.status ? err.message : 'Could not reach the ProMoney server. Password not changed.',
-      });
-    } finally {
-      setSavingPassword(false);
-    }
-  };
 
   return (
     <>
       <PageHeading
-        title="Settings"
-        subtitle="Set-once Home engine rules, appearance, regional formats, and account security."
+        title={t('set.title')}
+        subtitle={t('set.subtitle')}
       />
-      <NidhiMemorySettings />
 
       {loadError && (
         <section className="section-card card settings-card">
@@ -308,11 +271,40 @@ export default function SettingsView() {
         </section>
       )}
 
-      <CategoriesSettings />
+      <div className="settings-tabs" role="tablist" aria-label="Settings sections">
+        {[
+          ['profile', 'set.tabProfile', User],
+          ['categories', 'set.tabCategories', Tags],
+          ['data', 'set.tabData', Download],
+          ['security', 'set.tabSecurity', ShieldCheck],
+        ].map(([key, labelKey, Icon]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className={`settings-tab${tab === key ? ' active' : ''}`}
+            onClick={() => setTab(key)}
+          >
+            <Icon size={15} /> {t(labelKey)}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'data' && (
+        <>
+          <ExportSettings />
+          <ImportSettings />
+          <NidhiMemorySettings />
+        </>
+      )}
+
+      {tab === 'categories' && <CategoriesSettings />}
 
       {/* Set-once Home & Engine Settings (Phase 5 Feature Spec) */}
+      {tab === 'profile' && (
       <section className="section-card card settings-card" aria-label="Home and engine set-once rules">
-        <h2>Home &amp; Engine Set-Once Rules</h2>
+        <h2>{t('set.engineTitle')}</h2>
         <p className="muted">
           Set these once — the ProMoney engine remembers them in the database and sharpens your Home safe-to-spend and warning strip automatically.
         </p>
@@ -324,7 +316,7 @@ export default function SettingsView() {
               <div className="muted small">Warn when a category&apos;s remaining budget falls to or below this % (default 20%).</div>
             </div>
             <input
-              className="filter-input settings-input"
+              className="settings-input"
               type="number"
               min="1"
               max="100"
@@ -341,7 +333,7 @@ export default function SettingsView() {
               <div className="muted small">Warn on Home when a bill is due within N days (default 3 days).</div>
             </div>
             <input
-              className="filter-input settings-input"
+              className="settings-input"
               type="number"
               min="0"
               max="30"
@@ -358,7 +350,7 @@ export default function SettingsView() {
               <div className="muted small">Untouchable JPY kept out of safe-to-spend (default ¥0).</div>
             </div>
             <input
-              className="filter-input settings-input"
+              className="settings-input"
               type="number"
               min="0"
               step="1000"
@@ -374,7 +366,7 @@ export default function SettingsView() {
               <div className="muted small">Day income usually arrives (1–31, e.g. 25th).</div>
             </div>
             <input
-              className="filter-input settings-input"
+              className="settings-input"
               type="number"
               min="1"
               max="31"
@@ -392,7 +384,7 @@ export default function SettingsView() {
               <div className="muted small">If blank, the engine uses recorded income only and says so.</div>
             </div>
             <input
-              className="filter-input settings-input"
+              className="settings-input"
               type="number"
               min="0"
               step="1000"
@@ -418,7 +410,7 @@ export default function SettingsView() {
                       <label className="small">
                         Close day{' '}
                         <input
-                          className="filter-input settings-input"
+                          className="settings-input"
                           style={{ minWidth: 64, width: 64 }}
                           type="number"
                           min="1"
@@ -430,7 +422,7 @@ export default function SettingsView() {
                       <label className="small">
                         Pay day{' '}
                         <input
-                          className="filter-input settings-input"
+                          className="settings-input"
                           style={{ minWidth: 64, width: 64 }}
                           type="number"
                           min="1"
@@ -451,7 +443,7 @@ export default function SettingsView() {
               <strong>Home Warning Switches</strong>
               <div className="muted small">Choose which alerts appear on the Home warnings strip (all on by default).</div>
             </div>
-            <div className="segmented">
+            <div className="segmented" style={{ flexWrap: 'wrap' }}>
               {[
                 ['budget', 'Budget %'],
                 ['pace', 'Pace'],
@@ -472,7 +464,7 @@ export default function SettingsView() {
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-            <button type="submit" className="btn primary">
+            <button type="submit" className="settings-button">
               Save Engine Rules
             </button>
           </div>
@@ -484,14 +476,16 @@ export default function SettingsView() {
           </p>
         )}
       </section>
+      )}
 
+      {tab === 'profile' && (
       <section className="section-card card settings-card">
-        <h2>Appearance &amp; Theme</h2>
-        <p className="muted">Switch between Ultra-Clean Finance light and dark modes.</p>
+        <h2>{t('settings.appearance')}</h2>
+        <p className="muted">Pick a look — light or dark. Your choice is saved to your account.</p>
 
         <div className="setting-row">
           <span>Theme Mode</span>
-          <div className="segmented">
+          <div className="segmented theme-picker">
             <button
               type="button"
               className={theme === 'light' ? 'selected' : ''}
@@ -506,13 +500,14 @@ export default function SettingsView() {
             >
               Dark
             </button>
+            
           </div>
         </div>
 
         <div className="setting-row">
-          <span>Base Currency</span>
+          <span>{t('settings.baseCurrency')}</span>
           <select
-            className="filter-select settings-select"
+            className="settings-select"
             aria-label="Base currency"
             value={preferences.currency}
             onChange={(event) => {
@@ -529,9 +524,32 @@ export default function SettingsView() {
         </div>
 
         <div className="setting-row">
+          <div>
+            <span>{t('set.language')}</span>
+            <div className="muted small">{t('set.languageDesc')}</div>
+          </div>
+          <div className="segmented theme-picker">
+            <button
+              type="button"
+              className={language === 'en' ? 'selected' : ''}
+              onClick={() => setLanguage('en')}
+            >
+              English
+            </button>
+            <button
+              type="button"
+              className={language === 'ja' ? 'selected' : ''}
+              onClick={() => setLanguage('ja')}
+            >
+              日本語
+            </button>
+          </div>
+        </div>
+
+        <div className="setting-row">
           <span>Calendar &amp; Date Format</span>
           <select
-            className="filter-select settings-select"
+            className="settings-select"
             aria-label="Date format"
             value={preferences.date_format}
             onChange={(event) => {
@@ -547,14 +565,35 @@ export default function SettingsView() {
           </select>
         </div>
 
+        <div className="setting-row">
+          <div>
+            <span>{t('set.weekStartsOn')}</span>
+            <div className="muted small">{t('set.weekStartsNote')}</div>
+          </div>
+          <select
+            className="settings-select"
+            aria-label="Week starts on"
+            value={preferences.week_starts_on || 'monday'}
+            onChange={(event) => {
+              setPreferences({ week_starts_on: event.target.value });
+              savePreferences({ week_starts_on: event.target.value });
+            }}
+          >
+            <option value="monday">{t('set.monday')}</option>
+            <option value="sunday">{t('set.sunday')}</option>
+          </select>
+        </div>
+
         {prefsMessage && (
           <p className={`settings-message ${prefsMessage.kind}`}>{prefsMessage.text}</p>
         )}
       </section>
+      )}
 
+      {tab === 'profile' && (
       <section className="section-card card settings-card">
-        <h2>Account Profile</h2>
-        <p className="muted">Your display name is shown in the sidebar and top bar.</p>
+        <h2>{t('set.profileTitle')}</h2>
+        <p className="muted">Your display name is shown in the header and menus.</p>
 
         <div className="setting-row">
           <span>Profile Photo</span>
@@ -571,18 +610,18 @@ export default function SettingsView() {
                   .toUpperCase()
               )}
             </span>
-            <label className="btn primary settings-upload-button">
+            <label className="settings-button settings-upload-button">
               Upload photo
               <input type="file" accept="image/*" hidden onChange={saveAvatarFile} />
             </label>
             {avatarUrl && (
-              <button type="button" className="btn secondary" onClick={removeAvatar}>
+              <button type="button" className="settings-button settings-button-secondary" onClick={removeAvatar}>
                 Remove
               </button>
             )}
           </div>
         </div>
-        <p className="muted">With no photo, the sidebar shows the initials from your display name.</p>
+        <p className="muted">With no photo, the header shows the initials from your display name.</p>
         {avatarMessage && (
           <p className={`settings-message ${avatarMessage.kind}`}>{avatarMessage.text}</p>
         )}
@@ -592,13 +631,13 @@ export default function SettingsView() {
             <span>Display Name</span>
             <div className="settings-control">
               <input
-                className="filter-input settings-input"
+                className="settings-input"
                 value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
                 maxLength={100}
                 aria-label="Display name"
               />
-              <button className="btn primary" type="submit" disabled={savingProfile || !displayName.trim()}>
+              <button className="settings-button" type="submit" disabled={savingProfile || !displayName.trim()}>
                 Save
               </button>
             </div>
@@ -613,79 +652,9 @@ export default function SettingsView() {
           <p className={`settings-message ${profileMessage.kind}`}>{profileMessage.text}</p>
         )}
       </section>
+      )}
 
-      <section className="section-card card settings-card">
-        <h2>Security</h2>
-        <p className="muted">Change the password you use to sign in with email.</p>
-
-        {isDemo ? (
-          <div className="setting-row">
-            <span>Password &amp; Email</span>
-            <span className="settings-readonly">
-              Password and email changes are disabled for the shared Demo Account.
-            </span>
-          </div>
-        ) : profile && !profile.has_password ? (
-          <div className="setting-row">
-            <span>Password</span>
-            <span className="settings-readonly">
-              This account uses Google sign-in — there is no password to change.
-            </span>
-          </div>
-        ) : (
-          <form onSubmit={savePassword}>
-            <div className="setting-row">
-              <span>Change Password</span>
-              <div className="settings-stack">
-                <div className="settings-field">
-                  <label htmlFor="settings-current-password">Current password</label>
-                  <input
-                    id="settings-current-password"
-                    className="filter-input settings-input"
-                    type="password"
-                    value={currentPassword}
-                    onChange={(event) => setCurrentPassword(event.target.value)}
-                    autoComplete="current-password"
-                  />
-                </div>
-                <div className="settings-field">
-                  <label htmlFor="settings-new-password">New password</label>
-                  <input
-                    id="settings-new-password"
-                    className="filter-input settings-input"
-                    type="password"
-                    value={newPassword}
-                    onChange={(event) => setNewPassword(event.target.value)}
-                    autoComplete="new-password"
-                  />
-                </div>
-                <div className="settings-field">
-                  <label htmlFor="settings-confirm-password">Confirm new password</label>
-                  <input
-                    id="settings-confirm-password"
-                    className="filter-input settings-input"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(event) => setConfirmPassword(event.target.value)}
-                    autoComplete="new-password"
-                  />
-                </div>
-                <button
-                  className="btn primary"
-                  type="submit"
-                  disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword}
-                >
-                  Change password
-                </button>
-              </div>
-            </div>
-          </form>
-        )}
-
-        {passwordMessage && (
-          <p className={`settings-message ${passwordMessage.kind}`}>{passwordMessage.text}</p>
-        )}
-      </section>
+      {tab === 'security' && <PasswordSettings isDemo={isDemo} profile={profile} />}
     </>
   );
 }

@@ -214,6 +214,20 @@ export const UserModel = {
     return true;
   },
 
+  /**
+   * Permanently delete a user (Settings Danger Zone). The child
+   * tables cascade on user deletion; user_settings has no foreign
+   * key, so its row is removed explicitly first. (Added with the
+   * Settings port, 2026-12-01: the ported controller already called
+   * this method, but no implementation existed.)
+   */
+  async deleteAccount(userId) {
+    const uid = Number(userId);
+    await pool.execute('DELETE FROM user_settings WHERE user_id = ?', [uid]);
+    const [result] = await pool.execute('DELETE FROM users WHERE id = ?', [uid]);
+    return result.affectedRows > 0;
+  },
+
   async getTokenVersion(userId) {
     const uid = Number(userId);
     const [rows] = await pool.execute(

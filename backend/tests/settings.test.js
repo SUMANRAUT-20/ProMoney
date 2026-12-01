@@ -29,6 +29,28 @@ test('validatePreferences accepts valid partial updates and ignores unknown keys
   assert.deepEqual(preferences, { currency: 'NPR', theme: 'dark' });
 });
 
+test('validatePreferences rejects the removed design themes', () => {
+  for (const theme of ['board', 'paper', 'midnight', 'fresh', 'doom', 'mint']) {
+    const { error } = validatePreferences({ theme });
+    assert.match(error, /theme must be one of/);
+  }
+});
+
+test('validatePreferences accepts the bilingual UI languages and rejects others', () => {
+  assert.deepEqual(validatePreferences({ language: 'ja' }).preferences, { language: 'ja' });
+  assert.deepEqual(validatePreferences({ language: 'en' }).preferences, { language: 'en' });
+  assert.match(validatePreferences({ language: 'fr' }).error, /language must be one of/);
+  assert.equal(DEFAULT_PREFERENCES.language, 'en');
+});
+
+test('validatePreferences accepts the expanded 30-currency list', () => {
+  for (const currency of ['KRW', 'CNY', 'THB', 'VND', 'PHP', 'AED', 'PLN']) {
+    const { preferences, error } = validatePreferences({ currency });
+    assert.equal(error, undefined);
+    assert.equal(preferences.currency, currency);
+  }
+});
+
 test('validatePreferences rejects bad enum values and empty bodies', () => {
   assert.match(validatePreferences({ theme: 'blue' }).error, /theme must be one of/);
   assert.match(validatePreferences({ currency: 'XXX' }).error, /currency must be one of/);

@@ -283,3 +283,103 @@
   .home-grid > .section-card { padding: var(--space-4); }
   .home-big-amount { font-size: 29px; }
 }
+
+/* ---- Daily-spending design (dashboard redesign, 2026-12-01) ---- */
+.ds { display: flex; flex-direction: column; gap: 20px; }
+
+@keyframes ds-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ds-reveal { animation: ds-rise 0.55s ease backwards; animation-delay: var(--d, 0ms); }
+
+.ds-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.ds-greeting { margin: 0; font-size: 27px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+.ds-date { margin: 3px 0 0; font-size: 13.5px; color: var(--muted); }
+.ds-add { background: var(--green); border-color: var(--green); color: #fff; border-radius: 12px; padding: 10px 18px; font-weight: 700; }
+.ds-add:hover { background: var(--green-dark); border-color: var(--green-dark); }
+
+.ds-kpis { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.ds-kpi { display: flex; flex-direction: column; gap: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 18px 20px; }
+.ds-kpi-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
+.ds-kpi-value { font-size: 25px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+.ds-kpi-sub { font-size: 12.5px; color: var(--muted); }
+
+.ds-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.ds-main, .ds-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ds-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: var(--shadow); transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.ds-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-raised); }
+.ds-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.ds-card-head h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--text); }
+.ds-select { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 9px; padding: 6px 9px; font-size: 13px; }
+.ds-empty { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+
+.ds-chart { width: 100%; height: auto; display: block; }
+.ds-grid-line { stroke: var(--border); stroke-width: 1; }
+.ds-axis { fill: var(--muted); font-size: 11.5px; }
+.ds-line { fill: none; stroke: var(--green); stroke-width: 2.4; stroke-linecap: round; }
+.ds-dot { fill: var(--green); stroke: var(--surface); stroke-width: 1.6; }
+.ds-dot-last { fill: var(--green); stroke: #fff; stroke-width: 2.2; }
+.ds-stop-top { stop-color: var(--green); stop-opacity: 0.22; }
+.ds-stop-bottom { stop-color: var(--green); stop-opacity: 0.02; }
+.ds-chip { fill: var(--green); }
+.ds-chip-text { fill: #fff; font-size: 12.5px; font-weight: 700; }
+
+.ds-bill { position: relative; overflow: hidden; border: none; color: #fff; background: linear-gradient(140deg, var(--green-dark) 0%, var(--green) 60%, #12a05f 100%); }
+.ds-bill-wifi { position: absolute; top: 52px; right: 18px; opacity: 0.22; transform: rotate(90deg); }
+.ds-bill-head { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
+.ds-bill-name { margin: 16px 0 2px; font-size: 14.5px; opacity: 0.92; }
+.ds-bill-amount { margin: 0; font-size: 31px; font-weight: 800; letter-spacing: -0.01em; }
+.ds-bill-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.ds-bill-pill { background: rgba(255, 255, 255, 0.22); color: #fff; border-radius: var(--radius-pill); padding: 5px 12px; font-size: 12.5px; font-weight: 700; }
+.ds-bill-pill.overdue { background: var(--red); }
+.ds-bill-link { display: inline-flex; align-items: center; gap: 6px; color: #fff; font-weight: 700; font-size: 13.5px; text-decoration: none; }
+.ds-bill-link:hover { text-decoration: underline; }
+
+.ds-goal { display: block; text-decoration: none; color: inherit; }
+.ds-goal-head { display: flex; align-items: center; gap: 10px; }
+.ds-goal-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: var(--text); }
+.ds-icon-chip { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--green) 12%, var(--surface)); color: var(--green); }
+.ds-goal-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: 13.5px; color: var(--muted); }
+.ds-goal-row strong { font-size: 19px; color: var(--green); }
+.ds-progress { height: 9px; border-radius: var(--radius-pill); background: var(--border); margin-top: 9px; overflow: hidden; }
+.ds-progress span { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--green); }
+
+.ds-view-all { font-size: 13px; font-weight: 700; color: var(--green); text-decoration: none; }
+.ds-view-all:hover { text-decoration: underline; }
+.ds-recent-list { list-style: none; margin: 2px 0 0; padding: 0; }
+.ds-recent-list li { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+.ds-recent-list li + li { border-top: 1px solid var(--border); }
+.ds-recent-title { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-recent-amount { font-size: 14.5px; font-weight: 700; color: var(--text); }
+.ds-recent-amount.positive { color: var(--green); }
+
+.ds-nidhi .section-card { margin: 0; padding-top: 10px; padding-bottom: 10px; }
+
+@media (max-width: 1020px) {
+  .ds-grid { grid-template-columns: 1fr; }
+}
+
+/* Spec order at phone width: greeting, safe to spend, available
+   balance, spent, bill spotlight, chart, goal, recent, Nidhi,
+   remaining sections. The wrappers flatten so every block becomes
+   a direct flex item of .ds and can be ordered. */
+@media (max-width: 720px) {
+  .ds-kpis, .ds-grid, .ds-main, .ds-side { display: contents; }
+  .ds-head { order: 1; }
+  .ds-kpi-safe { order: 2; }
+  .ds-kpi-balance { order: 3; }
+  .ds-kpi-spent { order: 4; }
+  .ds-bill { order: 5; }
+  .ds-chart-card { order: 6; }
+  .ds-goal { order: 7; }
+  .ds-recent { order: 8; }
+  .ds-nidhi { order: 9; }
+  .ds-rest { order: 10; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-reveal { animation: none; }
+  .ds-card { transition: none; }
+  .ds-card:hover { transform: none; }
+}

@@ -96,8 +96,8 @@ export default function TransactionsView() {
             >
               <Download size={15} /> Export CSV
             </button>
-            <button className="btn primary" type="button" title="Add Transaction" aria-label="Add Transaction" onClick={openAdd}>
-              <Plus size={16} /> Add Transaction
+            <button className="btn primary" type="button" title="Record transactions" aria-label="Record transactions" onClick={openAdd}>
+              <Plus size={16} /> Record transactions
             </button>
           </div>
         }
@@ -142,7 +142,7 @@ export default function TransactionsView() {
               transactions.length === 0
                 ? (
                   <div className="inline-editor" style={{ justifyContent: 'center' }}>
-                    <button className="btn primary" type="button" onClick={openAdd}><Plus size={15} /> Add First Transaction</button>
+                    <button className="btn primary" type="button" onClick={openAdd}><Plus size={15} /> Record transactions</button>
                     <Link className="btn secondary" to="/labo">Ask Nidhi</Link>
                   </div>
                 )
