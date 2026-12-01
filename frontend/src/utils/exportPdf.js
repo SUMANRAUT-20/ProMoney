@@ -239,7 +239,7 @@ function assemblePdf(pageStreams, stamp, logo) {
   return bytes;
 }
 
-export async function downloadTransactionsPdf({ periodLabel, rows, getCatName, getAccName, fileName }) {
+async function buildTransactionPdf({ periodLabel, rows, getCatName, getAccName }) {
   const stamp = downloadStamp();
   const totals = rows.reduce(
     (acc, tx) => {
@@ -252,7 +252,11 @@ export async function downloadTransactionsPdf({ periodLabel, rows, getCatName, g
   const logo = await loadLogoJpeg();
   const streams = buildPageStreams({ periodLabel, rows, getCatName, getAccName, totals, stamp, hasLogo: Boolean(logo) });
   const bytes = assemblePdf(streams, stamp, logo);
-  const blob = new Blob([bytes], { type: 'application/pdf' });
+  return new Blob([bytes], { type: 'application/pdf' });
+}
+
+export async function downloadTransactionsPdf({ file, fileName, ...options }) {
+  const blob = file ?? await buildTransactionPdf(options);
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

@@ -337,12 +337,15 @@ export function calculateMonthlySummary(transactions, month) {
 }
 
 export function getMonthlySummary(transactions = [], month) {
+  return getTransactionSummary(transactions.filter((tx) => String(tx.transaction_date || '').slice(0, 7) === month));
+}
+
+export function getTransactionSummary(transactions = []) {
   let income = 0;
   let expense = 0;
   let adjustment_amount = 0;
   let count = 0;
   for (const tx of transactions) {
-    if (String(tx.transaction_date || '').slice(0, 7) !== month) continue;
     const amt = Number(tx.amount || 0);
     if (tx.kind === 'income') {
       income += amt;

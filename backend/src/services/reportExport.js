@@ -47,9 +47,10 @@ export async function reportPdf(report) {
   const chunks = [];
   doc.on('data', (chunk) => chunks.push(chunk));
   const finished = once(doc, 'end');
+  if (report.filterLine) doc.fillColor('#516359').fontSize(11).text(report.filterLine).moveDown();
   doc.fillColor('#135844').fontSize(12).text('ProMoney');
   doc.moveDown(0.5).fillColor('#182820').fontSize(25).text(report.title);
-  doc.fontSize(11).fillColor('#516359').text(`${report.period}  |  Figures by ProMoney engine`);
+  doc.fontSize(11).fillColor('#516359').text(report.filterLine ? 'Figures by ProMoney engine' : `${report.period}  |  Figures by ProMoney engine`);
   doc.moveDown();
   doc.fontSize(12).fillColor('#182820');
   for (const table of report.sections || [report]) {

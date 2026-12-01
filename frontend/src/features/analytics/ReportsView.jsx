@@ -5,6 +5,7 @@ import { useFinance } from '../../context/FinanceContext';
 import { EmptyState, Metric, PageHeading, ProgressBar } from '../../components/ui';
 import { currentMonthISO, formatMonth, money, prevMonthISO } from '../../utils/formatters';
 import { getCategoryBreakdown, getMonthlySavingsSeries, getMonthlySummary } from '../../utils/financeMath';
+import DetailedReport from './DetailedReport';
 
 function SavingsGrowthSvg({ series }) {
   const { t } = useFinance();
@@ -197,6 +198,7 @@ export default function ReportsView() {
           )}
         </section>
       </div>
+      <DetailedReport />
     </>
   );
 }

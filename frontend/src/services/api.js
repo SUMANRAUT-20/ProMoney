@@ -40,6 +40,11 @@ export const apiClient = {
     }
   },
 
+  async getDetailedReport(query, { signal, version } = {}) {
+    const headers = version ? { Accept: 'application/pdf', 'If-Match': version } : {};
+    return request('/reports/detail?' + query, { signal, headers }, version ? 'blob' : 'json');
+  },
+
   // Authentication (httpOnly cookie session + revocation)
   async register(body) {
     return request('/auth/register', { method: 'POST', body: JSON.stringify(body) });
