@@ -2,28 +2,30 @@ import { useState } from 'react';
 import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Bot, CheckCircle2, ReceiptText, Send } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Amount, EmptyState } from '../../components/ui';
+import { useFinance } from '../../context/FinanceContext';
 import { formatDate, money } from '../../utils/formatters';
 
 function Bills({ bills }) {
   const navigate = useNavigate();
+  const { t } = useFinance();
 
   return (
-    <section className="home-attention-section" aria-label="Bills to pay">
+    <section className="home-attention-section" aria-label={t('home.billsToPay')}>
       <div className="section-title">
-        <h3>Bills to Pay</h3>
+        <h3>{t('home.billsToPay')}</h3>
         <button className="text-action" type="button" onClick={() => navigate('/bills')}>
-          Manage Bills
+          {t('home.manageBills')}
         </button>
       </div>
 
       {bills.items.length === 0 ? (
         <EmptyState
           icon="🧾"
-          title="No unpaid bills"
-          description="Scheduled rent, utilities, and subscriptions appear here."
+          title={t('home.noUnpaidBills')}
+          description={t('home.noUnpaidBillsDesc')}
           action={
             <button className="btn secondary compact" type="button" onClick={() => navigate('/bills')}>
-              Go to Bills
+              {t('home.goToBills')}
             </button>
           }
         />
@@ -50,7 +52,7 @@ function Bills({ bills }) {
       )}
 
       <div className="home-bills-footer">
-        <span className="muted">Total still due this month</span>
+        <span className="muted">{t('home.totalStillDue')}</span>
         <strong>{money(bills.totalStillDueThisMonth)}</strong>
       </div>
     </section>
@@ -59,13 +61,14 @@ function Bills({ bills }) {
 
 function Warnings({ warnings, preferences }) {
   const navigate = useNavigate();
+  const { t } = useFinance();
 
   return (
-    <section className="home-attention-section home-warning-section" aria-label="Warnings strip">
+    <section className="home-attention-section home-warning-section" aria-label={t('home.warningsStrip')}>
       <div className="section-title">
-        <h3>Warnings &amp; Pace Signals</h3>
+        <h3>{t('home.warningsTitle')}</h3>
         <button className="text-action" type="button" onClick={() => navigate('/settings')}>
-          Thresholds ({preferences.budget_warning_percent ?? 20}% · {preferences.bill_reminder_days ?? 3}d)
+          {t('home.thresholds', { percent: preferences.budget_warning_percent ?? 20, days: preferences.bill_reminder_days ?? 3 })}
         </button>
       </div>
 
@@ -73,7 +76,7 @@ function Warnings({ warnings, preferences }) {
         {warnings.length === 0 ? (
           <div className="home-warning-item">
             <CheckCircle2 size={17} color="var(--green)" />
-            <span>All clear — budgets, spending pace, and upcoming bills are on track.</span>
+            <span>{t('home.allClear')}</span>
           </div>
         ) : (
           warnings.map((w, idx) => (
@@ -89,9 +92,10 @@ function Warnings({ warnings, preferences }) {
 }
 
 export function NeedsAttention({ bills, warnings, preferences }) {
+  const { t } = useFinance();
   return (
     <section className="section-card card home-attention" aria-labelledby="home-attention-title">
-      <h2 id="home-attention-title">Needs Attention</h2>
+      <h2 id="home-attention-title">{t('home.needsAttention')}</h2>
       <Bills bills={bills} />
       <Warnings warnings={warnings} preferences={preferences} />
     </section>
@@ -154,24 +158,25 @@ function GoalProgressRing({ goal }) {
 
 export function SavingsGoals({ goals }) {
   const navigate = useNavigate();
+  const { t } = useFinance();
 
   return (
-    <section className="section-card card home-goals" aria-label="Savings goals progress rings">
+    <section className="section-card card home-goals" aria-label={t('home.savingsGoalsRings')}>
       <div className="section-title">
-        <h2>Savings Goals</h2>
+        <h2>{t('home.savingsGoals')}</h2>
         <button className="text-action" type="button" onClick={() => navigate('/goals')}>
-          View Goals
+          {t('home.viewGoals')}
         </button>
       </div>
 
       {goals.length === 0 ? (
         <EmptyState
           icon="🎯"
-          title="No savings goals yet"
-          description="Set a JPY target to track progress rings here."
+          title={t('home.noGoalsYet')}
+          description={t('home.noGoalsDesc')}
           action={
             <button className="btn secondary compact" type="button" onClick={() => navigate('/goals')}>
-              Add Goal
+              {t('home.addGoal')}
             </button>
           }
         />
@@ -188,24 +193,25 @@ export function SavingsGoals({ goals }) {
 
 export function RecentTransactions({ transactions }) {
   const navigate = useNavigate();
+  const { t } = useFinance();
 
   return (
-    <section className="section-card card home-recent" aria-label="Recent transactions">
+    <section className="section-card card home-recent" aria-label={t('home.recentTransactions')}>
       <div className="section-title">
-        <h2>Recent Transactions</h2>
+        <h2>{t('home.recentTransactionsCaps')}</h2>
         <button className="text-action" type="button" onClick={() => navigate('/transactions')}>
-          See All
+          {t('home.seeAll')}
         </button>
       </div>
 
       {transactions.length === 0 ? (
         <EmptyState
           icon="💳"
-          title="No transactions yet"
-          description="Recorded income and expenses appear here with their titles."
+          title={t('home.noTransactionsYet')}
+          description={t('home.noTransactionsDesc')}
           action={
             <button className="btn primary compact" type="button" onClick={() => navigate('/transactions')}>
-              Record transactions
+              {t('common.recordTransactions')}
             </button>
           }
         />
@@ -235,6 +241,7 @@ export function RecentTransactions({ transactions }) {
 
 export function NidhiAlert({ alertText }) {
   const navigate = useNavigate();
+  const { t } = useFinance();
   const [quickQuestion, setQuickQuestion] = useState('');
 
   const handleQuickAsk = (event) => {
@@ -248,7 +255,7 @@ export function NidhiAlert({ alertText }) {
   };
 
   return (
-    <section className="section-card card home-nidhi" aria-label="Nidhi alert and quick ask">
+    <section className="section-card card home-nidhi" aria-label={t('home.nidhiAlertAria')}>
       <div className="home-labo-bar">
         <div className="home-labo-alert-line">
           <Bot size={20} color="var(--green)" style={{ flexShrink: 0 }} />
@@ -262,12 +269,12 @@ export function NidhiAlert({ alertText }) {
             type="text"
             value={quickQuestion}
             onChange={(e) => setQuickQuestion(e.target.value)}
-            placeholder="Ask Nidhi… e.g. How much can I safely spend per day?"
+            placeholder={t('home.askNidhiPlaceholder')}
             maxLength={500}
-            aria-label="Quick ask Nidhi"
+            aria-label={t('home.quickAskNidhi')}
           />
           <button type="submit" className="btn primary compact">
-            <Send size={14} /> Ask Nidhi
+            <Send size={14} /> {t('home.askNidhi')}
           </button>
         </form>
       </div>

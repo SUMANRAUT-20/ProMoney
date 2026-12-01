@@ -15,6 +15,7 @@ import {
   Wifi,
   Zap,
 } from 'lucide-react';
+import { useFinance } from '../../context/FinanceContext';
 import { money } from '../../utils/formatters';
 import { getDailySpendingSeries, REFUND_KINDS } from '../../utils/financeMath';
 
@@ -58,6 +59,7 @@ function smoothPath(pts) {
 }
 
 export function DailySpendingCard({ transactions, today }) {
+  const { t } = useFinance();
   const [days, setDays] = useState(7);
   const series = useMemo(
     () =>
@@ -89,15 +91,15 @@ export function DailySpendingCard({ transactions, today }) {
   const total = series.reduce((sum, p) => sum + p.spent, 0);
 
   return (
-    <section className="ds-card ds-chart-card ds-reveal" style={{ '--d': '200ms' }} aria-label="Daily spending">
+    <section className="ds-card ds-chart-card ds-reveal" style={{ '--d': '200ms' }} aria-label={t('home.dailySpending')}>
       <div className="ds-card-head">
-        <h3>Daily spending</h3>
-        <select className="ds-select" value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Chart period">
-          <option value={7}>Last 7 days</option>
-          <option value={30}>Last 30 days</option>
+        <h3>{t('home.dailySpending')}</h3>
+        <select className="ds-select" value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label={t('home.chartPeriod')}>
+          <option value={7}>{t('home.last7Days')}</option>
+          <option value={30}>{t('home.last30Days')}</option>
         </select>
       </div>
-      <svg className="ds-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Daily spending, total ${money(total)}`}>
+      <svg className="ds-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('home.dailySpendingTotal', { total: money(total) })}>
         <defs>
           <linearGradient id="ds-area" x1="0" y1="0" x2="0" y2="1">
             <stop className="ds-stop-top" offset="0%" />
@@ -137,31 +139,32 @@ export function DailySpendingCard({ transactions, today }) {
           </text>
         </g>
       </svg>
-      {total === 0 && <p className="ds-empty">No spending recorded in this period.</p>}
+      {total === 0 && <p className="ds-empty">{t('home.noSpendingInPeriod')}</p>}
     </section>
   );
 }
 
 export function BillToPayCard({ bill }) {
+  const { t } = useFinance();
   const overdue = bill.isOverdue;
   const n = Math.abs(bill.daysDiff);
   const pill = overdue
-    ? `${n} day${n === 1 ? '' : 's'} overdue`
+    ? t(n === 1 ? 'home.overdueOne' : 'home.overdueMany', { days: n })
     : bill.daysDiff === 0
-      ? 'Due today'
-      : `Due in ${bill.daysDiff} day${bill.daysDiff === 1 ? '' : 's'}`;
+      ? t('home.dueToday')
+      : t(bill.daysDiff === 1 ? 'home.dueInOne' : 'home.dueInMany', { days: bill.daysDiff });
   return (
-    <section className="ds-card ds-bill ds-reveal" style={{ '--d': '240ms' }} aria-label="Bill to pay">
+    <section className="ds-card ds-bill ds-reveal" style={{ '--d': '240ms' }} aria-label={t('home.billToPay')}>
       <Wifi className="ds-bill-wifi" size={96} aria-hidden="true" />
       <div className="ds-bill-head">
-        <ReceiptText size={19} /> Bill to pay
+        <ReceiptText size={19} /> {t('home.billToPay')}
       </div>
       <p className="ds-bill-name">{bill.name}</p>
       <p className="ds-bill-amount">{money(bill.amount)}</p>
       <div className="ds-bill-foot">
         <span className={`ds-bill-pill${overdue ? ' overdue' : ''}`}>{pill}</span>
         <Link className="ds-bill-link" to="/bills">
-          View bill <ArrowRight size={15} />
+          {t('home.viewBill')} <ArrowRight size={15} />
         </Link>
       </div>
     </section>
@@ -169,6 +172,7 @@ export function BillToPayCard({ bill }) {
 }
 
 export function GoalFundCard({ goal }) {
+  const { t } = useFinance();
   return (
     <Link className="ds-card ds-goal ds-reveal" style={{ '--d': '280ms' }} to="/goals" aria-label={goal.title}>
       <div className="ds-goal-head">
@@ -179,7 +183,7 @@ export function GoalFundCard({ goal }) {
       </div>
       <div className="ds-goal-row">
         <span>
-          {money(goal.saved_amount)} of {money(goal.target_amount)}
+          {t('home.goalProgress', { saved: money(goal.saved_amount), target: money(goal.target_amount) })}
         </span>
         <strong>{goal.isZeroTarget ? '—' : `${goal.progress_percent}%`}</strong>
       </div>
@@ -208,16 +212,17 @@ function iconFor(categoryName) {
 }
 
 export function RecentList({ transactions }) {
+  const { t } = useFinance();
   const rows = transactions.slice(0, 5);
   return (
-    <section className="ds-card ds-recent ds-reveal" style={{ '--d': '300ms' }} aria-label="Recent transactions">
+    <section className="ds-card ds-recent ds-reveal" style={{ '--d': '300ms' }} aria-label={t('home.recentTransactions')}>
       <div className="ds-card-head">
-        <h3>Recent transactions</h3>
+        <h3>{t('home.recentTransactions')}</h3>
         <Link className="ds-view-all" to="/transactions">
-          View all
+          {t('home.viewAll')}
         </Link>
       </div>
-      {rows.length === 0 && <p className="ds-empty">No transactions yet.</p>}
+      {rows.length === 0 && <p className="ds-empty">{t('home.noTransactionsYet')}</p>}
       <ul className="ds-recent-list">
         {rows.map((tx) => {
           const Icon = iconFor(tx.categoryName);

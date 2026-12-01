@@ -1,11 +1,13 @@
 import { ChartNoAxesColumn, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ProgressBar } from '../../components/ui';
+import { useFinance } from '../../context/FinanceContext';
 import { formatMonth, money } from '../../utils/formatters';
 
 export function AccountRows({ accounts }) {
+  const { t } = useFinance();
   if (accounts.length === 0) {
-    return <span className="muted">No accounts added yet — add one on My Accounts.</span>;
+    return <span className="muted">{t('home.noAccountsYet')}</span>;
   }
 
   return (
@@ -18,7 +20,7 @@ export function AccountRows({ accounts }) {
             <small>{account.kind}</small>
           </div>
           <div className="recent-amount">
-            <strong>{account.cardCredit ? `${money(account.cardCredit)} credit` : money(account.liveBalance)}</strong>
+            <strong>{account.cardCredit ? t('home.creditAmount', { amount: money(account.cardCredit) }) : money(account.liveBalance)}</strong>
           </div>
         </div>
       ))}
@@ -27,11 +29,12 @@ export function AccountRows({ accounts }) {
 }
 
 export function AccountsCard({ accounts }) {
+  const { t } = useFinance();
   return (
     <section className="section-card card home-accounts" aria-labelledby="home-accounts-title">
       <div className="section-title">
-        <h2 id="home-accounts-title">Accounts</h2>
-        <Link className="text-action" to="/my-accounts">View Accounts</Link>
+        <h2 id="home-accounts-title">{t('home.accounts')}</h2>
+        <Link className="text-action" to="/my-accounts">{t('home.viewAccounts')}</Link>
       </div>
       <AccountRows accounts={accounts} />
     </section>
@@ -39,17 +42,18 @@ export function AccountsCard({ accounts }) {
 }
 
 export function SpendingActivity({ series }) {
+  const { t } = useFinance();
   const chartMax = Math.max(0, ...series.map(({ expense }) => expense));
 
   return (
     <section className="section-card card home-activity" aria-labelledby="home-activity-title">
       <div className="section-title">
-        <h2 id="home-activity-title">Spending Activity</h2>
+        <h2 id="home-activity-title">{t('home.spendingActivity')}</h2>
         <span className="icon-tile" aria-hidden="true"><ChartNoAxesColumn size={17} /></span>
       </div>
-      <p className="muted small">Net expenses by recorded month</p>
+      <p className="muted small">{t('home.netExpensesByMonth')}</p>
       {series.length === 0 ? (
-        <p className="home-activity-empty muted">Record transactions to see spending activity here.</p>
+        <p className="home-activity-empty muted">{t('home.recordToSeeActivity')}</p>
       ) : (
         <ul className="home-activity-chart">
           {series.map(({ month, expense }) => (

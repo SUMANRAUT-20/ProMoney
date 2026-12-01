@@ -16,13 +16,14 @@ import {
 import { calculateGoalProgress, getGoalForecast, getMonthlySavingPace } from '../../utils/financeMath';
 
 function GoalForecastBlock({ goal, monthlyPace, today }) {
+  const { t } = useFinance();
   const forecast = getGoalForecast(goal, monthlyPace, today);
   const pct = goalPercent(goal);
   const startY = 30 - Math.round(((pct ?? 0) / 100) * 22);
 
   return (
     <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--border)' }}>
-      <svg viewBox="0 0 220 36" width="100%" height="36" role="img" aria-label="Goal growth forecast line">
+      <svg viewBox="0 0 220 36" width="100%" height="36" role="img" aria-label={t('goals.forecastAria')}>
         <line x1="8" y1="8" x2="212" y2="8" stroke="var(--border)" strokeDasharray="4 3" />
         {forecast.expectedDate || forecast.completed ? (
           <>
@@ -41,19 +42,19 @@ function GoalForecastBlock({ goal, monthlyPace, today }) {
       </svg>
       <p className="small" style={{ margin: '4px 0 0', color: forecast.completed || forecast.onTrack ? 'var(--green-dark)' : 'var(--red)' }}>
         {forecast.label === 'Set a target'
-          ? 'Set a target to calculate progress and completion date.'
+          ? t('goals.forecastSetTarget')
           : forecast.completed
-            ? 'Completed! Savings target reached.'
+            ? t('goals.forecastCompleted')
             : forecast.expectedDate
-              ? `Growth forecast: est. ${formatDate(forecast.expectedDate)} (${forecast.monthsNeeded} mo · ${forecast.onTrack ? 'On track' : 'After deadline'})`
-              : `Growth forecast: ${forecast.label} — increase monthly savings to project completion.`}
+              ? t('goals.forecastEst', { date: formatDate(forecast.expectedDate), months: forecast.monthsNeeded, status: forecast.onTrack ? t('goals.onTrack') : t('goals.afterDeadline') })
+              : t('goals.forecastGeneric', { label: forecast.label })}
       </p>
     </div>
   );
 }
 
 export default function GoalsView() {
-  const { goals, addGoal, editGoal, contributeGoal, removeGoal, transactions } = useFinance();
+  const { goals, addGoal, editGoal, contributeGoal, removeGoal, transactions, t } = useFinance();
   const today = todayISO();
   const defaultDeadline = addMonthsISO(today, 6);
 
@@ -106,12 +107,12 @@ export default function GoalsView() {
     const target = parseWholeYen(form.target_amount);
     const saved = parseWholeYen(form.saved_amount, { allowZero: true });
     const plan = parseWholeYen(form.monthly_plan, { allowZero: true });
-    if (!title || title.length > 80) return setError('Enter a goal name (1–80 characters).');
-    if (target === null) return setError('Target amount must be a whole number greater than ¥0.');
-    if (saved === null) return setError('Current saved amount must be ¥0 or a positive whole number.');
-    if (saved > target) return setError('Current saved amount cannot exceed target amount.');
-    if (!isValidISODate(form.target_date)) return setError('Select a valid deadline date (YYYY-MM-DD).');
-    if (plan === null) return setError('Monthly saving plan must be ¥0 or a positive whole number.');
+    if (!title || title.length > 80) return setError(t('goals.errName'));
+    if (target === null) return setError(t('goals.errTarget'));
+    if (saved === null) return setError(t('goals.errSaved'));
+    if (saved > target) return setError(t('goals.errSavedExceeds'));
+    if (!isValidISODate(form.target_date)) return setError(t('goals.errDeadline'));
+    if (plan === null) return setError(t('goals.errPlan'));
 
     const payload = {
       title,
@@ -125,7 +126,7 @@ export default function GoalsView() {
       else await addGoal(payload);
       setModalOpen(false);
     } catch (err) {
-      setError(err.message || 'Could not save goal.');
+      setError(err.message || t('goals.errSave'));
     }
   };
 
@@ -134,13 +135,13 @@ export default function GoalsView() {
     if (!contribGoal) return;
     const amt = parseWholeYen(contribAmount);
     const remaining = Math.max(0, contribGoal.target_amount - contribGoal.saved_amount);
-    if (amt === null) return setContribError('Enter a whole-yen amount greater than ¥0.');
-    if (amt > remaining) return setContribError(`Maximum remaining amount is ${money(remaining)}.`);
+    if (amt === null) return setContribError(t('goals.errContribAmount'));
+    if (amt > remaining) return setContribError(t('goals.errContribMax', { amount: money(remaining) }));
     try {
       await contributeGoal(contribGoal.id, amt);
       setContribGoal(null);
     } catch (err) {
-      setContribError(err.message || 'Could not add savings.');
+      setContribError(err.message || t('goals.errContribSave'));
     }
   };
 
@@ -150,37 +151,37 @@ export default function GoalsView() {
       await removeGoal(deleteTarget.id);
       setDeleteTarget(null);
     } catch (err) {
-      setError(err.message || 'Could not delete goal.');
+      setError(err.message || t('goals.errDelete'));
     }
   };
 
   return (
     <>
       <PageHeading
-        title="Savings Goals"
-        subtitle="Track JPY savings targets, deadlines, and real-time completion forecasts."
+        title={t('goals.title')}
+        subtitle={t('goals.subtitle')}
         action={
           <button className="btn primary" type="button" onClick={openAdd}>
-            <Plus size={16} /> Add Goal
+            <Plus size={16} /> {t('goals.addGoal')}
           </button>
         }
       />
 
       <section className="dashboard-metrics">
-        <Metric icon={Target} label="Total target" value={money(totalTarget)} small={`${goals.length} goals`} />
-        <Metric accent icon={Wallet} label="Total saved" value={money(totalSaved)} small="Across all goals" />
-        <Metric icon={TrendingUp} label="Monthly saving pace" value={`${money(monthlyPace)}/mo`} small="Avg income − expenses" />
-        <Metric icon={CheckCircle2} label="Completed goals" value={`${completedCount} / ${goals.length}`} small="Targets reached" />
+        <Metric icon={Target} label={t('goals.totalTarget')} value={money(totalTarget)} small={t('goals.countGoals', { count: goals.length })} />
+        <Metric accent icon={Wallet} label={t('goals.totalSaved')} value={money(totalSaved)} small={t('goals.acrossAll')} />
+        <Metric icon={TrendingUp} label={t('goals.monthlyPace')} value={t('goals.perMonth', { amount: money(monthlyPace) })} small={t('goals.paceSmall')} />
+        <Metric icon={CheckCircle2} label={t('goals.completed')} value={`${completedCount} / ${goals.length}`} small={t('goals.targetsReached')} />
       </section>
 
       <section className="section-card card">
         <div className="section-toolbar">
-          <h2>My Savings Goals</h2>
+          <h2>{t('goals.myGoals')}</h2>
           <div className="segmented">
             {[
-              ['all', 'All'],
-              ['active', 'Active'],
-              ['completed', 'Completed'],
+              ['all', t('common.all')],
+              ['active', t('goals.active')],
+              ['completed', t('goals.completedFilter')],
             ].map(([val, label]) => (
               <button key={val} type="button" className={filter === val ? 'selected' : ''} onClick={() => setFilter(val)}>
                 {label}
@@ -192,16 +193,16 @@ export default function GoalsView() {
         {filteredGoals.length === 0 ? (
           <EmptyState
             icon="🎯"
-            title={goals.length === 0 ? 'No savings goals yet' : `No ${filter} goals`}
-            description={goals.length === 0 ? 'Create a JPY target and deadline to forecast your completion date.' : 'Switch tabs or create another savings goal.'}
+            title={goals.length === 0 ? t('goals.emptyTitle') : filter === 'active' ? t('goals.emptyActive') : t('goals.emptyCompleted')}
+            description={goals.length === 0 ? t('goals.emptyDesc') : t('goals.emptyFilterDesc')}
             action={
               goals.length === 0 ? (
                 <button className="btn primary" type="button" onClick={openAdd}>
-                  <Plus size={15} /> Create First Goal
+                  <Plus size={15} /> {t('goals.createFirst')}
                 </button>
               ) : (
                 <button className="btn secondary" type="button" onClick={() => setFilter('all')}>
-                  Show All Goals
+                  {t('goals.showAll')}
                 </button>
               )
             }
@@ -218,29 +219,29 @@ export default function GoalsView() {
                     <div>
                       <h3>{goal.title}</h3>
                       <span className="muted small">
-                        Deadline: {formatDate(goal.target_date)} · Plan: {money(goal.monthly_plan || 0)}/mo
+                        {t('goals.deadlinePlan', { date: formatDate(goal.target_date), amount: money(goal.monthly_plan || 0) })}
                       </span>
                     </div>
                     {completed ? <CheckCircle2 size={20} color="var(--green)" /> : <Coins size={20} color="var(--muted)" />}
                   </div>
                   <div className="budget-figures">
                     <strong>{money(goal.saved_amount)}</strong>
-                    <span>of {money(goal.target_amount)} ({formatGoalProgress(goal)})</span>
+                    <span>{t('common.ofAmount', { amount: money(goal.target_amount) })} ({formatGoalProgress(goal)})</span>
                   </div>
                   <ProgressBar current={goal.saved_amount} target={goal.target_amount} color={completed ? 'complete' : 'green'} />
-                  <p className="muted">Remaining: {money(remaining)}</p>
+                  <p className="muted">{t('goals.remaining', { amount: money(remaining) })}</p>
                   <GoalForecastBlock goal={goal} monthlyPace={monthlyPace} today={today} />
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
                     {!completed && goal.target_amount > 0 && (
                       <button className="btn primary compact" type="button" onClick={() => { setContribGoal(goal); setContribAmount(''); setContribError(''); }}>
-                        <Plus size={14} /> Add Savings
+                        <Plus size={14} /> {t('goals.addSavings')}
                       </button>
                     )}
                     <button className="btn secondary compact" type="button" onClick={() => openEdit(goal)}>
-                      <Pencil size={14} /> Edit
+                      <Pencil size={14} /> {t('common.edit')}
                     </button>
-                    <button className="btn secondary compact" type="button" onClick={() => setDeleteTarget(goal)} aria-label={`Delete ${goal.title}`}>
-                      <Trash2 size={14} /> Delete
+                    <button className="btn secondary compact" type="button" onClick={() => setDeleteTarget(goal)} aria-label={t('common.deleteNamed', { name: goal.title })}>
+                      <Trash2 size={14} /> {t('common.delete')}
                     </button>
                   </div>
                 </article>
@@ -251,64 +252,64 @@ export default function GoalsView() {
       </section>
 
       {modalOpen && (
-        <Modal title={editingGoal ? 'Edit Savings Goal' : 'Add Savings Goal'} onClose={() => setModalOpen(false)}>
+        <Modal title={editingGoal ? t('goals.editGoal') : t('goals.addGoalTitle')} onClose={() => setModalOpen(false)}>
           <form className="form" onSubmit={saveGoal} noValidate>
             <label>
-              Goal Name
-              <input type="text" value={form.title} maxLength={80} placeholder="e.g. Graduation Laptop Fund" onChange={(e) => { setForm({ ...form, title: e.target.value }); setError(''); }} required />
+              {t('goals.name')}
+              <input type="text" value={form.title} maxLength={80} placeholder={t('goals.namePlaceholder')} onChange={(e) => { setForm({ ...form, title: e.target.value }); setError(''); }} required />
             </label>
             <div className="form-row">
               <label>
-                Target Amount (JPY)
-                <input type="number" min="1" step="1" value={form.target_amount} placeholder="e.g. 180000" onChange={(e) => { setForm({ ...form, target_amount: e.target.value }); setError(''); }} required />
+                {t('goals.targetAmount')}
+                <input type="number" min="1" step="1" value={form.target_amount} placeholder={t('goals.targetPlaceholder')} onChange={(e) => { setForm({ ...form, target_amount: e.target.value }); setError(''); }} required />
               </label>
               <label>
-                Current Saved (JPY)
+                {t('goals.currentSaved')}
                 <input type="number" min="0" step="1" value={form.saved_amount} onChange={(e) => { setForm({ ...form, saved_amount: e.target.value }); setError(''); }} required />
               </label>
             </div>
             <div className="form-row">
               <label>
-                Deadline
+                {t('goals.deadline')}
                 <input type="date" value={form.target_date} onChange={(e) => { setForm({ ...form, target_date: e.target.value }); setError(''); }} required />
               </label>
               <label>
-                Monthly Plan (JPY)
+                {t('goals.monthlyPlan')}
                 <input type="number" min="0" step="1" value={form.monthly_plan} onChange={(e) => { setForm({ ...form, monthly_plan: e.target.value }); setError(''); }} required />
               </label>
             </div>
             {error && <p className="negative" role="alert" style={{ margin: 0 }}>{error}</p>}
             <div className="form-actions">
-              <button className="btn secondary" type="button" onClick={() => setModalOpen(false)}>Cancel</button>
-              <button className="btn primary" type="submit">{editingGoal ? 'Save Changes' : 'Add Goal'}</button>
+              <button className="btn secondary" type="button" onClick={() => setModalOpen(false)}>{t('common.cancel')}</button>
+              <button className="btn primary" type="submit">{editingGoal ? t('common.saveChanges') : t('goals.addGoal')}</button>
             </div>
           </form>
         </Modal>
       )}
 
       {contribGoal && (
-        <Modal title={`Add Savings · ${contribGoal.title}`} onClose={() => setContribGoal(null)}>
+        <Modal title={t('goals.addSavingsTitle', { title: contribGoal.title })} onClose={() => setContribGoal(null)}>
           <form className="form" onSubmit={saveContribution} noValidate>
-            <p className="muted" style={{ margin: 0 }}>Remaining toward target: <strong>{money(contribGoal.target_amount - contribGoal.saved_amount)}</strong></p>
+            <p className="muted" style={{ margin: 0 }}>{t('goals.remainingToward')} <strong>{money(contribGoal.target_amount - contribGoal.saved_amount)}</strong></p>
             <label>
-              Contribution Amount (JPY)
-              <input type="number" min="1" step="1" value={contribAmount} placeholder="e.g. 15000" onChange={(e) => { setContribAmount(e.target.value); setContribError(''); }} required />
+              {t('goals.contribAmount')}
+              <input type="number" min="1" step="1" value={contribAmount} placeholder={t('goals.contribPlaceholder')} onChange={(e) => { setContribAmount(e.target.value); setContribError(''); }} required />
             </label>
             {contribError && <p className="negative" role="alert" style={{ margin: 0 }}>{contribError}</p>}
             <div className="form-actions">
-              <button className="btn secondary" type="button" onClick={() => setContribGoal(null)}>Cancel</button>
-              <button className="btn primary" type="submit">Add Savings</button>
+              <button className="btn secondary" type="button" onClick={() => setContribGoal(null)}>{t('common.cancel')}</button>
+              <button className="btn primary" type="submit">{t('goals.addSavings')}</button>
             </div>
           </form>
         </Modal>
       )}
 
       {deleteTarget && (
-        <Modal title="Delete Savings Goal" onClose={() => setDeleteTarget(null)}>
-          <p>Delete <strong>{deleteTarget.title}</strong> ({money(deleteTarget.saved_amount)} saved)?</p>
+        <Modal title={t('goals.deleteGoal')} onClose={() => setDeleteTarget(null)}>
+          <p>{t('goals.deletePre')} <strong>{deleteTarget.title}</strong>{t('goals.deletePost', { amount: money(deleteTarget.saved_amount) })}</p>
           <div className="form-actions">
-            <button className="btn secondary" type="button" onClick={() => setDeleteTarget(null)}>Cancel</button>
-            <button className="btn primary" type="button" onClick={confirmDelete}>Delete Goal</button>
+            <button className="btn secondary" type="button" onClick={() => setDeleteTarget(null)}>{t('common.cancel')}</button>
+            <button className="btn primary" type="button" onClick={confirmDelete}>{t('goals.deleteGoalBtn')}</button>
           </div>
         </Modal>
       )}

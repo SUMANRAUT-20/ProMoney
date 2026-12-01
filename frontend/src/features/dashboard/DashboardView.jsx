@@ -18,7 +18,7 @@ import './home.css';
 // buildHomeSummary / financeMath — identical to the previous Home.
 export default function DashboardView() {
   const { user } = useAuth();
-  const { accounts, transactions, budgets, bills, goals, categories, preferences } = useFinance();
+  const { accounts, transactions, budgets, bills, goals, categories, preferences, t, language } = useFinance();
   const [recordOpen, setRecordOpen] = useState(false);
   const today = todayISO();
   const month = currentMonthISO();
@@ -35,12 +35,13 @@ export default function DashboardView() {
   });
 
   const hour = Number(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo', hour: '2-digit', hour12: false }));
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const greeting = t(hour < 12 ? 'home.greetingMorning' : hour < 18 ? 'home.greetingAfternoon' : 'home.greetingEvening');
   const firstName = String(user?.display_name || '').trim().split(/\s+/)[0];
   const [ty, tm, td] = today.split('-').map(Number);
-  const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(
-    new Date(ty, tm - 1, td),
-  );
+  const dateLabel = new Intl.DateTimeFormat(
+    { en: 'en-GB', ja: 'ja-JP', my: 'my-MM', ru: 'ru-RU' }[language] || 'en-GB',
+    { month: 'long', day: 'numeric', year: 'numeric' },
+  ).format(new Date(ty, tm - 1, td));
 
   const safe = home.safeToSpend;
   // The engine already ranks unpaid bills (overdue first, then
@@ -59,30 +60,30 @@ export default function DashboardView() {
           <p className="ds-date">{dateLabel}</p>
         </div>
         <button className="btn ds-add" type="button" onClick={() => setRecordOpen(true)}>
-          <Plus size={17} /> Record transactions
+          <Plus size={17} /> {t('common.recordTransactions')}
         </button>
       </header>
 
-      <section className="ds-kpis" aria-label="Today at a glance">
+      <section className="ds-kpis" aria-label={t('home.todayAtGlance')}>
         <div className="ds-kpi ds-kpi-safe ds-reveal" style={{ '--d': '50ms' }}>
           <span className="ds-kpi-label">
-            <Wallet size={17} /> Safe to spend today
+            <Wallet size={17} /> {t('home.safeToSpendToday')}
           </span>
           <span className="ds-kpi-value">{money(Math.max(0, safe.dailySafe))}</span>
           <span className="ds-kpi-sub">
-            Safe this month: {money(Math.max(0, safe.availablePool))} · Days left: {safe.daysLeft}d
+            {t('home.safeThisMonth', { amount: money(Math.max(0, safe.availablePool)), days: safe.daysLeft })}
           </span>
         </div>
         <div className="ds-kpi ds-kpi-balance ds-reveal" style={{ '--d': '110ms' }}>
           <span className="ds-kpi-label">
-            <Landmark size={17} /> Available balance
+            <Landmark size={17} /> {t('home.availableBalance')}
           </span>
           <span className="ds-kpi-value">{money(home.moneyYouHold.spendable)}</span>
-          <span className="ds-kpi-sub">Your real money: {money(home.moneyYouHold.realMoney)}</span>
+          <span className="ds-kpi-sub">{t('home.realMoneyLine', { amount: money(home.moneyYouHold.realMoney) })}</span>
         </div>
         <div className="ds-kpi ds-kpi-spent ds-reveal" style={{ '--d': '170ms' }}>
           <span className="ds-kpi-label">
-            <ReceiptText size={17} /> Spent this month
+            <ReceiptText size={17} /> {t('home.spentThisMonth')}
           </span>
           <span className="ds-kpi-value">{money(home.monthlySummary.expense)}</span>
         </div>

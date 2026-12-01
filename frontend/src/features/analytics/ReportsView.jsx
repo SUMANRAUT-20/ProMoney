@@ -7,6 +7,7 @@ import { currentMonthISO, formatMonth, money, prevMonthISO } from '../../utils/f
 import { getCategoryBreakdown, getMonthlySavingsSeries, getMonthlySummary } from '../../utils/financeMath';
 
 function SavingsGrowthSvg({ series }) {
+  const { t } = useFinance();
   const values = series.map((item) => item.cumulative);
   const minVal = Math.min(0, ...values);
   const maxVal = Math.max(1, ...values);
@@ -28,7 +29,7 @@ function SavingsGrowthSvg({ series }) {
   const polylinePoints = points.map((p) => `${p.x},${p.y}`).join(' ');
 
   return (
-    <svg className="report-savings-plot" viewBox={`0 0 ${right + 64} 205`} width="100%" role="img" aria-label="Cumulative savings growth across months">
+    <svg className="report-savings-plot" viewBox={`0 0 ${right + 64} 205`} width="100%" role="img" aria-label={t('rep.savingsGrowthAria')}>
       <line x1={left} y1={top} x2={right} y2={top} stroke="var(--border)" strokeDasharray="4 4" />
       <line x1={left} y1={zeroY} x2={right} y2={zeroY} stroke="var(--border)" />
       {latest && <line x1={latest.x} y1={top} x2={latest.x} y2={bottom} stroke="var(--border-accent)" strokeDasharray="4 4" />}
@@ -52,7 +53,7 @@ function SavingsGrowthSvg({ series }) {
 
 export default function ReportsView() {
   const navigate = useNavigate();
-  const { transactions, categories } = useFinance();
+  const { transactions, categories, t } = useFinance();
   const [selectedMonth, setSelectedMonth] = useState(currentMonthISO);
 
   const prevMonth = prevMonthISO(selectedMonth, -1);
@@ -71,64 +72,64 @@ export default function ReportsView() {
   return (
     <>
       <PageHeading
-        title="Reports & Insights"
-        subtitle="Monthly category spending breakdown and cumulative JPY savings growth."
+        title={t('rep.title')}
+        subtitle={t('rep.subtitle')}
         action={
           <label className="inline-editor" style={{ marginTop: 0, alignItems: 'center' }}>
             <CalendarDays size={18} />
             <input
               type="month"
               value={selectedMonth}
-              aria-label="Report month"
+              aria-label={t('rep.monthAria')}
               onChange={(e) => e.target.value && setSelectedMonth(e.target.value)}
             />
           </label>
         }
       />
-      <p className="muted small">Want this explained? <Link className="text-action" to="/labo">Ask Nidhi</Link></p>
+      <p className="muted small">{t('rep.askNidhiPre')} <Link className="text-action" to="/labo">{t('rep.askNidhi')}</Link></p>
 
       <section className="dashboard-metrics">
         <Metric
           accent
           icon={PiggyBank}
-          label="Total saved (all months)"
+          label={t('rep.totalSaved')}
           value={money(totalSaved)}
-          small={`Across ${series.length} recorded ${series.length === 1 ? 'month' : 'months'}`}
+          small={t(series.length === 1 ? 'rep.acrossMonthsOne' : 'rep.acrossMonthsMany', { count: series.length })}
         />
         <Metric
           icon={TrendingUp}
-          label="Growth vs last month"
+          label={t('rep.growthVs')}
           value={growthLabel}
-          small={`${formatMonth(selectedMonth)} net ${money(currentSummary.net)} vs ${formatMonth(prevMonth)} ${money(lastSummary.net)}`}
+          small={t('rep.growthSmall', { month: formatMonth(selectedMonth), current: money(currentSummary.net), prevMonth: formatMonth(prevMonth), prev: money(lastSummary.net) })}
         />
         <Metric
           icon={Wallet}
-          label={`Income (${formatMonth(selectedMonth)})`}
+          label={t('rep.incomeMonth', { month: formatMonth(selectedMonth) })}
           value={money(currentSummary.income)}
-          small="Selected month inflows"
+          small={t('rep.incomeSmall')}
         />
         <Metric
           icon={ArrowUpRight}
-          label={`Expenses (${formatMonth(selectedMonth)})`}
+          label={t('rep.expensesMonth', { month: formatMonth(selectedMonth) })}
           value={money(currentSummary.expense)}
-          small={`${breakdown.items.length} active categories`}
+          small={t('rep.activeCategories', { count: breakdown.items.length })}
         />
       </section>
 
       <div className="two-col-chart" style={{ marginTop: 0, marginBottom: 16 }}>
         <section className="section-card card" style={{ marginBottom: 0 }}>
           <div className="section-title">
-            <h2>Savings Growth Across Months</h2>
-            <span className="muted small">Cumulative net saved (income − expenses)</span>
+            <h2>{t('rep.savingsGrowth')}</h2>
+            <span className="muted small">{t('rep.savingsGrowthSmall')}</span>
           </div>
           {series.length === 0 ? (
             <EmptyState
               icon="📈"
-              title="No monthly history yet"
-              description="Record income and expenses to plot your cumulative JPY savings growth line."
+              title={t('rep.emptyHistoryTitle')}
+              description={t('rep.emptyHistoryDesc')}
               action={
                 <button className="btn primary" type="button" onClick={() => navigate('/transactions')}>
-                  <Plus size={15} /> Record transactions
+                  <Plus size={15} /> {t('rep.recordTransactions')}
                 </button>
               }
             />
@@ -139,21 +140,21 @@ export default function ReportsView() {
                 <table className="finance-table stack-table" role="table">
                   <thead>
                     <tr role="row">
-                      <th>Month</th>
-                      <th className="align-right">Income</th>
-                      <th className="align-right">Expenses</th>
-                      <th className="align-right">Monthly Saved</th>
-                      <th className="align-right">Cumulative</th>
+                      <th>{t('rep.month')}</th>
+                      <th className="align-right">{t('rep.income')}</th>
+                      <th className="align-right">{t('rep.expenses')}</th>
+                      <th className="align-right">{t('rep.monthlySaved')}</th>
+                      <th className="align-right">{t('rep.cumulative')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {series.map((row) => (
                       <tr role="row" key={row.month}>
-                        <td role="cell" data-label="Month" className="table-strong">{formatMonth(row.month)}</td>
-                        <td role="cell" data-label="Income" className="align-right positive">{money(row.income)}</td>
-                        <td role="cell" data-label="Expenses" className="align-right negative">{money(row.expense)}</td>
-                        <td role="cell" data-label="Monthly Saved" className={`align-right ${row.net >= 0 ? 'positive' : 'negative'}`}>{money(row.net)}</td>
-                        <td role="cell" data-label="Cumulative" className="align-right table-strong">{money(row.cumulative)}</td>
+                        <td role="cell" data-label={t('rep.month')} className="table-strong">{formatMonth(row.month)}</td>
+                        <td role="cell" data-label={t('rep.income')} className="align-right positive">{money(row.income)}</td>
+                        <td role="cell" data-label={t('rep.expenses')} className="align-right negative">{money(row.expense)}</td>
+                        <td role="cell" data-label={t('rep.monthlySaved')} className={`align-right ${row.net >= 0 ? 'positive' : 'negative'}`}>{money(row.net)}</td>
+                        <td role="cell" data-label={t('rep.cumulative')} className="align-right table-strong">{money(row.cumulative)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -165,17 +166,17 @@ export default function ReportsView() {
 
         <section className="section-card card" style={{ marginBottom: 0 }}>
           <div className="section-title">
-            <h2>Category Breakdown ({formatMonth(selectedMonth)})</h2>
-            <span className="muted small">Total: {money(breakdown.totalExpense)}</span>
+            <h2>{t('rep.categoryBreakdown', { month: formatMonth(selectedMonth) })}</h2>
+            <span className="muted small">{t('rep.total', { amount: money(breakdown.totalExpense) })}</span>
           </div>
           {breakdown.items.length === 0 ? (
             <EmptyState
               icon="🥧"
-              title={`No expenses in ${formatMonth(selectedMonth)}`}
-              description="Record transactions in this month to see spending by category."
+              title={t('rep.emptyExpensesTitle', { month: formatMonth(selectedMonth) })}
+              description={t('rep.emptyExpensesDesc')}
               action={
                 <button className="btn primary" type="button" onClick={() => navigate('/transactions')}>
-                  <Plus size={15} /> Record Expense
+                  <Plus size={15} /> {t('rep.recordExpense')}
                 </button>
               }
             />

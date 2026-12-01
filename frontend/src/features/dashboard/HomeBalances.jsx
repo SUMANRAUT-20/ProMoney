@@ -1,26 +1,28 @@
 import { useState } from 'react';
 import { CalendarClock, ChevronDown, ChevronUp, Wallet } from 'lucide-react';
+import { useFinance } from '../../context/FinanceContext';
 import { money } from '../../utils/formatters';
 import { AccountRows } from './HomeActivity';
 
 export function MoneyCard({ balance }) {
+  const { t } = useFinance();
   const [showMoneyProof, setShowMoneyProof] = useState(false);
 
   return (
     <section
       className="section-card card card-accent home-tap-card home-money"
-      aria-label="Money you hold"
+      aria-label={t('home.moneyYouHold')}
       onClick={() => setShowMoneyProof((v) => !v)}
     >
       <div className="home-card-head">
         <span className="eyebrow">
-          <Wallet size={15} color="var(--green)" /> MONEY YOU HOLD (SPENDABLE)
+          <Wallet size={15} color="var(--green)" /> {t('home.moneyYouHoldSpendable')}
         </span>
         <button
           type="button"
           className="icon-button"
           aria-expanded={showMoneyProof}
-          aria-label="Toggle Money you hold breakdown"
+          aria-label={t('home.toggleMoneyBreakdown')}
           onClick={(e) => {
             e.stopPropagation();
             setShowMoneyProof((v) => !v);
@@ -34,16 +36,16 @@ export function MoneyCard({ balance }) {
 
       <div className="home-sublines">
         <span>
-          Your real money: <strong>{money(balance.realMoney)}</strong>
+          {t('home.realMoneyLabel')} <strong>{money(balance.realMoney)}</strong>
         </span>
         <span>
-          To pay back: <strong>{money(balance.toPayBack)}</strong>
+          {t('home.toPayBackLabel')} <strong>{money(balance.toPayBack)}</strong>
         </span>
       </div>
 
       {showMoneyProof && (
         <div className="home-proof-panel" onClick={(e) => e.stopPropagation()}>
-          <strong>Engine Breakdown (Cash + Bank + Digital)</strong>
+          <strong>{t('home.engineBreakdown')}</strong>
           <AccountRows accounts={balance.accountBreakdown} />
         </div>
       )}
@@ -52,23 +54,24 @@ export function MoneyCard({ balance }) {
 }
 
 export function SafeToSpendCard({ safe }) {
+  const { t } = useFinance();
   const [showSafeProof, setShowSafeProof] = useState(false);
 
   return (
     <section
       className="section-card card home-tap-card home-safe"
-      aria-label="Safe to spend today"
+      aria-label={t('home.safeToSpendToday')}
       onClick={() => setShowSafeProof((v) => !v)}
     >
       <div className="home-card-head">
         <span className="eyebrow">
-          <CalendarClock size={15} color="var(--green)" /> SAFE TO SPEND TODAY
+          <CalendarClock size={15} color="var(--green)" /> {t('home.safeToSpendTodayCaps')}
         </span>
         <button
           type="button"
           className="icon-button"
           aria-expanded={showSafeProof}
-          aria-label="Toggle Safe to spend formula breakdown"
+          aria-label={t('home.toggleSafeFormula')}
           onClick={(e) => {
             e.stopPropagation();
             setShowSafeProof((v) => !v);
@@ -79,44 +82,44 @@ export function SafeToSpendCard({ safe }) {
       </div>
 
       <div className="home-big-amount" style={{ color: safe.overPlan ? 'var(--red)' : 'var(--text)' }}>
-        {money(safe.dailySafe)} <span className="muted" style={{ fontSize: 15, fontWeight: 500 }}>/ day</span>
+        {money(safe.dailySafe)} <span className="muted" style={{ fontSize: 15, fontWeight: 500 }}>{t('home.perDay')}</span>
       </div>
 
       <div className="home-sublines">
         <span>
-          Safe this month: <strong>{money(safe.availablePool)}</strong>
+          {t('home.safeThisMonthLabel')} <strong>{money(safe.availablePool)}</strong>
         </span>
         <span>
-          Days left: <strong>{safe.daysLeft}d</strong>
+          {t('home.daysLeftLabel')} <strong>{t('home.daysCount', { days: safe.daysLeft })}</strong>
         </span>
       </div>
 
       {showSafeProof && (
         <div className="home-proof-panel" onClick={(e) => e.stopPropagation()}>
-          <strong>Formula: (Money + Expected Income − Bills − Goal Plan − Buffer) ÷ Days Left</strong>
+          <strong>{t('home.formulaLine')}</strong>
           <div className="home-proof-row">
-            <span>Spendable balance</span>
+            <span>{t('home.spendableBalance')}</span>
             <strong>{money(safe.spendable)}</strong>
           </div>
           <div className="home-proof-row">
-            <span>+ Income still expected</span>
+            <span>{t('home.incomeExpected')}</span>
             <strong>{money(safe.incomeStillExpected)}</strong>
           </div>
           <div className="home-proof-row">
-            <span>− Bills still due this month</span>
+            <span>{t('home.billsStillDue')}</span>
             <strong>{money(safe.billsStillDue)}</strong>
           </div>
           <div className="home-proof-row">
-            <span>− Goal saving plan</span>
+            <span>{t('home.goalSavingPlanRow')}</span>
             <strong>{money(safe.goalSavingPlan)}</strong>
           </div>
           <div className="home-proof-row">
-            <span>− Minimum buffer</span>
+            <span>{t('home.minimumBuffer')}</span>
             <strong>{money(safe.buffer)}</strong>
           </div>
           <div className="home-proof-row">
-            <span>÷ {safe.daysLeft} days left in month</span>
-            <strong>{money(safe.dailySafe)} / day</strong>
+            <span>{t('home.daysLeftRow', { days: safe.daysLeft })}</span>
+            <strong>{t('home.perDayAmount', { amount: money(safe.dailySafe) })}</strong>
           </div>
         </div>
       )}
