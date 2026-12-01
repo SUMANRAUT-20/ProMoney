@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { useFinance } from '../../context/FinanceContext';
+import TransactionFormModal from '../transactions/TransactionFormModal';
 import { PageHeading } from '../../components/ui';
 import { currentMonthISO, formatMonth, todayISO } from '../../utils/formatters';
 import { buildHomeSummary, getMonthlySavingsSeries } from '../../utils/financeMath';
@@ -10,7 +11,7 @@ import { NeedsAttention, NidhiAlert, RecentTransactions, SavingsGoals } from './
 import './home.css';
 
 export default function DashboardView() {
-  const navigate = useNavigate();
+  const [recordOpen, setRecordOpen] = useState(false);
   const { accounts, transactions, budgets, bills, goals, categories, preferences } = useFinance();
   const today = todayISO();
   const month = currentMonthISO();
@@ -32,7 +33,7 @@ export default function DashboardView() {
         title="Home"
         subtitle={`Your daily JPY snapshot for ${formatMonth(month)} — tap any headline card to see its breakdown.`}
         action={
-          <button className="btn primary" type="button" onClick={() => navigate('/transactions')}>
+          <button className="btn primary" type="button" onClick={() => setRecordOpen(true)}>
             <Plus size={16} /> Record Transaction
           </button>
         }
@@ -47,6 +48,7 @@ export default function DashboardView() {
         <SpendingActivity series={getMonthlySavingsSeries(transactions).slice(-6)} />
         <NidhiAlert alertText={home.laboAlertText} />
       </div>
+      {recordOpen && <TransactionFormModal transaction={null} onClose={() => setRecordOpen(false)} />}
     </div>
   );
 }

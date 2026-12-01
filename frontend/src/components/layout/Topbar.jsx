@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Search, Sun, Moon, Menu } from 'lucide-react';
+import { Sun, Moon, Menu } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
 import { useAuth } from '../../context/AuthContext';
 import { apiClient } from '../../services/api';
 import './topbar.css';
 
 /**
- * Topbar — search, workspace currency label, live date & time, theme.
+ * Topbar — workspace currency label, live date & time, theme.
  * Displays a "Sample data" badge when the Demo Account is active (Constitution O1).
  */
 
@@ -53,8 +52,6 @@ function HeaderClock({ dateFormat }) {
 }
 
 export default function Topbar({ toggleMenu }) {
-  const [search, setSearch] = useState('');
-  const navigate = useNavigate();
   const { isDemo, theme, setTheme, preferences, setPreferences } = useFinance();
   const { user, updateUser } = useAuth();
 
@@ -83,13 +80,6 @@ export default function Topbar({ toggleMenu }) {
     }
   };
 
-  const submit = (event) => {
-    event.preventDefault();
-    if (search.trim()) {
-      navigate(`/transactions?search=${encodeURIComponent(search.trim())}`);
-    }
-  };
-
   return (
     <header className="topbar">
       <div className="topbar-left">
@@ -112,16 +102,6 @@ export default function Topbar({ toggleMenu }) {
       </div>
 
       <div className="topbar-right">
-        <form className="search" onSubmit={submit}>
-          <Search size={16} />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search transactions..."
-            aria-label="Search transactions"
-          />
-          <kbd>↵</kbd>
-        </form>
         <HeaderClock dateFormat={preferences.date_format} />
         <button
           type="button"
