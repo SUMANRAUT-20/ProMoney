@@ -32,6 +32,7 @@
 }
 .landing-root .landing-brand { display: inline-flex; align-items: center; gap: 14px; font-size: clamp(30px, 5vw, 44px); font-weight: 800; letter-spacing: -.03em; }
 .landing-root .landing-nav { display: flex; align-items: center; gap: 12px; font-size: 20px; }
+.landing-root .landing-lang { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--landing-border); border-radius: 8px; background: var(--landing-paper); color: inherit; cursor: pointer; }
 .landing-root .landing-brand > img {
   flex: none;
   padding: 2px;
