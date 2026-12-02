@@ -383,3 +383,17 @@
   .ds-card { transition: none; }
   .ds-card:hover { transform: none; }
 }
+.fx-card { margin-top: 18px; padding: 18px 20px; }
+.fx-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.fx-head h3 { margin: 0; font-size: 16px; }
+.fx-convert { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.fx-convert label { display: grid; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.fx-convert input, .fx-convert select {
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 14.5px;
+}
+.fx-result { font-size: 22px; font-weight: 700; padding-bottom: 4px; }
+.fx-rates-title { margin: 16px 0 8px; font-size: 13px; color: var(--muted); }
+.fx-rates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 18px; }
+.fx-rates li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 6px; font-size: 13.5px; }
+.fx-note { margin: 12px 0 0; }

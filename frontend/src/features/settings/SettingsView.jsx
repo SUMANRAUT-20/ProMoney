@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useFinance } from '../../context/FinanceContext';
 import { CURRENCIES } from '../../utils/currencies';
+import { SUPPORTED_UI_LANGUAGES, UI_LANGUAGE_NAMES } from '../../i18n/translations';
 import { useAuth } from '../../context/AuthContext';
 import { PageHeading } from '../../components/ui';
 import { apiClient } from '../../services/api';
@@ -511,6 +512,12 @@ export default function SettingsView() {
             aria-label="Base currency"
             value={preferences.currency}
             onChange={(event) => {
+              // An in-app choice ends landing-base mode.
+              try {
+                localStorage.removeItem('pm_landing_choices_v1');
+              } catch {
+                // Ignore storage errors
+              }
               setPreferences({ currency: event.target.value });
               savePreferences({ currency: event.target.value });
             }}
@@ -528,43 +535,16 @@ export default function SettingsView() {
             <span>{t('set.language')}</span>
             <div className="muted small">{t('set.languageDesc')}</div>
           </div>
-          <div className="segmented theme-picker">
-            <button
-              type="button"
-              className={language === 'en' ? 'selected' : ''}
-              onClick={() => setLanguage('en')}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              className={language === 'ja' ? 'selected' : ''}
-              onClick={() => setLanguage('ja')}
-            >
-              日本語
-            </button>
-            <button
-              type="button"
-              className={language === 'my' ? 'selected' : ''}
-              onClick={() => setLanguage('my')}
-            >
-              မြန်မာ
-            </button>
-            <button
-              type="button"
-              className={language === 'ru' ? 'selected' : ''}
-              onClick={() => setLanguage('ru')}
-            >
-              Русский
-            </button>
-            <button
-              type="button"
-              className={language === 'ne' ? 'selected' : ''}
-              onClick={() => setLanguage('ne')}
-            >
-              नेपाली
-            </button>
-          </div>
+          <select
+            className="settings-select"
+            aria-label={t('set.language')}
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+          >
+            {SUPPORTED_UI_LANGUAGES.map((code) => (
+              <option key={code} value={code}>{UI_LANGUAGE_NAMES[code]}</option>
+            ))}
+          </select>
         </div>
 
         <div className="setting-row">

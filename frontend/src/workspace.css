@@ -60,3 +60,7 @@
   .topbar-right { width: 100%; gap: var(--space-2); justify-content: flex-end; }
   .topbar-right .icon-button { width: 28px; height: 28px; }
 }
+
+/* RTL mirroring (Arabic/Urdu) */
+[dir="rtl"] .sidebar { border-right: 0; border-left: 1px solid var(--border); }
+[dir="rtl"] .sidebar-profile-menu { left: auto; right: 0; }

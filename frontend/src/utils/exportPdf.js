@@ -12,7 +12,7 @@
 // character code is <= 0xFF), then converted to bytes at the end
 // so the xref offsets stay exact.
 
-import { formatDate, money, todayISO } from './formatters';
+import { formatDate, moneyJpy, todayISO } from './formatters';
 
 const PAGE_W = 595;
 const PAGE_H = 842;
@@ -158,9 +158,9 @@ function buildPageStreams({ periodLabel, rows, getCatName, getAccName, totals, s
   // gray label, bold colored value, green tick on the Net card.
   const boxW = (CONTENT_W - 16) / 3;
   const boxes = [
-    ['TOTAL INCOME', money(totals.income), GREEN_DARK],
-    ['TOTAL EXPENSES', money(totals.expense), RED],
-    ['NET', money(totals.income - totals.expense), INK],
+    ['TOTAL INCOME', moneyJpy(totals.income), GREEN_DARK],
+    ['TOTAL EXPENSES', moneyJpy(totals.expense), RED],
+    ['NET', moneyJpy(totals.income - totals.expense), INK],
   ];
   boxes.forEach(([label, value, color], i) => {
     const bx = MARGIN + i * (boxW + 8);
@@ -187,7 +187,7 @@ function buildPageStreams({ periodLabel, rows, getCatName, getAccName, totals, s
     ops += textOp(COLS[1].x, y, 9, 'F1', fit(tx.note || tx.title || getCatName(tx), COLS[1].max));
     ops += textOp(COLS[2].x, y, 9, 'F1', fit(getCatName(tx), COLS[2].max));
     ops += textOp(COLS[3].x, y, 9, 'F1', fit(getAccName(tx.account_id), COLS[3].max));
-    ops += rightTextOp(COLS[4].x, y, 9, 'F2', `${sign}${money(tx.amount)}`, amountColor);
+    ops += rightTextOp(COLS[4].x, y, 9, 'F2', `${sign}${moneyJpy(tx.amount)}`, amountColor);
     ops += lineOp(MARGIN, y - 6.5, RIGHT, HAIRLINE, 0.6);
     y -= 17;
   }

@@ -1,12 +1,28 @@
 import { calculateGoalProgress } from './financeMath.js';
+import { convertFromJpy, formatInCurrency } from './fx.js';
 
 /**
  * Shared JPY currency, consistent YYYY-MM-DD date, and validation helpers.
  */
-export const money = (value) => {
+
+// Raw JPY formatting — records and exports always use this.
+export const moneyJpy = (value) => {
   const num = Math.round(Number(value || 0));
   const abs = Math.abs(num).toLocaleString('ja-JP');
   return num < 0 ? `-¥${abs}` : `¥${abs}`;
+};
+
+// Display formatting: FinanceContext points this at the user's
+// base currency + live rates; JPY (or no rates yet) = moneyJpy.
+let fxDisplay = { currency: 'JPY', rates: null };
+export const setFxDisplay = (next) => {
+  fxDisplay = { ...fxDisplay, ...next };
+};
+
+export const money = (value) => {
+  const { currency, rates } = fxDisplay;
+  if (!currency || currency === 'JPY' || !rates) return moneyJpy(value);
+  return formatInCurrency(convertFromJpy(value, currency, rates), currency);
 };
 
 /**

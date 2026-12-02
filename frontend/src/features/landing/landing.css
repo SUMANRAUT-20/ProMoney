@@ -95,3 +95,6 @@
 @media (prefers-reduced-motion: reduce) {
   .landing-root :is(.landing-demo-link, .landing-login-link, .landing-signup-btn) { transition: none; }
 }
+
+/* RTL mirroring (Arabic/Urdu) */
+[dir="rtl"] .landing-root .landing-skip:focus { left: auto; right: 8px; }

@@ -1,8 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { categories as defaultCategories } from '../data/initialData';
 import { apiClient } from '../services/api';
 import { useAuth } from './AuthContext';
-import { translations, SUPPORTED_UI_LANGUAGES } from '../i18n/translations';
+import { translations, SUPPORTED_UI_LANGUAGES, RTL_UI_LANGUAGES } from '../i18n/translations';
+import { CURRENCIES } from '../utils/currencies';
+import { loadFxRates } from '../utils/fx';
+import { setFxDisplay } from '../utils/formatters';
 
 /**
  * FinanceProvider — Unified Backend API Data Layer (including Real Demo Account)
@@ -96,6 +99,22 @@ export function FinanceProvider({ children }) {
   const [theme, setTheme] = useState(loadTheme);
   const [preferences, setPreferencesState] = useState(loadPreferences);
 
+  // Live FX (display-only): rates load once, refresh on demand;
+  // the shared money() formatter converts when the base
+  // currency is not JPY. Records and exports always stay JPY.
+  const [fx, setFx] = useState(null);
+  const refreshFx = useCallback(async (force = false) => {
+    const entry = await loadFxRates({ force });
+    setFx(entry);
+    return entry;
+  }, []);
+  useEffect(() => {
+    refreshFx();
+  }, [refreshFx]);
+  useEffect(() => {
+    setFxDisplay({ currency: preferences.currency || 'JPY', rates: fx?.rates || null });
+  }, [preferences.currency, fx]);
+
   const setPreferences = useCallback((partial) => {
     setPreferencesState((prev) => {
       const next = { ...prev, ...partial };
@@ -118,6 +137,13 @@ export function FinanceProvider({ children }) {
   const setLanguage = useCallback(
     (next) => {
       if (!SUPPORTED_UI_LANGUAGES.includes(next)) return;
+      // An in-app choice ends landing-base mode: the landing
+      // marker no longer overrides anything.
+      try {
+        localStorage.removeItem('pm_landing_choices_v1');
+      } catch {
+        // Ignore storage errors
+      }
       setPreferences({ language: next });
       if (user) {
         apiClient.updatePreferences({ language: next }).catch(() => {
@@ -145,6 +171,7 @@ export function FinanceProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = language;
+    document.documentElement.dir = RTL_UI_LANGUAGES.includes(language) ? 'rtl' : 'ltr';
   }, [language]);
 
   const refreshFinanceData = useCallback(async () => {
@@ -195,19 +222,61 @@ export function FinanceProvider({ children }) {
     }
   }, [theme]);
 
+  // Landing choices are the base for the whole app. The landing
+  // publishes its shown language/currency as a marker; adopting
+  // means: apply them here and save them to the account, instead
+  // of letting the account's older saved values win. The marker
+  // is NOT cleared on adoption — the topbar applies its own
+  // settings snapshot a moment later and re-reads the marker to
+  // stay consistent. An in-app language or currency change
+  // (setLanguage / Settings) clears it.
+  const adoptLandingChoices = useCallback(() => {
+    let landing = null;
+    try {
+      landing = JSON.parse(localStorage.getItem('pm_landing_choices_v1') || 'null');
+    } catch {
+      landing = null;
+    }
+    const adopted = {};
+    if (landing) {
+      if (SUPPORTED_UI_LANGUAGES.includes(landing.language)) adopted.language = landing.language;
+      if (CURRENCIES.some((c) => c.code === landing.currency)) adopted.currency = landing.currency;
+    }
+    if (Object.keys(adopted).length) {
+      setPreferences(adopted);
+      let pushed = false;
+      try {
+        pushed = Boolean(sessionStorage.getItem('pm_landing_live_v1'));
+        if (!pushed) sessionStorage.setItem('pm_landing_live_v1', '1');
+      } catch {
+        // Ignore storage errors
+      }
+      if (!pushed && user && !isDemo) apiClient.updatePreferences(adopted).catch(() => {});
+    }
+    return adopted;
+  }, [setPreferences, user, isDemo]);
+
   // Restore the account-saved theme on sign-in: Settings saves it to
   // the server per account, but until now nothing read it back, so a
   // fresh browser or device always fell back to the local default.
+  // Run ONCE per user id: the user object gets a new identity when
+  // the topbar fills in the avatar, and re-running on that change
+  // re-applied the server's language over newer local/landing
+  // choices — the actual cause of "it flips back to English".
+  const restoredForRef = useRef(null);
   useEffect(() => {
     if (!user) return;
+    if (restoredForRef.current === user.id) return;
+    restoredForRef.current = user.id;
     let cancelled = false;
+    const adopted = adoptLandingChoices();
     apiClient
       .getSettings()
       .then((res) => {
         const saved = res?.data?.preferences?.theme;
         if (!cancelled && THEME_NAMES.includes(saved)) setTheme(saved);
         const savedLanguage = res?.data?.preferences?.language;
-        if (!cancelled && SUPPORTED_UI_LANGUAGES.includes(savedLanguage)) {
+        if (!cancelled && !adopted.language && SUPPORTED_UI_LANGUAGES.includes(savedLanguage)) {
           setPreferences({ language: savedLanguage });
         }
       })
@@ -218,6 +287,35 @@ export function FinanceProvider({ children }) {
       cancelled = true;
     };
   }, [user]);
+
+  // Live sync: if the landing (or another app tab) changes the
+  // stored language/currency while this tab is already open and
+  // signed in, follow it — no reload, no re-login. Adoption also
+  // re-runs when the tab regains focus, in case the change was
+  // made in the same tab before entering the app.
+  useEffect(() => {
+    if (!user) return;
+    const onStorage = (event) => {
+      if (event.key !== 'pm_preferences_v1' && event.key !== 'pm_landing_choices_v1') return;
+      adoptLandingChoices();
+      try {
+        const prefs = JSON.parse(localStorage.getItem('pm_preferences_v1') || '{}');
+        const next = {};
+        if (SUPPORTED_UI_LANGUAGES.includes(prefs.language)) next.language = prefs.language;
+        if (CURRENCIES.some((c) => c.code === prefs.currency)) next.currency = prefs.currency;
+        if (Object.keys(next).length) setPreferences(next);
+      } catch {
+        // Ignore storage errors
+      }
+    };
+    const onFocus = () => adoptLandingChoices();
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [user, adoptLandingChoices, setPreferences]);
 
   /** Constitution O2: Resets ONLY the Demo Account's data in TiDB back to canonical sample records. */
   const resetDemoData = useCallback(async () => {
@@ -414,6 +512,8 @@ export function FinanceProvider({ children }) {
       language,
       setLanguage,
       t,
+      fx,
+      refreshFx,
     }),
     [
       isDemo,
@@ -451,6 +551,8 @@ export function FinanceProvider({ children }) {
       language,
       setLanguage,
       t,
+      fx,
+      refreshFx,
     ]
   );
 

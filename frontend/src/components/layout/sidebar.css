@@ -163,3 +163,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* RTL mirroring (Arabic/Urdu): flex rows flip with dir; these
+   physical anchors flip by hand. */
+[dir="rtl"] .nav-group-toggle,
+[dir="rtl"] .sidebar-profile-menu .nav-item { text-align: right; }
+[dir="rtl"] .nav-group-chevron,
+[dir="rtl"] .nav-ai-badge,
+[dir="rtl"] .sidebar-profile-chevron { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .nav-subitems {
+  padding-left: 0; margin-left: 0; border-left: 0;
+  padding-right: 14px; margin-right: 14px; border-right: 1.5px solid var(--border);
+}

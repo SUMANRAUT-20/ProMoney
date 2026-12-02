@@ -8,6 +8,7 @@ import TransactionFormModal from '../transactions/TransactionFormModal';
 import { AccountsCard, SpendingActivity } from './HomeActivity';
 import { BillToPayCard, DailySpendingCard, GoalFundCard, RecentList } from './DailySpending';
 import { NeedsAttention, NidhiAlert, SavingsGoals } from './HomeSections';
+import CurrencyConverter from './CurrencyConverter';
 import './home.css';
 
 // Home in the daily-spending design (dashboard redesign spec,
@@ -39,7 +40,14 @@ export default function DashboardView() {
   const firstName = String(user?.display_name || '').trim().split(/\s+/)[0];
   const [ty, tm, td] = today.split('-').map(Number);
   const dateLabel = new Intl.DateTimeFormat(
-    { en: 'en-GB', ja: 'ja-JP', my: 'my-MM', ru: 'ru-RU' }[language] || 'en-GB',
+    {
+      en: 'en-GB', ja: 'ja-JP', my: 'my-MM', ru: 'ru-RU', ne: 'ne-NP',
+      hi: 'hi-IN', ko: 'ko-KR', 'zh-cn': 'zh-CN', 'zh-tw': 'zh-TW',
+      th: 'th-TH', vi: 'vi-VN', fil: 'fil-PH', id: 'id-ID', ms: 'ms-MY',
+      ar: 'ar-EG', pt: 'pt-BR', es: 'es-ES', tr: 'tr-TR', sv: 'sv-SE',
+      nb: 'nb-NO', da: 'da-DK', pl: 'pl-PL', de: 'de-DE', fr: 'fr-FR',
+      it: 'it-IT', nl: 'nl-NL', uk: 'uk-UA', bn: 'bn-BD', ur: 'ur-PK', ta: 'ta-IN',
+    }[language] || 'en-GB',
     { month: 'long', day: 'numeric', year: 'numeric' },
   ).format(new Date(ty, tm - 1, td));
 
@@ -110,6 +118,8 @@ export default function DashboardView() {
         <AccountsCard accounts={home.moneyYouHold.accountBreakdown} />
         <SpendingActivity series={getMonthlySavingsSeries(transactions).slice(-6)} />
       </div>
+
+      <CurrencyConverter />
 
       {recordOpen && <TransactionFormModal transaction={null} onClose={() => setRecordOpen(false)} />}
     </div>
