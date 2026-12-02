@@ -9,7 +9,6 @@ const HomeDemo = lazy(() => import('./demo/HomeDemo'));
 import HeroSatellites from './HeroSatellites';
 import LandingLogin from './LandingLogin';
 import { useLandingLanguage } from './landingI18n';
-import { CURRENCIES } from '../../utils/currencies';
 import { SUPPORTED_UI_LANGUAGES, UI_LANGUAGE_NAMES, RTL_UI_LANGUAGES } from '../../i18n/translations';
 import { FAQ, NidhiTeaser, ProofStrip, Statement, StatBand, Tagline, UseCases } from './LandingContent';
 import './landing.css';
@@ -65,7 +64,7 @@ export default function LandingPage({ sessionAvailable }) {
   const [demo, setDemo] = useState(null);
   const page = useRef(null);
   const demoPending = Boolean(demo && !demo.error);
-  const { language, setLanguage, currency, setCurrency, t } = useLandingLanguage();
+  const { language, setLanguage, t } = useLandingLanguage();
 
   const demoButton = (source) => (
     <>
@@ -115,11 +114,6 @@ export default function LandingPage({ sessionAvailable }) {
       <header className="landing-header landing-shell">
         <span className="landing-brand"><img src="/promoney-symbol.webp" width="68" height="68" alt="" /> ProMoney</span>
         <nav className="landing-nav" aria-label={t('land.navAria')}>
-          <select className="landing-lang" aria-label={t('land.currencyAria')} value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            {CURRENCIES.map((c) => (
-              <option key={c.code} value={c.code}>{c.code} {c.symbol}</option>
-            ))}
-          </select>
           <select className="landing-lang" aria-label={t('land.languageAria')} value={language} onChange={(e) => setLanguage(e.target.value)}>
             {SUPPORTED_UI_LANGUAGES.map((code) => (
               <option key={code} value={code}>{UI_LANGUAGE_NAMES[code]}</option>

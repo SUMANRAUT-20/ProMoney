@@ -4,8 +4,6 @@ import { apiClient } from '../services/api';
 import { useAuth } from './AuthContext';
 import { translations, SUPPORTED_UI_LANGUAGES, RTL_UI_LANGUAGES } from '../i18n/translations';
 import { CURRENCIES } from '../utils/currencies';
-import { loadFxRates } from '../utils/fx';
-import { setFxDisplay } from '../utils/formatters';
 
 /**
  * FinanceProvider — Unified Backend API Data Layer (including Real Demo Account)
@@ -98,22 +96,6 @@ export function FinanceProvider({ children }) {
 
   const [theme, setTheme] = useState(loadTheme);
   const [preferences, setPreferencesState] = useState(loadPreferences);
-
-  // Live FX (display-only): rates load once, refresh on demand;
-  // the shared money() formatter converts when the base
-  // currency is not JPY. Records and exports always stay JPY.
-  const [fx, setFx] = useState(null);
-  const refreshFx = useCallback(async (force = false) => {
-    const entry = await loadFxRates({ force });
-    setFx(entry);
-    return entry;
-  }, []);
-  useEffect(() => {
-    refreshFx();
-  }, [refreshFx]);
-  useEffect(() => {
-    setFxDisplay({ currency: preferences.currency || 'JPY', rates: fx?.rates || null });
-  }, [preferences.currency, fx]);
 
   const setPreferences = useCallback((partial) => {
     setPreferencesState((prev) => {
@@ -240,7 +222,6 @@ export function FinanceProvider({ children }) {
     const adopted = {};
     if (landing) {
       if (SUPPORTED_UI_LANGUAGES.includes(landing.language)) adopted.language = landing.language;
-      if (CURRENCIES.some((c) => c.code === landing.currency)) adopted.currency = landing.currency;
     }
     if (Object.keys(adopted).length) {
       setPreferences(adopted);
@@ -507,13 +488,13 @@ export function FinanceProvider({ children }) {
       removeCategory,
       theme,
       setTheme,
-      preferences,
+      // Japan-only for now: whatever an account stored earlier,
+      // the app runs on JPY.
+      preferences: { ...preferences, currency: 'JPY' },
       setPreferences,
       language,
       setLanguage,
       t,
-      fx,
-      refreshFx,
     }),
     [
       isDemo,
@@ -551,8 +532,6 @@ export function FinanceProvider({ children }) {
       language,
       setLanguage,
       t,
-      fx,
-      refreshFx,
     ]
   );
 

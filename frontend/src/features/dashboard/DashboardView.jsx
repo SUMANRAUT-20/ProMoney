@@ -8,7 +8,6 @@ import TransactionFormModal from '../transactions/TransactionFormModal';
 import { AccountsCard, SpendingActivity } from './HomeActivity';
 import { BillToPayCard, DailySpendingCard, GoalFundCard, RecentList } from './DailySpending';
 import { NeedsAttention, NidhiAlert, SavingsGoals } from './HomeSections';
-import CurrencyConverter from './CurrencyConverter';
 import './home.css';
 
 // Home in the daily-spending design (dashboard redesign spec,
@@ -118,8 +117,6 @@ export default function DashboardView() {
         <AccountsCard accounts={home.moneyYouHold.accountBreakdown} />
         <SpendingActivity series={getMonthlySavingsSeries(transactions).slice(-6)} />
       </div>
-
-      <CurrencyConverter />
 
       {recordOpen && <TransactionFormModal transaction={null} onClose={() => setRecordOpen(false)} />}
     </div>

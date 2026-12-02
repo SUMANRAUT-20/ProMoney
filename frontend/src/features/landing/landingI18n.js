@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { translations, SUPPORTED_UI_LANGUAGES } from '../../i18n/translations';
-import { CURRENCIES } from '../../utils/currencies';
 
 const PREFS_KEY = 'pm_preferences_v1';
 // Deliberate landing choices: FinanceContext adopts these as
@@ -16,15 +15,6 @@ function storedLanguage() {
   }
 }
 
-function storedCurrency() {
-  try {
-    const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-    return CURRENCIES.some((c) => c.code === prefs.currency) ? prefs.currency : 'JPY';
-  } catch {
-    return 'JPY';
-  }
-}
-
 function writePrefs(partial) {
   try {
     const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
@@ -36,16 +26,14 @@ function writePrefs(partial) {
 
 export function useLandingLanguage() {
   const [language, setLanguageState] = useState(storedLanguage);
-  const [currency, setCurrencyState] = useState(storedCurrency);
+  // Japan-only for now: the currency is fixed to JPY (no picker,
+  // no conversion). The value stays in the returned shape because
+  // the auth screens print it in their subtitle.
+  const currency = 'JPY';
   const setLanguage = useCallback((next) => {
     if (!SUPPORTED_UI_LANGUAGES.includes(next)) return;
     setLanguageState(next);
     writePrefs({ language: next });
-  }, []);
-  const setCurrency = useCallback((next) => {
-    if (!CURRENCIES.some((c) => c.code === next)) return;
-    setCurrencyState(next);
-    writePrefs({ currency: next });
   }, []);
   // The landing's SHOWN choices are the base for the whole app:
   // publish them as the landing choices on mount and on every
@@ -57,7 +45,7 @@ export function useLandingLanguage() {
     } catch {
       // private mode — nothing to publish
     }
-  }, [language, currency]);
+  }, [language]);
   const t = useCallback((key, vars) => {
     let text = translations[language]?.[key] ?? translations.en[key] ?? key;
     if (vars) {
@@ -67,5 +55,5 @@ export function useLandingLanguage() {
     }
     return text;
   }, [language]);
-  return { language, setLanguage, currency, setCurrency, t };
+  return { language, setLanguage, currency, t };
 }

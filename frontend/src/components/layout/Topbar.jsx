@@ -75,7 +75,6 @@ export default function Topbar({ toggleMenu }) {
           if (landing) {
             const over = {};
             if (landing.language) over.language = landing.language;
-            if (landing.currency) over.currency = landing.currency;
             if (Object.keys(over).length) setPreferences(over);
           }
         } catch {

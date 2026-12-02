@@ -39,7 +39,9 @@ test('validatePreferences rejects the removed design themes', () => {
 test('validatePreferences accepts the bilingual UI languages and rejects others', () => {
   assert.deepEqual(validatePreferences({ language: 'ja' }).preferences, { language: 'ja' });
   assert.deepEqual(validatePreferences({ language: 'en' }).preferences, { language: 'en' });
-  assert.match(validatePreferences({ language: 'fr' }).error, /language must be one of/);
+  assert.deepEqual(validatePreferences({ language: 'ne' }).preferences, { language: 'ne' });
+  assert.deepEqual(validatePreferences({ language: 'fr' }).preferences, { language: 'fr' });
+  assert.match(validatePreferences({ language: 'xx' }).error, /language must be one of/);
   assert.equal(DEFAULT_PREFERENCES.language, 'en');
 });
 
