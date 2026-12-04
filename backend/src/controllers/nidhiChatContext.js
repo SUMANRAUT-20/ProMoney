@@ -3,6 +3,7 @@ import { CategoryModel } from '../models/categoryModel.js';
 import { MemoryModel } from '../models/memoryModel.js';
 import { askLabo } from '../services/laboChat.js';
 import { conversationHistory } from '../services/laboConversation.js';
+import { answerPendingTurn, legacyBudgetPending, pendingProposal, recordPendingTurn, startBudgetTurn } from '../services/laboPending.js';
 import { buildFinanceSnapshot } from '../services/laboSnapshot.js';
 import { aboutThisUser } from '../services/nidhiMemory.js';
 import { actionFromTool, importGuidance, nidhiTools } from '../services/nidhiTools.js';
@@ -29,7 +30,7 @@ function readTool(name, args, userId, question) {
   return null;
 }
 
-export async function chatForUser({ userId, question, history }) {
+export async function chatForUser({ userId, question, history, pending }) {
   const [plan, budgets, categories, memory] = await Promise.all([
     loadLaboPlan(userId), BudgetModel.findByUser(userId),
     CategoryModel.findByUser(userId, { seedDefaults: false }), MemoryModel.findByUser(userId),
@@ -37,11 +38,22 @@ export async function chatForUser({ userId, question, history }) {
   const finance = { ...plan, budgets, categories };
   const snapshot = buildFinanceSnapshot(finance);
   const userText = [...conversationHistory(history).filter((turn) => turn.role === 'user').map((turn) => turn.content), question].join('\n');
-  return askLabo({
+  const options = { finance, userText, today: snapshot.today };
+  const waiting = pending ?? legacyBudgetPending(history, question, options);
+  const local = waiting ? answerPendingTurn(waiting, question, options) : startBudgetTurn(question, { ...options, userText: question });
+  if (local) return recordPendingTurn(userId, history, question, local);
+
+  let followup;
+  const response = await askLabo({
     question, snapshot, history, aboutUser: aboutThisUser(memory), appContext: availableLabels(finance),
     tools: canSearchWeb(question) ? [...nidhiTools, liveWebTool] : nidhiTools,
-    resolveTool: (name, args) => name.startsWith('propose_')
-      ? actionFromTool(name, args, { finance, userText, today: snapshot.today })
-      : readTool(name, args, userId, question),
+    resolveTool: (name, args) => {
+      if (!name.startsWith('propose_')) return readTool(name, args, userId, question);
+      const action = actionFromTool(name, args, options);
+      if (action) return action;
+      followup = pendingProposal(name, args, options);
+      return followup?.response ?? null;
+    },
   });
+  return followup ? { ...response, ...recordPendingTurn(userId, history, question, followup) } : response;
 }

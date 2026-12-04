@@ -18,7 +18,7 @@
   --labo-avatar-size: 56px;
   --labo-pill-padding: 6px;
   --labo-pill-clearance: calc(var(--labo-avatar-size) / 2 + var(--labo-pill-padding) + 1px + var(--space-2));
-  --labo-log-top: var(--labo-pill-clearance);
+  --labo-log-top: calc(var(--labo-pill-clearance) + var(--space-1));
   position: relative;
   display: flex;
   flex: 1;
