@@ -1,5 +1,6 @@
 import { cleanChatAction, chatActionFields } from './laboActions.js';
 import { iso } from './financeMath.js';
+import { PERIOD_SUMMARY_TOOL } from './nidhiPeriodTool.js';
 
 const string = { type: 'string' };
 const integer = { type: 'integer', minimum: 0, description: 'Whole JPY amount supplied by the user' };
@@ -52,12 +53,23 @@ function actionTool(entity) {
   return tool('propose_' + entity, actionHelp[entity], object({ ...properties, ...extra }));
 }
 
+const period = object({
+  from: { ...string, description: 'Use an explicitly given YYYY-MM-DD, YYYY-MM, YYYY, or Q1 YYYY (Q1–Q4). For a month name with no year use MM. Use "today", "this year", "last year", "this month", "last month", or "last N months" (N in digits) for relative periods. The server resolves calendar boundaries.' },
+  to: { ...string, description: 'For a named range, the inclusive end in the same format as from. Omit for a single named period. Use any year the user explicitly gave for the range on both endpoints when it applies to both.' },
+}, ['from']);
+
 export const nidhiTools = [
   ...Object.keys(createFields).map(actionTool),
   tool('propose_delete', 'Preview deleting a budget, bill, or goal by its exact existing label. The user must confirm twice.', object({
     entity: enumOf('budget', 'bill', 'goal'), target: string, budget_month: fields.budget_month,
   }, ['entity', 'target'])),
-  tool('get_report', 'Prepare an income vs expenses or category report card. Use a short English request naming the period and report type.', object({ request: string }, ['request'])),
+  tool('get_report', 'Prepare a monthly income vs expenses or category report card. Use a short English request naming the month and report type.', object({ request: string }, ['request'])),
+  tool(PERIOD_SUMMARY_TOOL, 'Use for spending, income or cash flow questions across a date range, the last N months, a whole year, or a spending comparison of two periods. Use DATA for current-month-only questions. Copy the requested periods without calculating dates or amounts.', object({
+    periodA: period,
+    periodB: { ...period, description: 'Second period for a spending comparison. Preserve the requested order.' },
+    category: { ...string, description: 'Exact available category name, only when requested' },
+    type: { ...enumOf('income', 'expense'), description: 'Use expense for spending, income for earnings, or omit for both.' },
+  }, ['periodA'])),
   tool('make_export', 'Prepare a download card for a PDF, Excel or CSV report. Use a short English request with the requested period, sections and filters; spell out account and category names.', object({
     format: enumOf('pdf', 'xlsx', 'csv'), request: string,
   }, ['format', 'request'])),

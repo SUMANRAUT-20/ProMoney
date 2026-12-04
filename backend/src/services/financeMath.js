@@ -340,6 +340,30 @@ export function getMonthlySummary(transactions = [], month) {
   return getTransactionSummary(transactions.filter((tx) => String(tx.transaction_date || '').slice(0, 7) === month));
 }
 
+export function periodSummary(transactions, from, to, { categoryId, type } = {}) {
+  if (iso(from) > iso(to)) throw new RangeError('Period start must be on or before its end');
+  if (type !== undefined && !['income', 'expense'].includes(type)) {
+    throw new RangeError('Expected income or expense');
+  }
+  const rows = transactions.filter((tx) => {
+    const date = String(tx.transaction_date || '').slice(0, 10);
+    return date >= from && date <= to
+      && (categoryId == null || String(tx.category_id) === String(categoryId))
+      && (!type || tx.kind === type || (type === 'expense' && REFUND_KINDS.includes(tx.kind)));
+  });
+  const { income, expense, net, count } = getTransactionSummary(rows);
+  const [startYear, startMonth] = from.split('-').map(Number);
+  const [endYear, endMonth] = to.split('-').map(Number);
+  const months = (endYear - startYear) * 12 + endMonth - startMonth + 1;
+  return { income, expense, net, count, monthlyAvg: Math.round(expense / months) };
+}
+
+export function periodComparison(transactions, periodA, periodB, filters) {
+  const { expense: expenseA } = periodSummary(transactions, periodA.from, periodA.to, filters);
+  const { expense: expenseB } = periodSummary(transactions, periodB.from, periodB.to, filters);
+  return { expenseA, expenseB, delta: expenseB - expenseA };
+}
+
 export function getTransactionSummary(transactions = []) {
   let income = 0;
   let expense = 0;

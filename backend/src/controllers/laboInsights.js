@@ -51,10 +51,7 @@ export async function getLaboShortcut(question, userId) {
 
 export async function prepareChatReport(question, userId) {
   const request = reportRequest(question);
-  if (!request) return null;
-  if (!request.months) {
-    return { answer: 'Try a category report for one month, or an income and expenses report for up to two months.' };
-  }
+  if (!request?.months) return null;
   const report = await loadFinanceReport(request, userId);
   const answer = report.hasData && /\bpdf\b/i.test(question)
     ? 'Here’s your report. Choose Download PDF on the card.'

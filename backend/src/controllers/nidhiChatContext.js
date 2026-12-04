@@ -1,11 +1,14 @@
 import { BudgetModel } from '../models/budgetModel.js';
 import { CategoryModel } from '../models/categoryModel.js';
 import { MemoryModel } from '../models/memoryModel.js';
+import { TransactionModel } from '../models/transactionModel.js';
 import { askLabo } from '../services/laboChat.js';
 import { conversationHistory } from '../services/laboConversation.js';
+import { tokyoTodayISO } from '../services/financeMath.js';
 import { answerPendingTurn, legacyBudgetPending, pendingProposal, recordPendingTurn, startBudgetTurn } from '../services/laboPending.js';
 import { buildFinanceSnapshot } from '../services/laboSnapshot.js';
 import { aboutThisUser } from '../services/nidhiMemory.js';
+import { PERIOD_SUMMARY_TOOL, periodSummaryReply } from '../services/nidhiPeriodTool.js';
 import { actionFromTool, importGuidance, nidhiTools } from '../services/nidhiTools.js';
 import { canSearchWeb, LIVE_WEB_TOOL, liveWebTool, searchLiveWeb } from '../services/tavilySearch.js';
 import { prepareChatExport, prepareChatReport } from './laboInsights.js';
@@ -30,6 +33,21 @@ function readTool(name, args, userId, question) {
   return null;
 }
 
+export async function chatForPeriod({ userId, question, history }) {
+  const [transactions, categories] = await Promise.all([
+    TransactionModel.findByUser(userId),
+    CategoryModel.findByUser(userId, { seedDefaults: false }),
+  ]);
+  const today = tokyoTodayISO();
+  return askLabo({
+    question, history, snapshot: { today },
+    appContext: availableLabels({ accounts: [], categories }),
+    tools: nidhiTools.filter(({ function: tool }) => tool.name === PERIOD_SUMMARY_TOOL),
+    resolveTool: (_name, args) => periodSummaryReply(args, { finance: { transactions, categories }, today }),
+    requireTool: true,
+  });
+}
+
 export async function chatForUser({ userId, question, history, pending }) {
   const [plan, budgets, categories, memory] = await Promise.all([
     loadLaboPlan(userId), BudgetModel.findByUser(userId),
@@ -48,6 +66,7 @@ export async function chatForUser({ userId, question, history, pending }) {
     question, snapshot, history, aboutUser: aboutThisUser(memory), appContext: availableLabels(finance),
     tools: canSearchWeb(question) ? [...nidhiTools, liveWebTool] : nidhiTools,
     resolveTool: (name, args) => {
+      if (name === PERIOD_SUMMARY_TOOL) return periodSummaryReply(args, options);
       if (!name.startsWith('propose_')) return readTool(name, args, userId, question);
       const action = actionFromTool(name, args, options);
       if (action) return action;

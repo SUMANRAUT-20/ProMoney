@@ -18,6 +18,7 @@ import { addMonthsISO, buildHomeSummary, getCategoryBreakdown, tokyoTodayISO } f
 import { buildFinanceReport, reportRequest } from '../src/services/financeReport.js';
 import { parseChatExport } from '../src/services/chatExportRequest.js';
 import { getMonthlySummary as reportsPageSummary } from '../../frontend/src/utils/financeMath.js';
+import { periodTransactions } from './fixtures/periodSummary.js';
 
 const month = '2026-10';
 const categories = [{ id: 1, name: 'Food & Dining' }, { id: 2, name: 'Transportation' }];
@@ -70,6 +71,59 @@ test('Chat export parses account, period, type and explicit report sections', ()
     format: 'csv', months: ['2026-10'], categoryIds: [], accountIds: [4], kind: 'expense',
     sections: ['summary', 'budgets', 'goals'],
   });
+});
+
+test('Nidhi answers year-to-date and February vs March on the authenticated test account', async (t) => {
+  const owner = await fixture(t);
+  const other = await fixture(t);
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-04T12:00:00+09:00') });
+  for (const { kind, transaction_date, amount } of periodTransactions) {
+    await TransactionModel.create({ userId: owner.userId, kind, amount, transactionDate: transaction_date });
+  }
+  for (const transactionDate of ['2026-02-04', '2026-12-15']) {
+    const userId = transactionDate === '2026-02-04' ? other.userId : owner.userId;
+    await TransactionModel.create({ userId, kind: 'expense', amount: 777777, transactionDate });
+  }
+  const key = process.env.META_API_KEY;
+  process.env.META_API_KEY = 'fixture-meta-key';
+  t.after(() => { if (key === undefined) delete process.env.META_API_KEY; else process.env.META_API_KEY = key; });
+  const year = 'How much did I spend this year?';
+  const comparison = 'Compare February and March';
+  const current = 'How much did I spend this month?';
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (String(url).startsWith(owner.base + '/') || String(url).startsWith(other.base + '/')) {
+      return realFetch(url, options);
+    }
+    const payload = JSON.parse(options.body);
+    const question = payload.messages.at(-1).content;
+    calls.push(question);
+    if (question === current) {
+      assert.equal(payload.model, 'muse-wonder-1.0');
+      assert.match(payload.messages[0].content, /"expense_jpy":777777/);
+      return Response.json({ choices: [{ message: { content: 'You spent ¥777,777 this month.' } }] });
+    }
+    assert.equal(payload.model, 'muse-ember-1.0');
+    assert.deepEqual(payload.response_format, { type: 'json_object' });
+    const toolDefinitions = payload.messages[0].content.split('Tool definitions: ').at(-1);
+    assert.deepEqual(JSON.parse(toolDefinitions).map(({ name }) => name), ['period_summary']);
+    assert.doesNotMatch(payload.messages[0].content, /"expense_jpy"/);
+    const args = question === year ? { periodA: { from: 'this year' }, type: 'expense' }
+      : { periodA: { from: '02' }, periodB: { from: '03' }, userId: other.userId };
+    return Response.json({ choices: [{ message: { content: JSON.stringify({
+      tool: { name: 'period_summary', arguments: args },
+    }) } }] });
+  });
+  const ask = async (question) => {
+    const response = await owner.post('/chat', { question });
+    assert.equal(response.status, 200);
+    return (await response.json()).data.answer;
+  };
+  assert.match(await ask(year), /2026-01-01 through 2026-12-04.*¥182,000/);
+  assert.match(await ask(comparison), /¥50,000.*2026-02-01 through 2026-02-28.*¥82,000.*2026-03-01 through 2026-03-31.*\+¥32,000/);
+  assert.equal(await ask(current), 'You spent ¥777,777 this month.');
+  assert.deepEqual(calls, [year, comparison, current]);
 });
 
 test('Chat downloads a real PDF whose monthly totals match Reports & Insights', async (t) => {

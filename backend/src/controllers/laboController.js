@@ -11,7 +11,9 @@ import { memoryCategory } from '../services/nidhiMemory.js';
 import { appCapabilityAnswer } from '../services/laboConversation.js';
 import { requestedImportGuidance } from '../services/nidhiTools.js';
 import { readPendingTurn } from '../services/laboPending.js';
-import { chatForUser } from './nidhiChatContext.js';
+import { chatForPeriod, chatForUser } from './nidhiChatContext.js';
+import { chatExportFormat } from '../services/chatExportRequest.js';
+import { requestsPeriodSummary } from '../services/nidhiPeriodTool.js';
 
 export const laboController = {
   async chat(req, res, next) {
@@ -28,8 +30,10 @@ export const laboController = {
       const text = question.trim();
       const pending = readPendingTurn(userId, history, text);
       const guidance = !pending && (appCapabilityAnswer(text) || requestedImportGuidance(text));
+      const periodOnly = !pending && requestsPeriodSummary(text) && !chatExportFormat(text);
       const data = pending ? await chatForUser({ userId, question: text, history, pending })
         : guidance ? { answer: guidance }
+        : periodOnly ? await chatForPeriod({ userId, question: text, history })
         : await getLaboShortcut(text, userId) || await chatForUser({ userId, question: text, history });
       return res.set('Cache-Control', 'no-store').json({ status: 'ok', data });
     } catch (err) {

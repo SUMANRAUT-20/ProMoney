@@ -48,7 +48,7 @@ test('Wonder uses structured proposals if native tools are rejected', async (t) 
   });
   assert.equal(result.answer, 'Convert to XLSX first.');
   assert.equal(result.model, 'muse-wonder-1.0');
-  assert.equal(calls[0].tools.length, 10);
+  assert.equal(calls[0].tools.length, 11);
   assert.deepEqual(calls[1].response_format, { type: 'json_object' });
 });
 

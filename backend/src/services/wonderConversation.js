@@ -26,18 +26,21 @@ function jsonReply(content) {
 }
 
 async function requestTurn(complete, messages, options, tools) {
-  try {
-    return await complete(messages, { ...options, tools });
-  } catch (error) {
-    if (![400, 422, 501].includes(error.status)) throw error;
-    const system = messages[0];
-    const instructions = 'Return JSON only: {"answer":"reply in the user language","tool":null}. To request a tool, put {"name":"tool name","arguments":{}} in tool. Use at most one. Tool definitions: ';
-    const structured = [{ ...system, content: system.content + '\n\n' + instructions + JSON.stringify(tools.map((tool) => tool.function)) }, ...messages.slice(1)];
-    return jsonReply(await complete(structured, { ...options, json: true }));
+  if (!options.requireTool) {
+    try {
+      return await complete(messages, { ...options, tools });
+    } catch (error) {
+      if (![400, 422, 501].includes(error.status)) throw error;
+    }
   }
+  const system = messages[0];
+  const instructions = 'Return JSON only: {"answer":"reply in the user language","tool":null}. To request a tool, put {"name":"tool name","arguments":{}} in tool. '
+    + (options.requireTool ? 'You must use the tool below. ' : 'Use at most one. ') + 'Tool definitions: ';
+  const structured = [{ ...system, content: system.content + '\n\n' + instructions + JSON.stringify(tools.map((tool) => tool.function)) }, ...messages.slice(1)];
+  return jsonReply(await complete(structured, { ...options, json: true }));
 }
 
-async function modelTurn(complete, messages, tools, model, logUsage) {
+async function modelTurn(complete, messages, tools, model, logUsage, requireTool) {
   const usage = { model, inputTokens: 0, outputTokens: 0, totalTokens: 0 };
   const onUsage = (counts) => {
     if (!counts) return;
@@ -48,7 +51,7 @@ async function modelTurn(complete, messages, tools, model, logUsage) {
     usage.totalTokens += counts.total_tokens ?? input + output;
   };
   try {
-    return await requestTurn(complete, messages, { model, onUsage }, tools);
+    return await requestTurn(complete, messages, { model, onUsage, requireTool }, tools);
   } finally {
     logUsage('[Nidhi chat usage]', usage);
   }
@@ -70,10 +73,13 @@ async function getModelReply(complete, messages, tools, ember, logUsage) {
 }
 
 export async function completeWonderTurn({
-  messages, snapshot, tools = [], resolveTool, logUsage = console.info, ember, complete,
+  messages, snapshot, tools = [], resolveTool, requireTool, logUsage = console.info, ember, complete,
 }) {
-  const { answer, calls, model } = await getModelReply(complete, messages, tools, ember, logUsage);
+  const { answer, calls, model } = requireTool
+    ? { ...await modelTurn(complete, messages, tools, ember, logUsage, true), model: ember }
+    : await getModelReply(complete, messages, tools, ember, logUsage);
   const scope = { provider: 'meta', model };
+  if (requireTool && !calls.length) return { ...scope, answer: CLARIFY };
   if (!calls.length) return { ...scope, answer: groundReply(answer, snapshot, messages.at(-1).content, logUsage) };
   const call = calls.length === 1 && calls[0]?.function;
   if (!call || !tools.some((tool) => tool.function.name === call.name)) return { ...scope, answer: CLARIFY };

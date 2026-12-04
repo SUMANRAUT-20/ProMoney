@@ -400,6 +400,7 @@ export async function askLabo({
   appContext,
   tools,
   resolveTool,
+  requireTool,
   logUsage,
   env = process.env,
   fetchImpl = fetch,
@@ -413,7 +414,7 @@ export async function askLabo({
 
   const messages = buildLaboMessages({ question, snapshot, history, aboutUser, appContext });
   return completeWonderTurn({
-    messages, snapshot, tools, resolveTool, logUsage, ember: META_EMBER_MODEL,
+    messages, snapshot, tools, resolveTool, requireTool, logUsage, ember: META_EMBER_MODEL,
     complete: (turn, options) => metaComplete(turn, {
       apiKey: cfg.apiKey, url: cfg.url, privateInput: true, ...options,
       fetchImpl: (url, init) => fetchImpl(url, { ...init, signal: AbortSignal.timeout(30_000) }),

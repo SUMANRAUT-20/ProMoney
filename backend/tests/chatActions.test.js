@@ -102,7 +102,7 @@ test('Wonder carries the Yamaha R1 goal across turns, explains the target, and p
   const owner = await session();
   mockMeta(t, ({ model, messages, tools }) => {
     assert.equal(model, 'muse-wonder-1.0');
-    assert.equal(tools.length, 10);
+    assert.equal(tools.length, 11);
     assert.match(messages[0].content, /explain the term in plain words/);
     const question = messages.at(-1).content;
     if (question === 'create a new goal') return turn('What are you saving for?');
