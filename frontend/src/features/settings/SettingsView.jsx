@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useFinance } from '../../context/FinanceContext';
-import { SUPPORTED_UI_LANGUAGES, UI_LANGUAGE_NAMES } from '../../i18n/translations';
 import { useAuth } from '../../context/AuthContext';
 import { PageHeading } from '../../components/ui';
+import LanguagePicker from '../../components/ui/LanguagePicker';
 import { apiClient } from '../../services/api';
 import { isLiabilityAccount } from '../../utils/financeMath';
 import { User, Tags, Download, ShieldCheck } from 'lucide-react';
@@ -517,16 +517,7 @@ export default function SettingsView() {
             <span>{t('set.language')}</span>
             <div className="muted small">{t('set.languageDesc')}</div>
           </div>
-          <select
-            className="settings-select"
-            aria-label={t('set.language')}
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-          >
-            {SUPPORTED_UI_LANGUAGES.map((code) => (
-              <option key={code} value={code}>{UI_LANGUAGE_NAMES[code]}</option>
-            ))}
-          </select>
+          <LanguagePicker label={t('set.language')} language={language} onChange={setLanguage} />
         </div>
 
         <div className="setting-row">

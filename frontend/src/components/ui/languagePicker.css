@@ -1,0 +1,61 @@
+.language-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 7rem;
+  min-block-size: var(--language-picker-height, var(--control-height));
+  padding-inline: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--type-base);
+  font-weight: 700;
+}
+
+.language-picker > svg {
+  flex: none;
+  color: var(--language-picker-accent, var(--green));
+}
+
+.language-picker > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.language-picker:has(> select:focus-visible) {
+  outline: 3px solid var(--language-picker-focus, var(--focus));
+  outline-offset: var(--language-picker-focus-offset, 2px);
+}
+
+.language-picker-label {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.75;
+}
+
+.language-picker-label > span { grid-area: 1 / 1; }
+.language-picker-cycle { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .language-picker[data-attract] .language-picker-current { visibility: hidden; }
+  .language-picker-cycle { animation: language-picker-cycle 8s var(--landing-ease) infinite; }
+  .language-picker:is(:hover, :focus-within, :has(> select:open)) .language-picker-cycle {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes language-picker-cycle {
+  0% { opacity: 0; transform: translateY(.25em); }
+  2.5%, 22.5% { opacity: 1; transform: translateY(0); }
+  25%, 100% { opacity: 0; transform: translateY(-.25em); }
+}

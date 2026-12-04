@@ -24,6 +24,11 @@
 .landing-root .landing-skip:focus { width: auto; height: auto; clip-path: none; top: 8px; left: 8px; z-index: 2; padding: 8px 12px; background: var(--landing-paper); }
 
 .landing-root .landing-header {
+  --landing-header-control-height: calc(var(--control-height) + var(--space-4));
+  --language-picker-height: var(--landing-header-control-height);
+  --language-picker-accent: var(--landing-focus);
+  --language-picker-focus: var(--landing-focus);
+  --language-picker-focus-offset: var(--space-1);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -32,7 +37,6 @@
 }
 .landing-root .landing-brand { display: inline-flex; align-items: center; gap: 14px; font-size: clamp(30px, 5vw, 44px); font-weight: 800; letter-spacing: -.03em; }
 .landing-root .landing-nav { display: flex; align-items: center; gap: 12px; font-size: 20px; }
-.landing-root .landing-lang { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--landing-border); border-radius: 8px; background: var(--landing-paper); color: inherit; cursor: pointer; }
 .landing-root .landing-brand > img {
   flex: none;
   padding: 2px;
@@ -58,7 +62,13 @@
 }
 .landing-root .landing-demo-link { background: var(--landing-forest); color: var(--landing-paper); }
 .landing-root .landing-demo-link:hover { background: var(--landing-forest-hover); }
-.landing-root .landing-signup-btn { background: var(--landing-forest); color: var(--landing-paper); padding: 12px 28px; border-radius: 10px; }
+.landing-root .landing-signup-btn {
+  min-block-size: var(--landing-header-control-height);
+  background: var(--landing-forest);
+  color: var(--landing-paper);
+  padding: var(--space-3) calc(var(--space-6) + var(--space-1));
+  border-radius: var(--radius-control);
+}
 .landing-root .landing-signup-btn:hover { background: var(--landing-forest-hover); }
 .landing-root .landing-login-link:hover { background: var(--landing-field); }
 .landing-root :is(.landing-demo-link, .landing-login-link, .landing-signup-btn):active { transform: scale(.98); }
@@ -86,6 +96,13 @@
 @media (max-width: 680px) {
   .landing-root { padding-top: 16px; }
   .landing-root .landing-shell { width: calc(100% - 32px); }
+  .landing-root .landing-header {
+    --landing-header-control-height: calc(var(--control-height) + var(--space-1));
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .landing-root .landing-nav { flex-wrap: wrap; gap: var(--space-2); font-size: var(--type-base); }
+  .landing-root .landing-signup-btn { padding: var(--space-2) var(--space-3); }
   .landing-root .landing-section { padding-block: 48px; }
   .landing-root .landing-hero { padding-top: 40px; }
   .landing-root .landing-hero h1 { font-size: clamp(38px, 10.6vw, 52px); }
