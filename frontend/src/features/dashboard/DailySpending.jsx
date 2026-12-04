@@ -18,19 +18,13 @@ import {
 import { useFinance } from '../../context/FinanceContext';
 import { money } from '../../utils/formatters';
 import { getDailySpendingSeries, REFUND_KINDS } from '../../utils/financeMath';
+import { calendarLabel } from '../../i18n/calendarLabel';
 
 // Daily-spending design blocks (dashboard redesign, 2026-12-01):
 // the spending chart, the bill-to-pay card, the top-goal card and
 // the recent transactions list. All totals come from financeMath —
 // the chart is fed by getDailySpendingSeries, never by totals
 // computed in the frontend.
-
-const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function dayLabel(iso) {
-  const [, m, d] = iso.split('-').map(Number);
-  return `${MONTHS_SHORT[m - 1]} ${d}`;
-}
 
 function niceCeil(value) {
   if (value <= 0) return 1000;
@@ -59,17 +53,16 @@ function smoothPath(pts) {
 }
 
 export function DailySpendingCard({ transactions, today }) {
-  const { t } = useFinance();
+  const { t, language } = useFinance();
   const [days, setDays] = useState(7);
-  const series = useMemo(
-    () =>
-      getDailySpendingSeries(transactions, today, days).map((p) => ({
-        iso: p.date,
-        label: dayLabel(p.date),
-        spent: p.expense,
-      })),
-    [transactions, today, days],
-  );
+  const series = useMemo(() => {
+    const dayLabel = calendarLabel(language, { month: 'short', day: 'numeric', timeZone: 'UTC' }, t);
+    return getDailySpendingSeries(transactions, today, days).map((p) => ({
+      iso: p.date,
+      label: dayLabel(new Date(p.date + 'T00:00:00Z')),
+      spent: p.expense,
+    }));
+  }, [transactions, today, days, language, t]);
 
   const W = 720;
   const H = 232;

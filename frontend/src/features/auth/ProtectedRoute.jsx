@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useFinance } from '../../context/FinanceContext';
 
 /**
  * ProtectedRoute — Phase 1 (Arpan Khatiwada)
@@ -13,6 +14,7 @@ import { useAuth } from '../../context/AuthContext';
  */
 export default function ProtectedRoute({ children }) {
   const { user, isCheckingSession } = useAuth();
+  const { t } = useFinance();
   const location = useLocation();
   const hadSession = useRef(false);
 
@@ -23,7 +25,7 @@ export default function ProtectedRoute({ children }) {
   if (isCheckingSession) {
     return (
       <main className="content" aria-live="polite">
-        <p className="loading-state">Checking your session…</p>
+        <p className="loading-state">{t('auth.checking')}</p>
       </main>
     );
   }

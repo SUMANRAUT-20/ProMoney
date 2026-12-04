@@ -7,6 +7,7 @@ import { exportTransactionsCsv, money, todayISO } from '../../utils/formatters';
 import { downloadTransactionsPdf } from '../../utils/exportPdf';
 import { downloadTransactionsXlsx } from '../../utils/exportXlsx';
 import { REFUND_KINDS } from '../../utils/financeMath';
+import { categoryLabel } from '../../i18n/categoryLabel';
 import TransactionFormModal from './TransactionFormModal';
 import TransactionList from './TransactionList';
 import './transactions.css';
@@ -175,7 +176,7 @@ export default function TransactionsView() {
             </div>
             <select className="filter-select" value={categoryFilter} aria-label={t('tx.filterCategory')} onChange={(e) => setCategoryFilter(e.target.value)}>
               <option value="all">{t('tx.allCategories')}</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {categories.map((c) => <option key={c.id} value={c.id}>{categoryLabel(c.name, categories, t)}</option>)}
             </select>
             <select className="filter-select" value={kindFilter} aria-label={t('tx.filterType')} onChange={(e) => setKindFilter(e.target.value)}>
               <option value="all">{t('tx.allTypes')}</option>
@@ -203,7 +204,7 @@ export default function TransactionsView() {
             }
           />
         ) : (
-          <TransactionList transactions={filtered} getCategory={getCatName} getAccount={getTxAccount} onEdit={openEdit} onDelete={setDeleteTarget} />
+          <TransactionList transactions={filtered} getCategory={(tx) => categoryLabel(getCatName(tx), categories, t)} getAccount={getTxAccount} onEdit={openEdit} onDelete={setDeleteTarget} />
         )}
       </section>
 

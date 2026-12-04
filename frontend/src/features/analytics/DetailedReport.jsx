@@ -6,35 +6,50 @@ import { apiClient } from '../../services/api';
 import { downloadTransactionsPdf } from '../../utils/exportPdf';
 import { downloadTransactionsXlsx } from '../../utils/exportXlsx';
 import { exportTransactionsCsv, money } from '../../utils/formatters';
+import { TRANSFER_KINDS } from '../../utils/financeMath';
+import { categoryLabel } from '../../i18n/categoryLabel';
+import { calendarLabel } from '../../i18n/calendarLabel';
 import './detailedReport.css';
 
 const EMPTY_FILTERS = { month: '', accountId: '', categoryId: '', note: '' };
 const SUMMARY_ICONS = [ArrowDownLeft, ArrowUpRight, Scale];
-const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const REPORT_KEYS = {
+  Date: 'tx.date', Item: 'rep.detailItem', Note: 'tx.note', 'Amount (JPY)': 'tx.amountJpy',
+  'Total in': 'rep.detailIn', 'Total out': 'rep.detailOut', Net: 'rep.detailNet',
+  'Spent on card': 'rep.detailCardSpent', Paid: 'bills.paid', 'Still owed (now)': 'rep.detailCardOwed',
+};
 
-function ReportResults({ report }) {
+function ReportResults({ report, filterLine, categories }) {
+  const { t } = useFinance();
+  const columns = report.columns.map((label) => t(REPORT_KEYS[label] ?? label));
+  const itemLabel = (item, kind) => {
+    if (kind === 'card_payment') return t('tx.cardPayment');
+    if (TRANSFER_KINDS.includes(kind)) return t('tx.transfer');
+    if (item === 'Uncategorized' && !categories.some(({ name }) => name === item)) return t('tx.uncategorized');
+    return categoryLabel(item, categories, t);
+  };
   return (
     <>
       <div className="metrics-grid">
         {report.summary.map(([label, amount], index) => (
-          <Metric key={label} icon={SUMMARY_ICONS[index]} label={label} value={money(amount)} accent={index === 2} />
+          <Metric key={label} icon={SUMMARY_ICONS[index]} label={t(REPORT_KEYS[label] ?? label)} value={money(amount)} accent={index === 2} />
         ))}
       </div>
-      <p className="detail-filter-line" aria-live="polite">{report.filterLine}</p>
+      <p className="detail-filter-line" aria-live="polite">{filterLine}</p>
       {report.rows.length ? (
         <table className="finance-table stack-table detail-report-table" role="table">
           <thead>
-            <tr role="row">{report.columns.map((label, index) => (
+            <tr role="row">{columns.map((label, index) => (
               <th key={label} scope="col" className={index === 3 ? 'align-right' : undefined}>{label}</th>
             ))}</tr>
           </thead>
           <tbody>
             {report.rows.map(({ id, date, item, note, kind, amount, showPlus }) => (
               <tr key={id} role="row" className={kind === 'card_payment' ? 'detail-card-payment' : undefined}>
-                <td role="cell" data-label={report.columns[0]}>{date}</td>
-                <td role="cell" data-label={report.columns[1]}>{item}</td>
-                <td role="cell" data-label={report.columns[2]} className="detail-note">{note}</td>
-                <td role="cell" data-label={report.columns[3]} className="align-right">
+                <td role="cell" data-label={columns[0]}>{date}</td>
+                <td role="cell" data-label={columns[1]}>{itemLabel(item, kind)}</td>
+                <td role="cell" data-label={columns[2]} className="detail-note">{note}</td>
+                <td role="cell" data-label={columns[3]} className="align-right">
                   <strong className={amount < 0 ? 'negative' : showPlus ? 'positive' : undefined}>
                     {showPlus ? '+' : ''}{money(amount)}
                   </strong>
@@ -43,10 +58,10 @@ function ReportResults({ report }) {
             ))}
           </tbody>
         </table>
-      ) : <p role="status" className="muted">No transactions match these filters</p>}
-      <dl className="detail-totals" aria-label="Report totals">
+      ) : <p role="status" className="muted">{t('rep.detailEmpty')}</p>}
+      <dl className="detail-totals" aria-label={t('rep.detailTotals')}>
         {report.summary.map(([label, amount]) => (
-          <div key={label}><dt>{label}</dt><dd>{money(amount)}</dd></div>
+          <div key={label}><dt>{t(REPORT_KEYS[label] ?? label)}</dt><dd>{money(amount)}</dd></div>
         ))}
       </dl>
     </>
@@ -54,7 +69,7 @@ function ReportResults({ report }) {
 }
 
 export default function DetailedReport() {
-  const { accounts, categories, transactions } = useFinance();
+  const { accounts, categories, transactions, language, t } = useFinance();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [result, setResult] = useState(null);
   const [revision, setRevision] = useState(0);
@@ -66,6 +81,15 @@ export default function DetailedReport() {
   const requestKey = query + ':' + revision;
   const current = result?.key === requestKey ? result : null;
   const report = current?.data;
+  const monthLabel = calendarLabel(language, { month: 'long', year: 'numeric', timeZone: 'UTC' }, t);
+  const monthName = (month) => monthLabel(new Date(month + '-01T00:00:00Z'));
+  const filtersShown = [
+    filters.month && monthName(filters.month),
+    accounts.find(({ id }) => String(id) === filters.accountId)?.name,
+    categoryLabel(categories.find(({ id }) => String(id) === filters.categoryId)?.name, categories, t),
+    filters.note.trim() && t('rep.detailNote', { note: filters.note.trim() }),
+  ].filter(Boolean);
+  const filterLine = t('rep.detailShowing', { filters: filtersShown.join(' · ') || t('rep.detailAllData') });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -106,49 +130,49 @@ export default function DetailedReport() {
   return (
     <section className="section-card card detail-report" aria-labelledby="detailed-report-heading">
       <div className="section-title">
-        <h2 id="detailed-report-heading">Detailed report</h2>
+        <h2 id="detailed-report-heading">{t('rep.detailTitle')}</h2>
         <div className="detail-export-actions">
           {['pdf', 'xlsx', 'csv'].map((format) => (
             <button key={format} className="btn secondary compact" type="button"
               disabled={!report?.rows.length || exporting} onClick={() => exportReport(format)}>
-              Export {format.toUpperCase()}
+              {t('rep.detailExport', { format: format.toUpperCase() })}
             </button>
           ))}
         </div>
       </div>
       <div className="form detail-filters">
         <label>
-          Month
-          <select aria-label="Month" value={filters.month} onChange={(event) => updateFilters({ ...filters, month: event.target.value })}>
-            <option value="">All months</option>
-            {months.map((month) => <option key={month} value={month}>{monthLabel.format(new Date(month + '-01T00:00:00Z'))}</option>)}
+          {t('rep.month')}
+          <select aria-label={t('rep.month')} value={filters.month} onChange={(event) => updateFilters({ ...filters, month: event.target.value })}>
+            <option value="">{t('tx.allMonths')}</option>
+            {months.map((month) => <option key={month} value={month}>{monthName(month)}</option>)}
           </select>
         </label>
         <label>
-          Account
-          <select aria-label="Account" value={filters.accountId} onChange={(event) => updateFilters({ ...filters, accountId: event.target.value })}>
-            <option value="">All accounts</option>
+          {t('tx.account')}
+          <select aria-label={t('tx.account')} value={filters.accountId} onChange={(event) => updateFilters({ ...filters, accountId: event.target.value })}>
+            <option value="">{t('rep.detailAllAccounts')}</option>
             {accounts.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
         <label>
-          Category (Item)
-          <select aria-label="Category (Item)" value={filters.categoryId} onChange={(event) => updateFilters({ ...filters, categoryId: event.target.value })}>
-            <option value="">All categories</option>
-            {categories.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          {t('rep.detailCategory')}
+          <select aria-label={t('rep.detailCategory')} value={filters.categoryId} onChange={(event) => updateFilters({ ...filters, categoryId: event.target.value })}>
+            <option value="">{t('tx.allCategories')}</option>
+            {categories.map(({ id, name }) => <option key={id} value={id}>{categoryLabel(name, categories, t)}</option>)}
           </select>
         </label>
         <label>
-          Note search
-          <input type="search" maxLength={255} value={filters.note} placeholder="Search notes"
+          {t('rep.detailNoteSearch')}
+          <input type="search" maxLength={255} value={filters.note} placeholder={t('rep.detailSearchNotes')}
             onChange={(event) => updateFilters({ ...filters, note: event.target.value })} />
         </label>
       </div>
-      {query && <button type="button" className="text-action detail-clear" onClick={() => updateFilters(EMPTY_FILTERS)}>Clear all filters</button>}
+      {query && <button type="button" className="text-action detail-clear" onClick={() => updateFilters(EMPTY_FILTERS)}>{t('rep.detailClear')}</button>}
       {exportError && <p className="form-error" role="alert">{exportError}</p>}
-      {!current && <p className="loading-state" role="status">Loading detailed report…</p>}
+      {!current && <p className="loading-state" role="status">{t('rep.detailLoading')}</p>}
       {current?.error && <p className="form-error" role="alert">{current.error}</p>}
-      {report && <ReportResults report={report} />}
+      {report && <ReportResults report={report} filterLine={filterLine} categories={categories} />}
     </section>
   );
 }

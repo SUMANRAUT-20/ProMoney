@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
+import { useFinance } from "../../context/FinanceContext";
+import { translations } from "../../i18n/translations";
 import { StatementReview } from "./StatementImport";
 import LaboComposer from "./LaboComposer";
 import { sendChatDraft, stageChatAttachment } from "./composerDraft";
@@ -22,6 +24,7 @@ import "./laboChat.css";
  * lives inside this component.
  */
 export default function LaboView() {
+  const { t } = useFinance();
   const {
     messages,
     input,
@@ -73,7 +76,7 @@ export default function LaboView() {
   function send() {
     if (busy || (!input.trim() && !attachment)) return;
     if (attachment && attachment.format !== "photo" && statement.rows.length) {
-      setAttachmentError("Finish or cancel the current statement review before sending another statement.");
+      setAttachmentError("labo.finishStatement");
       return;
     }
     setAttachmentError("");
@@ -87,7 +90,7 @@ export default function LaboView() {
   return (
       <section
         className="labo-page"
-        aria-label="Nidhi chat"
+        aria-label={t('labo.chat')}
         onDragOver={(event) => {
           if (event.dataTransfer.types.includes("Files")) event.preventDefault();
         }}
@@ -101,20 +104,20 @@ export default function LaboView() {
           <NidhiAvatar thinking={busy} size="var(--labo-avatar-size)" />
           <div>
             <h1>Nidhi</h1>
-            <p className="muted">Your money assistant</p>
+            <p className="muted">{t('labo.subtitle')}</p>
           </div>
         </header>
 
         <div className="labo-log-frame">
-          <div className="labo-chat-log" ref={logRef} onScroll={onScroll} role="log" aria-label="Chat messages" tabIndex={0}>
+          <div className="labo-chat-log" ref={logRef} onScroll={onScroll} role="log" aria-label={t('labo.messages')} tabIndex={0}>
             {messages.map((m, i) => (
               <div
                 key={m.id || i}
                 className={`labo-msg ${m.role === "user" ? "labo-msg-user" : "labo-msg-ai"}`}
               >
-                {m.role === "user" ? <div>{m.text}</div> : <ChatMarkdown text={m.text} />}
+                {m.role === "user" ? <div>{m.questionKey ? t(m.questionKey) : m.text}</div> : <ChatMarkdown text={m.text} />}
                 {m.web && (
-                  <ul className="labo-web-sources" aria-label="Live web sources">
+                  <ul className="labo-web-sources" aria-label={t('labo.webSources')}>
                     {m.web.sources.map(({ title, url }) => (
                       <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{title}</a></li>
                     ))}
@@ -123,11 +126,11 @@ export default function LaboView() {
                 {m.chart && (
                   <figure className="labo-chat-chart">
                     <img src={m.chart.dataUrl} alt={m.chart.alt} width={m.chart.width} height={m.chart.height} />
-                    <a href={m.chart.dataUrl} download={m.chart.filename}>Download PNG</a>
+                    <a href={m.chart.dataUrl} download={m.chart.filename}>{t('common.downloadFormat', { format: 'PNG' })}</a>
                   </figure>
                 )}
                 {m.memoryProposal && <MemoryReview proposal={m.memoryProposal} onDecision={(remembered) => decideMemory(m.id, remembered)} />}
-                {m.remembered && <p className="muted small" role="status">Remembered</p>}
+                {m.remembered && <p className="muted small" role="status">{t('labo.remembered')}</p>}
                 {m.report && <ReportCard report={m.report} signature={m.signature} downloadFormat={m.downloadFormat} />}
                 {m.purchase && <PurchaseCard plan={m.purchase} />}
                 {m.allocation && <AllocationCard plan={m.allocation} closed={m.allocationClosed} busy={busy}
@@ -139,7 +142,7 @@ export default function LaboView() {
                   <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8 }}>
                     {m.undone ? (
                       <span className="neutral-badge" role="status">
-                        ✓ Undone
+                        ✓ {t('labo.undone')}
                       </span>
                     ) : (
                       <button
@@ -147,9 +150,9 @@ export default function LaboView() {
                         className="btn secondary compact"
                         onClick={() => undoSave(m.id)}
                         disabled={busy}
-                        aria-label="Undo saved transactions"
+                        aria-label={t('labo.undoSaved')}
                       >
-                        <RotateCcw size={13} /> Undo
+                        <RotateCcw size={13} /> {t('labo.undo')}
                       </button>
                     )}
                   </div>
@@ -176,11 +179,11 @@ export default function LaboView() {
             )}
 
             {statement.rows.length > 0 && <StatementReview statement={statement} categories={categories} busy={busy} />}
-            {busy && <div className="labo-thinking" role="status" aria-label="Thinking" />}
+            {busy && <div className="labo-thinking" role="status" aria-label={t('labo.thinking')} />}
           </div>
           {newAnswer && (
             <button type="button" className="btn primary compact labo-new-answer" onClick={showLatest}>
-              ↓ New answer
+              ↓ {t('labo.newAnswer')}
             </button>
           )}
         </div>
@@ -188,13 +191,13 @@ export default function LaboView() {
         <div className="labo-composer">
           <div className="labo-quick">
             {quickQuestions.map((q) => (
-              <button key={q} type="button" className="labo-chip" onClick={() => ask(q)} disabled={busy}>
-                {q}
+              <button key={q} type="button" className="labo-chip" onClick={() => ask(translations.en[q], q)} disabled={busy}>
+                {t(q)}
               </button>
             ))}
           </div>
           {(attachmentError || error) && (
-            <p className="labo-composer-error form-error" role="alert">{attachmentError || error}</p>
+            <p className="labo-composer-error form-error" role="alert">{t(attachmentError || error)}</p>
           )}
           <LaboComposer
             input={input} setInput={setInput} attachment={attachment} stageFiles={stageFiles}

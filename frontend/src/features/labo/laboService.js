@@ -10,14 +10,14 @@ import { makeId, todayISO } from '../../utils/formatters';
  */
 
 export const QUICK_QUESTIONS = [
-  'How much did I spend this month?',
-  'What is my biggest expense category?',
-  'How much can I safely spend per day?',
-  'Am I over budget anywhere?',
-  'Spending by category this month',
-  'Last month vs this month',
-  'Show my income vs expenses',
-  'What can I do with my money?',
+  'labo.askSpent',
+  'labo.askBiggest',
+  'labo.askSafe',
+  'labo.askBudget',
+  'labo.askCategories',
+  'labo.askCompare',
+  'labo.askIncome',
+  'labo.askPlan',
 ];
 
 const VOICE_MUTE_STORAGE_KEY = 'pm_labo_voice_muted_v1';

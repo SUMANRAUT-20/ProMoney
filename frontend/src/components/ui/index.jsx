@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { useFinance } from '../../context/FinanceContext';
 import { money } from '../../utils/formatters';
 
 export function PageHeading({ title, subtitle, action }) {
@@ -45,6 +46,7 @@ export function ProgressBar({ current, target, color = 'green' }) {
 }
 
 export function Modal({ title, onClose, inactive = false, children }) {
+  const { t } = useFinance();
   useEffect(() => {
     if (inactive) return;
     const keyDown = (e) => {
@@ -65,7 +67,7 @@ export function Modal({ title, onClose, inactive = false, children }) {
       <section className="modal card" role="dialog" aria-modal={!inactive} aria-label={title}>
         <div className="modal-heading">
           <h2>{title}</h2>
-          <button className="icon-button" type="button" onClick={onClose} aria-label="Close">
+          <button className="icon-button" type="button" onClick={onClose} aria-label={t('common.close')}>
             <X size={20} />
           </button>
         </div>

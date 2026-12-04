@@ -21,30 +21,29 @@ export function SessionsCard() {
     try {
       await logoutAll();
     } catch (err) {
-      setError(err.message || 'Could not log out other devices.');
+      setError(err.message || 'set.logoutFailed');
       setBusy(false);
     }
   };
 
   return (
-    <section className="section-card card settings-card" aria-label="Sessions">
+    <section className="section-card card settings-card" aria-label={t('set.sessionsTitle')}>
       <h2>{t('set.sessionsTitle')}</h2>
       <p className="muted">
-        Signed in somewhere you no longer use? Log out of all devices at once — every
-        session, including this one, ends and you will need to sign in again.
+        {t('set.sessionsHint')}
       </p>
       <div className="setting-row">
-        <span>All Devices</span>
+        <span>{t('set.allDevices')}</span>
         <button
           type="button"
           className="settings-button"
           onClick={onLogoutAll}
           disabled={busy}
         >
-          <LogOut size={15} /> {busy ? 'Logging out…' : 'Log out of all devices'}
+          <LogOut size={15} /> {t(busy ? 'set.loggingOut' : 'set.logoutAll')}
         </button>
       </div>
-      {error && <p className="settings-message error">{error}</p>}
+      {error && <p className="settings-message error">{t(error)}</p>}
     </section>
   );
 }
@@ -69,7 +68,7 @@ export function DangerZoneCard() {
       await apiClient.deleteAccount({ current_password: pw });
       await logout();
     } catch (err) {
-      setError(err.message || 'Could not delete the account.');
+      setError(err.message || 'set.deleteAccountFailed');
       setBusy(false);
     }
   };
@@ -77,19 +76,17 @@ export function DangerZoneCard() {
   return (
     <section
       className="section-card card settings-card danger-card"
-      aria-label="Danger zone"
+      aria-label={t('set.dangerTitle')}
     >
       <h2 style={{ color: 'var(--red)' }}>{t('set.dangerTitle')}</h2>
       <p className="muted">
-        Deleting your account permanently removes your profile, accounts, transactions,
-        budgets, bills, goals and settings. There is no undo — download a backup first if
-        you might want the data back.
+        {t('set.deleteAccountHint')}
       </p>
       <div className="setting-row">
-        <span>Delete Account</span>
+        <span>{t('acc.deleteAccount')}</span>
         {isDemo ? (
           <span className="settings-readonly">
-            Account deletion is disabled for the shared Demo Account.
+            {t('set.demoDelete')}
           </span>
         ) : (
           <button
@@ -97,20 +94,19 @@ export function DangerZoneCard() {
             className="settings-button danger-button"
             onClick={() => setOpen(true)}
           >
-            <Trash2 size={15} /> Delete my account
+            <Trash2 size={15} /> {t('set.deleteMyAccount')}
           </button>
         )}
       </div>
 
       {open && (
-        <Modal title="Delete your account?" onClose={() => !busy && setOpen(false)}>
+        <Modal title={t('set.deleteAccountTitle')} onClose={() => !busy && setOpen(false)}>
           <form className="form" onSubmit={onDelete} noValidate>
             <p className="muted" style={{ margin: 0 }}>
-              This is permanent. Enter your password and type <strong>DELETE</strong> to
-              confirm.
+              {t('set.deleteAccountConfirm', { word: 'DELETE' })}
             </p>
             <label>
-              Current password
+              {t('set.currentPassword')}
               <input
                 type="password"
                 value={pw}
@@ -120,7 +116,7 @@ export function DangerZoneCard() {
               />
             </label>
             <label>
-              Type DELETE
+              {t('set.typeConfirm', { word: 'DELETE' })}
               <input
                 type="text"
                 value={confirmText}
@@ -129,7 +125,7 @@ export function DangerZoneCard() {
                 required
               />
             </label>
-            {error && <p className="settings-message error">{error}</p>}
+            {error && <p className="settings-message error">{t(error)}</p>}
             <div className="settings-control" style={{ justifyContent: 'flex-end' }}>
               <button
                 type="button"
@@ -137,14 +133,14 @@ export function DangerZoneCard() {
                 onClick={() => setOpen(false)}
                 disabled={busy}
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 className="settings-button danger-button"
                 disabled={!canDelete}
               >
-                {busy ? 'Deleting…' : 'Delete permanently'}
+                {t(busy ? 'set.deleting' : 'set.deletePermanently')}
               </button>
             </div>
           </form>

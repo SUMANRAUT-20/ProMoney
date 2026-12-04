@@ -4,6 +4,12 @@ import { Modal } from '../../components/ui';
 import { useFinance } from '../../context/FinanceContext';
 import { apiClient } from '../../services/api';
 
+function memoryLabel(entry, t) {
+  if (entry.section === 'facts') return entry.label;
+  const key = entry.section === 'style' ? entry.key : entry.section;
+  return t(`set.memory.${key}`, { name: entry.key });
+}
+
 export default function NidhiMemorySettings() {
   const { accounts, t } = useFinance();
   const [expanded, setExpanded] = useState(false);
@@ -17,7 +23,7 @@ export default function NidhiMemorySettings() {
     apiClient.getNidhiMemory().then(({ data }) => {
       if (active) setEntries(data.entries);
     }).catch((err) => {
-      if (active) setError(err.message || 'Could not load remembered details.');
+      if (active) setError(err.message || 'set.memoryLoadFailed');
     });
     return () => { active = false; };
   }, []);
@@ -36,7 +42,7 @@ export default function NidhiMemorySettings() {
       setEntries(data.entries);
       setPending(null);
     } catch (err) {
-      setError(err.message || 'Could not remove remembered details.');
+      setError(err.message || 'set.memoryRemoveFailed');
     } finally {
       setBusy(false);
     }
@@ -47,37 +53,37 @@ export default function NidhiMemorySettings() {
       <div className="section-title">
         <div className="collapse-head">
           <button type="button" className="collapse-btn" aria-expanded={expanded}
-            aria-label={expanded ? 'Hide what Nidhi remembers' : 'Show what Nidhi remembers'}
+            aria-label={t(expanded ? 'set.hideMemory' : 'set.showMemory')}
             onClick={() => setExpanded((value) => !value)}>
             {expanded ? <ChevronDown size={19} /> : <ChevronRight size={19} />}
           </button>
           <h2 id="nidhi-memory" onClick={() => setExpanded((value) => !value)}>{t('set.nidhiMemory')}</h2>
         </div>
-        <button type="button" className="btn secondary" onClick={() => open()} disabled={!entries?.length}>Clear all</button>
+        <button type="button" className="btn secondary" onClick={() => open()} disabled={!entries?.length}>{t('set.clearMemory')}</button>
       </div>
       {expanded && (
         <>
-          {!entries && !error && <p className="muted" role="status">Loading…</p>}
-          {entries?.length === 0 && <p className="muted">No remembered details yet.</p>}
+          {!entries && !error && <p className="muted" role="status">{t('common.loading')}</p>}
+          {entries?.length === 0 && <p className="muted">{t('set.emptyMemory')}</p>}
           {entries?.map((entry) => (
             <div className="setting-row" key={`${entry.section}:${entry.key}`}>
-              <div><strong>{entry.label}</strong><div>{entry.section === 'accountMap'
-                ? accounts.find((account) => String(account.id) === entry.value)?.name ?? 'Account unavailable'
+              <div><strong>{memoryLabel(entry, t)}</strong><div>{entry.section === 'accountMap'
+                ? accounts.find((account) => String(account.id) === entry.value)?.name ?? t('set.accountUnavailable')
                 : entry.value}</div></div>
               <button type="button" className="btn secondary compact" onClick={() => open(entry)}
-                aria-label={`Forget ${entry.label}`}>Forget</button>
+                aria-label={t('set.forgetNamed', { name: memoryLabel(entry, t) })}>{t('set.forget')}</button>
             </div>
           ))}
-          {error && !pending && <p role="alert" className="negative">{error}</p>}
+          {error && !pending && <p role="alert" className="negative">{t(error)}</p>}
         </>
       )}
       {pending && (
-        <Modal title={pending.entry ? 'Forget this detail' : 'Clear Nidhi memory'} onClose={() => !busy && setPending(null)}>
-          <p>{pending.entry ? `Remove “${pending.entry.label}” from memory?` : 'Remove all remembered details?'}</p>
-          {error && <p role="alert" className="negative">{error}</p>}
+        <Modal title={t(pending.entry ? 'set.forgetDetail' : 'set.clearMemoryTitle')} onClose={() => !busy && setPending(null)}>
+          <p>{pending.entry ? t('set.forgetDetailBody', { name: memoryLabel(pending.entry, t) }) : t('set.clearMemoryBody')}</p>
+          {error && <p role="alert" className="negative">{t(error)}</p>}
           <div className="form-actions">
-            <button type="button" className="btn secondary" disabled={busy} onClick={() => setPending(null)}>Cancel</button>
-            <button type="button" className="btn primary" disabled={busy} onClick={forget}>{pending.entry ? 'Forget' : 'Clear all'}</button>
+            <button type="button" className="btn secondary" disabled={busy} onClick={() => setPending(null)}>{t('common.cancel')}</button>
+            <button type="button" className="btn primary" disabled={busy} onClick={forget}>{t(pending.entry ? 'set.forget' : 'set.clearMemory')}</button>
           </div>
         </Modal>
       )}

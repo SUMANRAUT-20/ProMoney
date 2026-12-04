@@ -36,11 +36,11 @@ export function AuthNotice({ children }) {
 }
 
 export function SocialSignIn() {
-  const { t } = useLandingLanguage();
+  const { t, language } = useLandingLanguage();
   return (
     <section aria-label={t('auth.socialOptions')}>
       <div className="pm-auth-divider"><span>{t('auth.orContinue')}</span></div>
-      <GoogleSignInButton />
+      <GoogleSignInButton t={t} language={language} />
     </section>
   );
 }

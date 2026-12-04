@@ -18,7 +18,7 @@ const DATE_FORMATS = [
   { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD — 2026-11-06' },
   { value: 'DD/MM/YYYY', label: 'DD/MM/YYYY — 06/11/2026' },
   { value: 'MM/DD/YYYY', label: 'MM/DD/YYYY — 11/06/2026' },
-  { value: 'DD MMM YYYY', label: 'DD MMM YYYY — 06 Nov 2026' },
+  { value: 'DD MMM YYYY', labelKey: 'set.monthDateExample' },
 ];
 
 export default function SettingsView() {
@@ -105,7 +105,7 @@ export default function SettingsView() {
           setLoadError(
             err.status
               ? err.message
-              : 'Could not reach the ProMoney server. Start the backend and reload this page.'
+              : 'set.loadFailed'
           );
         }
       });
@@ -126,11 +126,11 @@ export default function SettingsView() {
       const savedSafe = { ...saved };
       delete savedSafe.language;
       setPreferences(savedSafe);
-      targetMsgSetter({ kind: 'success', text: 'Settings saved to your account.' });
+      targetMsgSetter({ kind: 'success', text: 'set.saved' });
     } catch (err) {
       targetMsgSetter({
         kind: 'error',
-        text: err.status ? err.message : 'Could not reach the ProMoney server. Settings not saved.',
+        text: err.status ? err.message : 'set.saveFailed',
       });
     }
   };
@@ -144,23 +144,23 @@ export default function SettingsView() {
     const expInc = expectedIncome.trim() === '' ? null : Number(expectedIncome);
 
     if (!Number.isInteger(warnPct) || warnPct < 1 || warnPct > 100) {
-      setEngineMessage({ kind: 'error', text: 'Budget warning threshold must be 1–100%.' });
+      setEngineMessage({ kind: 'error', text: 'set.budgetInvalid' });
       return;
     }
     if (!Number.isInteger(remindDays) || remindDays < 0 || remindDays > 30) {
-      setEngineMessage({ kind: 'error', text: 'Bill reminder window must be 0–30 days.' });
+      setEngineMessage({ kind: 'error', text: 'set.reminderInvalid' });
       return;
     }
     if (!Number.isSafeInteger(minBuf) || minBuf < 0) {
-      setEngineMessage({ kind: 'error', text: 'Minimum buffer must be ¥0 or a positive whole-yen amount.' });
+      setEngineMessage({ kind: 'error', text: 'set.bufferInvalid' });
       return;
     }
     if (pDay !== null && (!Number.isInteger(pDay) || pDay < 1 || pDay > 31)) {
-      setEngineMessage({ kind: 'error', text: 'Payday must be a day of the month between 1 and 31.' });
+      setEngineMessage({ kind: 'error', text: 'set.paydayInvalid' });
       return;
     }
     if (expInc !== null && (!Number.isSafeInteger(expInc) || expInc < 0)) {
-      setEngineMessage({ kind: 'error', text: 'Expected monthly income must be a non-negative whole-yen amount.' });
+      setEngineMessage({ kind: 'error', text: 'set.incomeInvalid' });
       return;
     }
 
@@ -222,11 +222,11 @@ export default function SettingsView() {
       const payload = await apiClient.updateAvatar({ avatar_data_url: dataUrl });
       setAvatarUrl(payload.data.avatar_data_url);
       updateUser({ avatar_data_url: payload.data.avatar_data_url });
-      setAvatarMessage({ kind: 'success', text: 'Profile photo saved.' });
+      setAvatarMessage({ kind: 'success', text: 'set.photoSaved' });
     } catch (err) {
       setAvatarMessage({
         kind: 'error',
-        text: err.status ? err.message : 'Could not save the photo. Is the backend running?',
+        text: err.status ? err.message : 'set.photoSaveFailed',
       });
     }
   };
@@ -237,11 +237,11 @@ export default function SettingsView() {
       await apiClient.updateAvatar({ avatar_data_url: null });
       setAvatarUrl(null);
       updateUser({ avatar_data_url: null });
-      setAvatarMessage({ kind: 'success', text: 'Profile photo removed — initials are shown instead.' });
+      setAvatarMessage({ kind: 'success', text: 'set.photoRemoved' });
     } catch (err) {
       setAvatarMessage({
         kind: 'error',
-        text: err.status ? err.message : 'Could not reach the ProMoney server. Photo not removed.',
+        text: err.status ? err.message : 'set.photoRemoveFailed',
       });
     }
   };
@@ -254,11 +254,11 @@ export default function SettingsView() {
       const payload = await apiClient.updateProfile({ display_name: displayName.trim() });
       updateUser({ display_name: payload.data.user.display_name });
       setProfile((prev) => (prev ? { ...prev, display_name: payload.data.user.display_name } : prev));
-      setProfileMessage({ kind: 'success', text: 'Profile saved.' });
+      setProfileMessage({ kind: 'success', text: 'set.profileSaved' });
     } catch (err) {
       setProfileMessage({
         kind: 'error',
-        text: err.status ? err.message : 'Could not reach the ProMoney server. Profile not saved.',
+        text: err.status ? err.message : 'set.profileSaveFailed',
       });
     } finally {
       setSavingProfile(false);
@@ -275,11 +275,11 @@ export default function SettingsView() {
 
       {loadError && (
         <section className="section-card card settings-card">
-          <p className="settings-message error">{loadError}</p>
+          <p className="settings-message error">{t(loadError)}</p>
         </section>
       )}
 
-      <div className="settings-tabs" role="tablist" aria-label="Settings sections">
+      <div className="settings-tabs" role="tablist" aria-label={t('set.sections')}>
         {[
           ['profile', 'set.tabProfile', User],
           ['categories', 'set.tabCategories', Tags],
@@ -311,17 +311,17 @@ export default function SettingsView() {
 
       {/* Set-once Home & Engine Settings (Phase 5 Feature Spec) */}
       {tab === 'profile' && (
-      <section className="section-card card settings-card" aria-label="Home and engine set-once rules">
+      <section className="section-card card settings-card" aria-label={t('set.engineTitle')}>
         <h2>{t('set.engineTitle')}</h2>
         <p className="muted">
-          Set these once — the ProMoney engine remembers them in the database and sharpens your Home safe-to-spend and warning strip automatically.
+          {t('set.engineHint')}
         </p>
 
         <form onSubmit={handleSaveEngineRules}>
           <div className="setting-row">
             <div>
-              <strong>Budget Warning Threshold (%)</strong>
-              <div className="muted small">Warn when a category&apos;s remaining budget falls to or below this % (default 20%).</div>
+              <strong>{t('set.budgetThreshold')}</strong>
+              <div className="muted small">{t('set.budgetHint')}</div>
             </div>
             <input
               className="settings-input"
@@ -331,14 +331,14 @@ export default function SettingsView() {
               step="1"
               value={budgetWarningPct}
               onChange={(e) => setBudgetWarningPct(e.target.value)}
-              aria-label="Budget warning threshold percent"
+              aria-label={t('set.budgetThreshold')}
             />
           </div>
 
           <div className="setting-row">
             <div>
-              <strong>Bill Reminder Window (Days)</strong>
-              <div className="muted small">Warn on Home when a bill is due within N days (default 3 days).</div>
+              <strong>{t('set.billWindow')}</strong>
+              <div className="muted small">{t('set.billHint')}</div>
             </div>
             <input
               className="settings-input"
@@ -348,14 +348,14 @@ export default function SettingsView() {
               step="1"
               value={billReminderDays}
               onChange={(e) => setBillReminderDays(e.target.value)}
-              aria-label="Bill reminder window days"
+              aria-label={t('set.billWindow')}
             />
           </div>
 
           <div className="setting-row">
             <div>
-              <strong>Minimum Safety Buffer (JPY)</strong>
-              <div className="muted small">Untouchable JPY kept out of safe-to-spend (default ¥0).</div>
+              <strong>{t('set.buffer')}</strong>
+              <div className="muted small">{t('set.bufferHint')}</div>
             </div>
             <input
               className="settings-input"
@@ -364,14 +364,14 @@ export default function SettingsView() {
               step="1000"
               value={minimumBuffer}
               onChange={(e) => setMinimumBuffer(e.target.value)}
-              aria-label="Minimum buffer JPY"
+              aria-label={t('set.buffer')}
             />
           </div>
 
           <div className="setting-row">
             <div>
-              <strong>Payday (Day of Month)</strong>
-              <div className="muted small">Day income usually arrives (1–31, e.g. 25th).</div>
+              <strong>{t('set.payday')}</strong>
+              <div className="muted small">{t('set.paydayHint')}</div>
             </div>
             <input
               className="settings-input"
@@ -380,16 +380,16 @@ export default function SettingsView() {
               max="31"
               step="1"
               value={paydayDay}
-              placeholder="e.g. 25"
+              placeholder={t('set.paydayExample')}
               onChange={(e) => setPaydayDay(e.target.value)}
-              aria-label="Payday day of month"
+              aria-label={t('set.payday')}
             />
           </div>
 
           <div className="setting-row">
             <div>
-              <strong>Expected Monthly Income (JPY, Optional)</strong>
-              <div className="muted small">If blank, the engine uses recorded income only and says so.</div>
+              <strong>{t('set.income')}</strong>
+              <div className="muted small">{t('set.incomeHint')}</div>
             </div>
             <input
               className="settings-input"
@@ -397,17 +397,17 @@ export default function SettingsView() {
               min="0"
               step="1000"
               value={expectedIncome}
-              placeholder="Optional — e.g. 130000"
+              placeholder={t('set.incomeExample')}
               onChange={(e) => setExpectedIncome(e.target.value)}
-              aria-label="Expected monthly income JPY"
+              aria-label={t('set.income')}
             />
           </div>
 
           {creditCards.length > 0 && (
             <div className="setting-row" style={{ alignItems: 'flex-start' }}>
               <div>
-                <strong>Credit Card Closing &amp; Payment Days</strong>
-                <div className="muted small">Powers card-bill due warnings per card.</div>
+                <strong>{t('set.cardDays')}</strong>
+                <div className="muted small">{t('set.cardDaysHint')}</div>
               </div>
               <div style={{ display: 'grid', gap: 8 }}>
                 {creditCards.map((card) => {
@@ -416,7 +416,7 @@ export default function SettingsView() {
                     <div key={card.id} className="settings-control" style={{ flexWrap: 'wrap' }}>
                       <span className="small" style={{ fontWeight: 600, minWidth: 110 }}>{card.name}:</span>
                       <label className="small">
-                        Close day{' '}
+                        {t('set.closeDay')}{' '}
                         <input
                           className="settings-input"
                           style={{ minWidth: 64, width: 64 }}
@@ -428,7 +428,7 @@ export default function SettingsView() {
                         />
                       </label>
                       <label className="small">
-                        Pay day{' '}
+                        {t('set.payDay')}{' '}
                         <input
                           className="settings-input"
                           style={{ minWidth: 64, width: 64 }}
@@ -448,15 +448,15 @@ export default function SettingsView() {
 
           <div className="setting-row">
             <div>
-              <strong>Home Warning Switches</strong>
-              <div className="muted small">Choose which alerts appear on the Home warnings strip (all on by default).</div>
+              <strong>{t('set.warningSwitches')}</strong>
+              <div className="muted small">{t('set.warningSwitchesHint')}</div>
             </div>
             <div className="segmented" style={{ flexWrap: 'wrap' }}>
               {[
-                ['budget', 'Budget %'],
-                ['pace', 'Pace'],
-                ['bills', 'Bills'],
-                ['goals', 'Goals'],
+                ['budget', 'set.warningBudget'],
+                ['pace', 'set.warningPace'],
+                ['bills', 'set.warningBills'],
+                ['goals', 'set.warningGoals'],
               ].map(([key, label]) => (
                 <button
                   key={key}
@@ -465,7 +465,7 @@ export default function SettingsView() {
                   aria-pressed={Boolean(warningSwitches[key])}
                   onClick={() => toggleWarningSwitch(key)}
                 >
-                  {label}: {warningSwitches[key] ? 'On' : 'Off'}
+                  {t(label)}: {t(warningSwitches[key] ? 'common.on' : 'common.off')}
                 </button>
               ))}
             </div>
@@ -473,14 +473,14 @@ export default function SettingsView() {
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
             <button type="submit" className="settings-button">
-              Save Engine Rules
+              {t('set.saveEngine')}
             </button>
           </div>
         </form>
 
         {engineMessage && (
           <p className={`settings-message ${engineMessage.kind}`} role="status">
-            {engineMessage.text}
+            {t(engineMessage.text)}
           </p>
         )}
       </section>
@@ -489,24 +489,24 @@ export default function SettingsView() {
       {tab === 'profile' && (
       <section className="section-card card settings-card">
         <h2>{t('settings.appearance')}</h2>
-        <p className="muted">Pick a look — light or dark. Your choice is saved to your account.</p>
+        <p className="muted">{t('set.themeHint')}</p>
 
         <div className="setting-row">
-          <span>Theme Mode</span>
+          <span>{t('set.theme')}</span>
           <div className="segmented theme-picker">
             <button
               type="button"
               className={theme === 'light' ? 'selected' : ''}
               onClick={() => { setTheme('light'); savePreferences({ theme: 'light' }); }}
             >
-              Light
+              {t('set.light')}
             </button>
             <button
               type="button"
               className={theme === 'dark' ? 'selected' : ''}
               onClick={() => { setTheme('dark'); savePreferences({ theme: 'dark' }); }}
             >
-              Dark
+              {t('set.dark')}
             </button>
             
           </div>
@@ -530,10 +530,10 @@ export default function SettingsView() {
         </div>
 
         <div className="setting-row">
-          <span>Calendar &amp; Date Format</span>
+          <span>{t('set.dateFormat')}</span>
           <select
             className="settings-select"
-            aria-label="Date format"
+            aria-label={t('set.dateFormat')}
             value={preferences.date_format}
             onChange={(event) => {
               setPreferences({ date_format: event.target.value });
@@ -542,7 +542,7 @@ export default function SettingsView() {
           >
             {DATE_FORMATS.map((format) => (
               <option key={format.value} value={format.value}>
-                {format.label}
+                {format.labelKey ? t(format.labelKey) : format.label}
               </option>
             ))}
           </select>
@@ -555,7 +555,7 @@ export default function SettingsView() {
           </div>
           <select
             className="settings-select"
-            aria-label="Week starts on"
+            aria-label={t('set.weekStartsOn')}
             value={preferences.week_starts_on || 'monday'}
             onChange={(event) => {
               setPreferences({ week_starts_on: event.target.value });
@@ -568,7 +568,7 @@ export default function SettingsView() {
         </div>
 
         {prefsMessage && (
-          <p className={`settings-message ${prefsMessage.kind}`}>{prefsMessage.text}</p>
+          <p className={`settings-message ${prefsMessage.kind}`}>{t(prefsMessage.text)}</p>
         )}
       </section>
       )}
@@ -576,10 +576,10 @@ export default function SettingsView() {
       {tab === 'profile' && (
       <section className="section-card card settings-card">
         <h2>{t('set.profileTitle')}</h2>
-        <p className="muted">Your display name is shown in the header and menus.</p>
+        <p className="muted">{t('set.profileHint')}</p>
 
         <div className="setting-row">
-          <span>Profile Photo</span>
+          <span>{t('set.photo')}</span>
           <div className="settings-control">
             <span className="avatar settings-avatar-preview" aria-hidden="true">
               {avatarUrl ? (
@@ -594,45 +594,45 @@ export default function SettingsView() {
               )}
             </span>
             <label className="settings-button settings-upload-button">
-              Upload photo
+              {t('set.uploadPhoto')}
               <input type="file" accept="image/*" hidden onChange={saveAvatarFile} />
             </label>
             {avatarUrl && (
               <button type="button" className="settings-button settings-button-secondary" onClick={removeAvatar}>
-                Remove
+                {t('common.remove')}
               </button>
             )}
           </div>
         </div>
-        <p className="muted">With no photo, the header shows the initials from your display name.</p>
+        <p className="muted">{t('set.photoHint')}</p>
         {avatarMessage && (
-          <p className={`settings-message ${avatarMessage.kind}`}>{avatarMessage.text}</p>
+          <p className={`settings-message ${avatarMessage.kind}`}>{t(avatarMessage.text)}</p>
         )}
 
         <form onSubmit={saveProfile}>
           <div className="setting-row">
-            <span>Display Name</span>
+            <span>{t('set.displayName')}</span>
             <div className="settings-control">
               <input
                 className="settings-input"
                 value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
                 maxLength={100}
-                aria-label="Display name"
+                aria-label={t('set.displayName')}
               />
               <button className="settings-button" type="submit" disabled={savingProfile || !displayName.trim()}>
-                Save
+                {t('common.save')}
               </button>
             </div>
           </div>
           <div className="setting-row">
-            <span>Email</span>
+            <span>{t('auth.email')}</span>
             <span className="settings-readonly">{profile?.email || user?.email || '—'}</span>
           </div>
         </form>
 
         {profileMessage && (
-          <p className={`settings-message ${profileMessage.kind}`}>{profileMessage.text}</p>
+          <p className={`settings-message ${profileMessage.kind}`}>{t(profileMessage.text)}</p>
         )}
       </section>
       )}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Modal } from '../../components/ui';
 import { useFinance } from '../../context/FinanceContext';
+import { categoryLabel } from '../../i18n/categoryLabel';
 
 export default function CategoriesSettings() {
   const { budgets, categories, saveCategory, removeCategory, t } = useFinance();
@@ -47,62 +48,62 @@ export default function CategoriesSettings() {
     <section className="section-card card settings-card" aria-labelledby="categories-heading">
       <div className="section-title">
         <h2 id="categories-heading">{t('set.tabCategories')}</h2>
-        <button className="btn secondary" type="button" onClick={() => openCategory()}>Add category</button>
+        <button className="btn secondary" type="button" onClick={() => openCategory()}>{t('set.addCategory')}</button>
       </div>
       {[true, false].map((isDefault) => (
         <div key={String(isDefault)}>
-          <h3>{isDefault ? 'Default categories' : 'My categories'}</h3>
+          <h3>{t(isDefault ? 'set.defaultCategories' : 'set.myCategories')}</h3>
           {categories.filter((category) => category.is_default === isDefault).map((category) => (
             <div className="setting-row" key={category.id}>
               <div>
-                <strong>{category.name}</strong>
-                <div className="muted small">{category.kind === 'expense' ? 'Expense' : 'Income'}</div>
+                <strong>{categoryLabel(category.name, categories, t)}</strong>
+                <div className="muted small">{t(category.kind === 'expense' ? 'tx.expense' : 'tx.income')}</div>
               </div>
               {!isDefault && (
                 <div className="form-actions">
-                  <button className="btn secondary compact" type="button" aria-label={`Rename ${category.name}`} onClick={() => openCategory(category)}>Rename</button>
-                  <button className="btn secondary compact" type="button" aria-label={`Delete ${category.name}`} onClick={() => { setError(''); setDeleteTarget(category); }}>Delete</button>
+                  <button className="btn secondary compact" type="button" aria-label={t('set.renameNamed', { name: category.name })} onClick={() => openCategory(category)}>{t('set.rename')}</button>
+                  <button className="btn secondary compact" type="button" aria-label={t('common.deleteNamed', { name: category.name })} onClick={() => { setError(''); setDeleteTarget(category); }}>{t('common.delete')}</button>
                 </div>
               )}
             </div>
           ))}
-          {!isDefault && !categories.some((category) => !category.is_default) && <p className="muted">No custom categories yet.</p>}
+          {!isDefault && !categories.some((category) => !category.is_default) && <p className="muted">{t('set.emptyCategories')}</p>}
         </div>
       ))}
       {draft && (
-        <Modal title={draft.id ? 'Rename category' : 'Add category'} onClose={() => !busy && setDraft(null)}>
+        <Modal title={t(draft.id ? 'set.renameCategory' : 'set.addCategory')} onClose={() => !busy && setDraft(null)}>
           <form className="form" onSubmit={submit}>
             <label>
-              Name
+              {t('common.name')}
               <input type="text" value={draft.name} maxLength={60} required autoFocus onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
             </label>
             {!draft.id && (
               <label>
-                Type
+                {t('common.type')}
                 <select value={draft.kind} onChange={(event) => setDraft({ ...draft, kind: event.target.value })}>
-                  <option value="expense">Expense</option>
-                  <option value="income">Income</option>
+                  <option value="expense">{t('tx.expense')}</option>
+                  <option value="income">{t('tx.income')}</option>
                 </select>
               </label>
             )}
             {error && <p className="negative" role="alert">{error}</p>}
             <div className="form-actions">
-              <button className="btn secondary" type="button" disabled={busy} onClick={() => setDraft(null)}>Cancel</button>
-              <button className="btn primary" type="submit" disabled={busy || !draft.name.trim()}>Save category</button>
+              <button className="btn secondary" type="button" disabled={busy} onClick={() => setDraft(null)}>{t('common.cancel')}</button>
+              <button className="btn primary" type="submit" disabled={busy || !draft.name.trim()}>{t('set.saveCategory')}</button>
             </div>
           </form>
         </Modal>
       )}
       {deleteTarget && (
-        <Modal title="Delete category" onClose={() => !busy && setDeleteTarget(null)}>
+        <Modal title={t('set.deleteCategory')} onClose={() => !busy && setDeleteTarget(null)}>
           <p>
-            Delete <strong>{deleteTarget.name}</strong>? Its transactions will move to Uncategorized.
-            {budgets.some((budget) => budget.category_id === deleteTarget.id) && ' Budgets using this category will also be deleted.'}
+            {t('set.deleteCategoryBody', { name: deleteTarget.name })}
+            {budgets.some((budget) => budget.category_id === deleteTarget.id) && ' ' + t('set.deleteCategoryBudgets')}
           </p>
           {error && <p className="negative" role="alert">{error}</p>}
           <div className="form-actions">
-            <button className="btn secondary" type="button" disabled={busy} onClick={() => setDeleteTarget(null)}>Cancel</button>
-            <button className="btn primary" type="button" disabled={busy} onClick={confirmDelete}>Delete category</button>
+            <button className="btn secondary" type="button" disabled={busy} onClick={() => setDeleteTarget(null)}>{t('common.cancel')}</button>
+            <button className="btn primary" type="button" disabled={busy} onClick={confirmDelete}>{t('set.deleteCategory')}</button>
           </div>
         </Modal>
       )}

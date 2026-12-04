@@ -41,7 +41,7 @@ function loadGsiScript() {
   return gsiScriptPromise;
 }
 
-export default function GoogleSignInButton() {
+export default function GoogleSignInButton({ t, language }) {
   const containerRef = useRef(null);
   const [notice, setNotice] = useState('');
   const { loginWithGoogle } = useAuth();
@@ -67,7 +67,7 @@ export default function GoogleSignInButton() {
               setNotice(
                 err.status
                   ? err.message
-                  : 'Could not reach the ProMoney server. Check that the backend is running, then try again.'
+                  : 'auth.serverUnreachable'
               );
             }
           },
@@ -81,7 +81,7 @@ export default function GoogleSignInButton() {
           buttonContainer.replaceChildren();
           window.google.accounts.id.renderButton(buttonContainer, {
             type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
-            shape: 'rectangular', logo_alignment: 'left', width: String(width),
+            shape: 'rectangular', logo_alignment: 'left', width: String(width), locale: language,
           });
         };
         render();
@@ -89,7 +89,7 @@ export default function GoogleSignInButton() {
         observer.observe(buttonContainer);
       })
       .catch(() => {
-        if (!cancelled) setNotice('Google sign-in could not be loaded. Check your connection and try again.');
+        if (!cancelled) setNotice('auth.googleLoadFailed');
       });
     return () => {
       cancelled = true;
@@ -97,19 +97,19 @@ export default function GoogleSignInButton() {
     };
     // location.state is only read inside the callback; init once per page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clientId, loginWithGoogle, navigate]);
+  }, [clientId, language, loginWithGoogle, navigate]);
 
   if (!clientId) {
-    return <p className="pm-auth-hint">Google sign-in is not configured yet (VITE_GOOGLE_CLIENT_ID is missing).</p>;
+    return <p className="pm-auth-hint">{t('auth.googleUnconfigured')}</p>;
   }
 
   return (
     <div className="pm-auth-google">
-      <div ref={containerRef} style={{ width: '100%', maxWidth: 400 }} aria-label="Sign in with Google" />
+      <div ref={containerRef} style={{ width: '100%', maxWidth: 400 }} aria-label={t('auth.googleSignIn')} />
       {notice ? (
         <div className="status-banner pm-auth-notice" role="status">
           <Info size={17} aria-hidden="true" />
-          <div>{notice}</div>
+          <div>{t(notice)}</div>
         </div>
       ) : null}
     </div>

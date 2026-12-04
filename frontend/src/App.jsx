@@ -17,6 +17,8 @@ import LoansView from './features/loans/LoansView';
 import ReportsView from './features/analytics/ReportsView';
 import SettingsView from './features/settings/SettingsView';
 import AuthView from './features/auth/AuthView';
+import { storedLanguage } from './features/landing/landingI18n';
+import { translations } from './i18n/translations';
 
 const LandingPage = lazy(() => import('./features/landing/LandingPage'));
 const LaboView = lazy(() => import('./features/labo/LaboView'));
@@ -35,7 +37,7 @@ function WorkspaceLayout() {
         <button
           className="mobile-scrim"
           type="button"
-          aria-label="Close menu"
+          aria-label={t('nav.closeMenu')}
           onClick={() => setMenuOpen(false)}
         />
       )}
@@ -79,7 +81,7 @@ function WorkspaceLayout() {
             <Route path="/reports-insights" element={<ReportsView />} />
             <Route path="/reports" element={<Navigate to="/reports-insights" replace />} />
             <Route path="/labo" element={
-              <Suspense fallback={<p className="loading-state" role="status" style={{ width: 'fit-content' }}>Loading Nidhi…</p>}>
+              <Suspense fallback={<p className="loading-state" role="status" style={{ width: 'fit-content' }}>{t('labo.loading')}</p>}>
                 <LaboView />
               </Suspense>
             } />
@@ -98,7 +100,7 @@ function LandingEntry({ sessionAvailable = false }) {
 
 function RootEntry() {
   const { user, isCheckingSession } = useAuth();
-  if (isCheckingSession) return <p className="loading-state" role="status">Checking your session…</p>;
+  if (isCheckingSession) return <p className="loading-state" role="status">{translations[storedLanguage()]?.['auth.checking'] ?? translations.en['auth.checking']}</p>;
   return <ResolvedRootEntry signedIn={Boolean(user)} />;
 }
 

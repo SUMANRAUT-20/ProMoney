@@ -226,7 +226,7 @@ export default function GoalsView() {
                   </div>
                   <div className="budget-figures">
                     <strong>{money(goal.saved_amount)}</strong>
-                    <span>{t('common.ofAmount', { amount: money(goal.target_amount) })} ({formatGoalProgress(goal)})</span>
+                    <span>{t('common.ofAmount', { amount: money(goal.target_amount) })} ({prog.progress_percent === null ? t('goals.setTarget') : formatGoalProgress(goal)})</span>
                   </div>
                   <ProgressBar current={goal.saved_amount} target={goal.target_amount} color={completed ? 'complete' : 'green'} />
                   <p className="muted">{t('goals.remaining', { amount: money(remaining) })}</p>

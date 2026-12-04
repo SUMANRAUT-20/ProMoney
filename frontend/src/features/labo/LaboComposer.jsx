@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Camera, Mic, MicOff, Paperclip, Send, X } from 'lucide-react';
+import { useFinance } from '../../context/FinanceContext';
 
 function fileSize(bytes) {
   if (bytes < 1000) return `${bytes} B`;
@@ -11,6 +12,7 @@ export default function LaboComposer({
   input, setInput, attachment, stageFiles, removeAttachment, send, busy, statementPending,
   voiceLang, isListening, speechSupported, toggleListening,
 }) {
+  const { t } = useFinance();
   const statementInput = useRef(null);
   const photoInput = useRef(null);
   const textInput = useRef(null);
@@ -22,13 +24,13 @@ export default function LaboComposer({
   return (
     <>
       {attachment && (
-        <div className="labo-attachment" aria-label="Staged attachment">
+        <div className="labo-attachment" aria-label={t('labo.staged')}>
           <Paperclip size={14} aria-hidden="true" />
           <span className="labo-attachment-name" title={attachment.file.name}>{attachment.file.name}</span>
           <span className="muted small">{fileSize(attachment.file.size)}</span>
           <button type="button" className="icon-button"
             onClick={() => { removeAttachment(); textInput.current?.focus(); }}
-            aria-label={`Remove ${attachment.file.name}`}>
+            aria-label={t('common.removeNamed', { name: attachment.file.name })}>
             <X size={15} aria-hidden="true" />
           </button>
         </div>
@@ -36,31 +38,31 @@ export default function LaboComposer({
 
       <form className="labo-input-row" onSubmit={(event) => { event.preventDefault(); send(); }}>
         <input ref={statementInput} type="file" accept=".csv,.pdf,.xlsx" hidden
-          aria-label="Upload bank statement" onChange={onFileSelection} />
+          aria-label={t('labo.uploadStatement')} onChange={onFileSelection} />
         <input ref={photoInput} type="file" accept="image/*" hidden
-          aria-label="Upload receipt or bill photo" onChange={onFileSelection} />
+          aria-label={t('labo.uploadPhoto')} onChange={onFileSelection} />
         <button type="button" className="btn secondary compact" onClick={() => statementInput.current?.click()}
-          disabled={busy || statementPending} aria-label="Attach statement"
-          title="Attach a statement. Files needing cleaning may be sent to Meta after you send.">
+          disabled={busy || statementPending} aria-label={t('labo.attachStatement')}
+          title={t('labo.statementHint')}>
           <Paperclip size={16} aria-hidden="true" />
         </button>
         <button type="button" className="btn secondary compact" onClick={() => photoInput.current?.click()}
-          disabled={busy} aria-label="Attach bill or receipt photo" title="Attach a bill or receipt photo">
+          disabled={busy} aria-label={t('labo.attachPhoto')} title={t('labo.attachPhoto')}>
           <Camera size={16} aria-hidden="true" />
         </button>
         <button type="button" className={`btn ${isListening ? 'primary' : 'secondary'} compact`}
           onClick={toggleListening} disabled={busy || !speechSupported} aria-pressed={isListening}
-          aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
+          aria-label={t(isListening ? 'labo.stopVoice' : 'labo.startVoice')}
           title={speechSupported
-            ? (isListening ? 'Listening — tap to stop' : `Speak in ${voiceLang === 'ja-JP' ? 'Japanese' : 'English'}`)
-            : 'Speech recognition not supported in this browser'}>
+            ? (isListening ? t('labo.listening') : t('labo.speakIn', { language: voiceLang === 'ja-JP' ? '日本語' : 'English' }))
+            : t('labo.voiceUnavailable')}>
           {isListening ? <MicOff size={16} /> : <Mic size={16} />}
         </button>
         <input ref={textInput} className="filter-input" type="text" value={input}
-          onChange={(event) => setInput(event.target.value)} placeholder="Message Nidhi…"
-          maxLength={500} aria-label="Ask Nidhi a question or enter transactions" />
+          onChange={(event) => setInput(event.target.value)} placeholder={t('labo.placeholder')}
+          maxLength={500} aria-label={t('labo.messageLabel')} />
         <button type="submit" className="btn primary compact" disabled={busy || (!input.trim() && !attachment)}>
-          <Send size={16} aria-hidden="true" /> Send
+          <Send size={16} aria-hidden="true" /> {t('labo.send')}
         </button>
       </form>
     </>

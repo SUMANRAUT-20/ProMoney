@@ -6,7 +6,7 @@ const PREFS_KEY = 'pm_preferences_v1';
 // the app's base (and saves them to the account) at sign-in.
 const CHOICES_KEY = 'pm_landing_choices_v1';
 
-function storedLanguage() {
+export function storedLanguage() {
   try {
     const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
     return SUPPORTED_UI_LANGUAGES.includes(prefs.language) ? prefs.language : 'en';

@@ -4,6 +4,7 @@ import { useFinance } from '../../context/FinanceContext';
 import { EmptyState, Metric, Modal, PageHeading } from '../../components/ui';
 import { daysBetweenISO, formatDate, isValidISODate, money, parseWholeYen, sum, todayISO } from '../../utils/formatters';
 import { getBillStatus } from '../../utils/financeMath';
+import { categoryLabel } from '../../i18n/categoryLabel';
 
 const STATUS_KEYS = { overdue: 'bills.overdue', due_soon: 'bills.dueSoon', upcoming: 'bills.upcoming', paid: 'bills.paid' };
 
@@ -139,7 +140,7 @@ export default function BillsView() {
                       <span className={`status-pill ${status}`}>{t(STATUS_KEYS[status])}</span>
                     </div>
                     <p className="muted">
-                      {bill.category} · {bill.frequency === 'one_time' ? t('bills.freqOneTime') : bill.frequency === 'yearly' ? t('bills.freqYearly') : t('bills.freqMonthly')} · {describeDue(bill, status, today, t)}
+                      {categoryLabel(bill.category, categories, t)} · {bill.frequency === 'one_time' ? t('bills.freqOneTime') : bill.frequency === 'yearly' ? t('bills.freqYearly') : t('bills.freqMonthly')} · {describeDue(bill, status, today, t)}
                       {bill.notes ? ` · ${bill.notes}` : ''}
                     </p>
                   </div>
@@ -177,7 +178,7 @@ export default function BillsView() {
             <div className="form-row">
               <label>
                 {t('bills.amount')}
-                <input type="number" min="1" step="1" value={form.amount} placeholder="e.g. 7200" onChange={(e) => { setForm({ ...form, amount: e.target.value }); setError(''); }} required />
+                <input type="number" min="1" step="1" value={form.amount} placeholder={t('bills.amountExample')} onChange={(e) => { setForm({ ...form, amount: e.target.value }); setError(''); }} required />
               </label>
               <label>
                 {t('bills.dueDate')}
@@ -188,8 +189,8 @@ export default function BillsView() {
               <label>
                 {t('bills.category')}
                 <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-                  {expenseCategories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
-                  {!expenseCategories.some((c) => c.name === form.category) && form.category && <option value={form.category}>{form.category}</option>}
+                  {expenseCategories.map((c) => <option key={c.id} value={c.name}>{categoryLabel(c.name, categories, t)}</option>)}
+                  {!expenseCategories.some((c) => c.name === form.category) && form.category && <option value={form.category}>{categoryLabel(form.category, categories, t)}</option>}
                 </select>
               </label>
               <label>

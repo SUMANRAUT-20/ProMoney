@@ -4,10 +4,12 @@ import { useAuth } from '../../context/AuthContext';
 import { useFinance } from '../../context/FinanceContext';
 import { currentMonthISO, money, todayISO } from '../../utils/formatters';
 import { buildHomeSummary, getMonthlySavingsSeries } from '../../utils/financeMath';
+import { calendarLabel } from '../../i18n/calendarLabel';
 import TransactionFormModal from '../transactions/TransactionFormModal';
 import { AccountsCard, SpendingActivity } from './HomeActivity';
 import { BillToPayCard, DailySpendingCard, GoalFundCard, RecentList } from './DailySpending';
 import { NeedsAttention, NidhiAlert, SavingsGoals } from './HomeSections';
+import { warningLabel } from './warningLabel';
 import './home.css';
 
 // Home in the daily-spending design (dashboard redesign spec,
@@ -38,7 +40,7 @@ export default function DashboardView() {
   const greeting = t(hour < 12 ? 'home.greetingMorning' : hour < 18 ? 'home.greetingAfternoon' : 'home.greetingEvening');
   const firstName = String(user?.display_name || '').trim().split(/\s+/)[0];
   const [ty, tm, td] = today.split('-').map(Number);
-  const dateLabel = new Intl.DateTimeFormat(
+  const dateLabel = calendarLabel(
     {
       en: 'en-GB', ja: 'ja-JP', my: 'my-MM', ru: 'ru-RU', ne: 'ne-NP',
       hi: 'hi-IN', ko: 'ko-KR', 'zh-cn': 'zh-CN', 'zh-tw': 'zh-TW',
@@ -48,7 +50,8 @@ export default function DashboardView() {
       it: 'it-IT', nl: 'nl-NL', uk: 'uk-UA', bn: 'bn-BD', ur: 'ur-PK', ta: 'ta-IN',
     }[language] || 'en-GB',
     { month: 'long', day: 'numeric', year: 'numeric' },
-  ).format(new Date(ty, tm - 1, td));
+    t,
+  )(new Date(ty, tm - 1, td));
 
   const safe = home.safeToSpend;
   // The engine already ranks unpaid bills (overdue first, then
@@ -108,7 +111,7 @@ export default function DashboardView() {
       </div>
 
       <div className="ds-nidhi ds-reveal" style={{ '--d': '230ms' }}>
-        <NidhiAlert alertText={home.laboAlertText} />
+        <NidhiAlert alertText={home.warnings.length ? warningLabel(home.warnings[0], t) : t('home.nidhiOnTrack', { amount: money(safe.dailySafe) })} />
       </div>
 
       <div className="home-grid ds-rest">

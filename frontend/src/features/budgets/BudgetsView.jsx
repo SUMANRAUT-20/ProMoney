@@ -4,6 +4,7 @@ import { useFinance } from '../../context/FinanceContext';
 import { EmptyState, Modal, PageHeading, ProgressBar } from '../../components/ui';
 import { currentMonthISO, formatMonth, money, parseWholeYen, sum, todayISO } from '../../utils/formatters';
 import { getBudgetStatus } from '../../utils/financeMath';
+import { categoryLabel } from '../../i18n/categoryLabel';
 
 export default function BudgetsView() {
   const { budgets, saveBudget, removeBudget, transactions, categories, t } = useFinance();
@@ -104,7 +105,7 @@ export default function BudgetsView() {
             </strong>
             <span>
               {overBudgetItems
-                .map((b) => t('bud.exceededBy', { name: b.category_name, amount: money(Math.abs(b.remaining_amount)) }))
+                .map((b) => t('bud.exceededBy', { name: categoryLabel(b.category_name, categories, t), amount: money(Math.abs(b.remaining_amount)) }))
                 .join(' · ')}
             </span>
           </div>
@@ -147,7 +148,7 @@ export default function BudgetsView() {
         <EmptyState
           icon="📊"
           title={t('bud.emptyTitle', { month: formatMonth(selectedMonth) })}
-          description={t('bud.emptyDesc')}
+            description={t('bud.localizedEmptyDesc')}
           action={
             <button className="btn primary" type="button" onClick={openAdd}>
               <Plus size={15} /> {t('bud.addFirst')}
@@ -159,7 +160,7 @@ export default function BudgetsView() {
           {monthlyBudgets.map((budget) => (
             <article className="budget-card card" key={budget.id}>
               <div className="budget-top">
-                <h3>{budget.category_name}</h3>
+                <h3>{categoryLabel(budget.category_name, categories, t)}</h3>
                 <div style={{ display: 'flex', gap: 4 }}>
                   <button className="icon-button" type="button" onClick={() => openEdit(budget)} aria-label={t('bud.editAria', { name: budget.category_name })}>
                     <Pencil size={15} />
@@ -184,7 +185,7 @@ export default function BudgetsView() {
               <p className={budget.over_budget ? 'negative' : 'muted'} style={{ fontWeight: budget.over_budget ? 700 : 400 }}>
                 {budget.over_budget
                   ? t('bud.overBy', { amount: money(Math.abs(budget.remaining_amount)), pct: budget.progress_percent })
-                  : t('bud.remainingLine', { amount: money(budget.remaining_amount), pct: budget.progress_percent, pace: budget.pace_label })}
+                  : t('bud.remainingLine', { amount: money(budget.remaining_amount), pct: budget.progress_percent, pace: t(budget.over_pace ? 'bud.fastPace' : 'goals.onTrack') })}
               </p>
             </article>
           ))}
@@ -207,7 +208,7 @@ export default function BudgetsView() {
                 <option value="">{t('bud.selectCategory')}</option>
                 {expenseCategories.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name}
+                    {categoryLabel(c.name, categories, t)}
                   </option>
                 ))}
               </select>

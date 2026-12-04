@@ -36,9 +36,9 @@ function Hero({ demo, t }) {
         <p className="landing-caption">{t('land.heroCaption')}</p>
       </div>
       <div className="landing-hero-scene">
-        <HeroSatellites />
+        <HeroSatellites t={t} />
         <Suspense fallback={null}>
-          <HomeDemo />
+          <HomeDemo t={t} />
         </Suspense>
       </div>
     </section>
@@ -53,7 +53,7 @@ function FinalCall({ demo, t }) {
         <p>{t('land.finalLead')}</p>
         {demo}
       </div>
-      <div className="landing-qr" aria-label={t('land.qrAria')}>{'{{approved QR image}}'}</div>
+      <div className="landing-qr" aria-label={t('land.qrAria')}>{t('land.qrPlaceholder')}</div>
     </section>
   );
 }
@@ -85,12 +85,15 @@ export default function LandingPage({ sessionAvailable }) {
     const previousTitle = document.title;
     document.title = t('land.docTitle');
     const previousDir = document.documentElement.dir;
+    const previousLanguage = document.documentElement.lang;
+    document.documentElement.lang = language;
     document.documentElement.dir = RTL_UI_LANGUAGES.includes(language) ? 'rtl' : 'ltr';
     return () => {
       document.title = previousTitle;
       document.documentElement.dir = previousDir;
+      document.documentElement.lang = previousLanguage;
     };
-  }, [t]);
+  }, [t, language]);
 
   useLayoutEffect(() => {
     if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

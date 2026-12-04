@@ -114,13 +114,13 @@ export function useLaboAgent() {
     message.id === id ? { ...message, memoryProposal: null, remembered } : message));
 
   const ask = useCallback(
-    async (questionText) => {
+    async (questionText, questionKey) => {
       const question = (questionText ?? input).trim();
       if (!question || busy) return;
       setError('');
       setInput('');
 
-      setMessages((prev) => [...prev, { id: makeId('msg'), role: 'user', text: question }]);
+      setMessages((prev) => [...prev, { id: makeId('msg'), role: 'user', text: question, questionKey }]);
 
       if (isUndoCommand(question)) {
         await undoSave(null);
@@ -143,11 +143,11 @@ export function useLaboAgent() {
         else speak(reply);
       } catch (err) {
         if (err.status === 503) {
-          setError('AI is not switched on yet — the server needs its AI API key in the root .env.');
+          setError('labo.disabled');
         } else if (err.status === 401) {
-          setError('Please log in again, then ask Nidhi.');
+          setError('labo.signInAgain');
         } else {
-          setError('Nidhi could not answer just now. Please try again.');
+          setError('labo.replyFailed');
         }
       } finally {
         setBusy(false);

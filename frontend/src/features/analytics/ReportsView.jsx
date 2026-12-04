@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, CalendarDays, PiggyBank, Plus, TrendingUp, Wallet } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
+import { categoryLabel } from '../../i18n/categoryLabel';
 import { EmptyState, Metric, PageHeading, ProgressBar } from '../../components/ui';
 import { currentMonthISO, formatMonth, money, prevMonthISO } from '../../utils/formatters';
 import { getCategoryBreakdown, getMonthlySavingsSeries, getMonthlySummary } from '../../utils/financeMath';
@@ -186,7 +187,7 @@ export default function ReportsView() {
               {breakdown.items.map((cat) => (
                 <div key={cat.id}>
                   <div className="report-category-row">
-                    <strong>{cat.name}</strong>
+                    <strong>{categoryLabel(cat.name, categories, t)}</strong>
                     <span>
                       {money(cat.amount)} <span className="muted">({cat.percent}%)</span>
                     </span>

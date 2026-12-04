@@ -11,6 +11,7 @@ import { useFinance } from '../../context/FinanceContext';
 // Card accounts linked to a parent are imported as standalone.
 export default function ImportSettings() {
   const finance = useFinance();
+  const { t } = finance;
   const fileRef = useRef(null);
   const [backup, setBackup] = useState(null);
   const [error, setError] = useState('');
@@ -37,13 +38,13 @@ export default function ImportSettings() {
     try {
       const parsed = JSON.parse(await file.text());
       if (!parsed || parsed.app !== 'promoney' || !Array.isArray(parsed.transactions)) {
-        setError('That file is not a ProMoney backup JSON.');
+        setError('set.invalidBackup');
         return;
       }
       setError('');
       setBackup(parsed);
     } catch {
-      setError('Could not read that file — it is not valid JSON.');
+      setError('set.invalidJson');
     }
   };
 
@@ -193,22 +194,20 @@ export default function ImportSettings() {
   };
 
   return (
-    <section className="section-card card settings-card" aria-label="Import and restore">
-      <h2>{finance.t('set.importTitle')}</h2>
+    <section className="section-card card settings-card" aria-label={t('set.importTitle')}>
+      <h2>{t('set.importTitle')}</h2>
       <p className="muted">
-        Restore a ProMoney backup JSON. Import only <strong>adds</strong> what is missing —
-        nothing is overwritten or deleted, and importing the same file twice will not
-        duplicate your data. Preferences in the backup are not applied automatically.
+        {t('set.importHint')}
       </p>
 
       <div className="setting-row">
-        <span>Backup File</span>
+        <span>{t('set.backupFile')}</span>
         <div className="settings-control">
           <input
             ref={fileRef}
             type="file"
             accept=".json,application/json"
-            aria-label="Choose a ProMoney backup file"
+            aria-label={t('set.chooseBackup')}
             hidden
             onChange={pickFile}
           />
@@ -217,43 +216,41 @@ export default function ImportSettings() {
             className="settings-button"
             onClick={() => fileRef.current?.click()}
           >
-            <FileUp size={15} /> Choose backup file
+            <FileUp size={15} /> {t('set.chooseBackup')}
           </button>
           {counts && (
             <span className="muted small">
-              {counts.accounts} accounts · {counts.categories} categories ·{' '}
-              {counts.transactions} transactions · {counts.budgets} budgets ·{' '}
-              {counts.bills} bills · {counts.goals} goals
+              {t('set.backupCounts', counts)}
             </span>
           )}
         </div>
       </div>
 
-      {error && <p className="settings-message error">{error}</p>}
+      {error && <p className="settings-message error">{t(error)}</p>}
 
       {backup && !result && (
         <div className="setting-row">
-          <span>Ready</span>
+          <span>{t('set.importReady')}</span>
           <button
             type="button"
             className="settings-button export-pdf-button"
             onClick={runImport}
             disabled={busy}
           >
-            {busy ? 'Importing…' : 'Import this backup'}
+            {t(busy ? 'set.importing' : 'set.importBackup')}
           </button>
         </div>
       )}
 
       {result && (
         <p className="settings-message success" role="status">
-          Import finished — added {result.added.transactions} transactions,{' '}
-          {result.added.accounts} accounts, {result.added.categories} categories,{' '}
-          {result.added.budgets} budgets, {result.added.bills} bills, {result.added.goals}{' '}
-          goals; skipped {result.skipped.transactions + result.skipped.accounts +
+          {t('set.importFinished', {
+            ...result.added,
+            skipped: result.skipped.transactions + result.skipped.accounts +
             result.skipped.categories + result.skipped.budgets + result.skipped.bills +
-            result.skipped.goals} that already exist
-          {result.failed > 0 ? `; ${result.failed} could not be imported` : ''}.
+            result.skipped.goals,
+          })}
+          {result.failed > 0 && t('set.importFailedCount', { count: result.failed })}.
         </p>
       )}
     </section>

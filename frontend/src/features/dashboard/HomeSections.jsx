@@ -4,10 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import { Amount, EmptyState } from '../../components/ui';
 import { useFinance } from '../../context/FinanceContext';
 import { formatDate, money } from '../../utils/formatters';
+import { categoryLabel } from '../../i18n/categoryLabel';
+import { warningLabel } from './warningLabel';
 
 function Bills({ bills }) {
   const navigate = useNavigate();
-  const { t } = useFinance();
+  const { categories, t } = useFinance();
 
   return (
     <section className="home-attention-section" aria-label={t('home.billsToPay')}>
@@ -38,13 +40,15 @@ function Bills({ bills }) {
                 <div>
                   <strong>{bill.name}</strong>
                   <div className="muted small">
-                    {bill.category} · {formatDate(bill.due_date)}
+                    {categoryLabel(bill.category, categories, t)} · {formatDate(bill.due_date)}
                   </div>
                 </div>
               </div>
               <div className="home-bill-amount">
                 <strong>{money(bill.amount)}</strong>
-                <span className="home-bill-due-tag">{bill.dueLabel}</span>
+                <span className="home-bill-due-tag">{bill.isOverdue
+                  ? t(bill.daysDiff === -1 ? 'home.overdueOne' : 'home.overdueMany', { days: -bill.daysDiff })
+                  : t(bill.daysDiff === 0 ? 'home.dueToday' : bill.daysDiff === 1 ? 'home.dueInOne' : 'home.dueInMany', { days: bill.daysDiff })}</span>
               </div>
             </div>
           ))}
@@ -82,7 +86,7 @@ function Warnings({ warnings, preferences }) {
           warnings.map((w, idx) => (
             <div key={`${w.kind}-${idx}`} className={`home-warning-item ${w.severity || 'warning'}`} role="alert">
               <AlertTriangle size={17} />
-              <span>{w.title}</span>
+              <span>{warningLabel(w, t)}</span>
             </div>
           ))
         )}
@@ -103,6 +107,8 @@ export function NeedsAttention({ bills, warnings, preferences }) {
 }
 
 function GoalProgressRing({ goal }) {
+  const { t } = useFinance();
+  const label = goal.isZeroTarget ? t('goals.setTarget') : goal.ringLabel;
   const size = 84;
   const strokeWidth = 7;
   const radius = 34;
@@ -113,7 +119,7 @@ function GoalProgressRing({ goal }) {
 
   return (
     <div className="home-goal-ring-card">
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${goal.title}: ${goal.ringLabel}`}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${goal.title}: ${label}`}>
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -145,7 +151,7 @@ function GoalProgressRing({ goal }) {
           fontWeight="700"
           fill="var(--text)"
         >
-          {goal.ringLabel}
+          {label}
         </text>
       </svg>
       <strong style={{ fontSize: 13 }}>{goal.title}</strong>

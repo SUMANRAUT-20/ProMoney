@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ProgressBar } from '../../components/ui';
 import { useFinance } from '../../context/FinanceContext';
 import { formatMonth, money } from '../../utils/formatters';
+import { accountGroup } from '../accounts/AccountFormModal';
 
 export function AccountRows({ accounts }) {
   const { t } = useFinance();
@@ -17,7 +18,7 @@ export function AccountRows({ accounts }) {
           <span className="icon-tile" aria-hidden="true"><Wallet size={16} /></span>
           <div>
             <strong>{account.name}</strong>
-            <small>{account.kind}</small>
+            <small>{t(accountGroup(account).labelKey)}</small>
           </div>
           <div className="recent-amount">
             <strong>{account.cardCredit ? t('home.creditAmount', { amount: money(account.cardCredit) }) : money(account.liveBalance)}</strong>

@@ -14,7 +14,7 @@ import { downloadTransactionsXlsx } from '../../utils/exportXlsx';
 // goals, preferences) that the Import panel can restore.
 export default function ExportSettings() {
   const finance = useFinance();
-  const { transactions, categories, accounts } = finance;
+  const { transactions, categories, accounts, t } = finance;
   const [from, setFrom] = useState(`${currentMonthISO()}-01`);
   const [to, setTo] = useState(todayISO());
 
@@ -84,30 +84,28 @@ export default function ExportSettings() {
   };
 
   return (
-    <section className="section-card card settings-card" aria-label="Export your data">
-      <h2>{finance.t('set.exportTitle')}</h2>
+    <section className="section-card card settings-card" aria-label={t('set.exportTitle')}>
+      <h2>{t('set.exportTitle')}</h2>
       <p className="muted">
-        Download your transactions for any period in the format you need — CSV, XLSX or
-        PDF, with dates, categories, accounts and totals included. For one-off questions,
-        you can also ask Nidhi for a report and download the PDF from its card.
+        {t('set.exportHint')}
       </p>
 
       <div className="setting-row">
-        <span>Date Range</span>
+        <span>{t('set.dateRange')}</span>
         <div className="settings-control export-range">
           <input
             className="settings-input"
             type="date"
-            aria-label="From date"
+            aria-label={t('set.fromDate')}
             value={from}
             max={to || undefined}
             onChange={(event) => setFrom(event.target.value)}
           />
-          <span className="muted">to</span>
+          <span className="muted">{t('set.dateTo')}</span>
           <input
             className="settings-input"
             type="date"
-            aria-label="To date"
+            aria-label={t('set.toDate')}
             value={to}
             min={from || undefined}
             onChange={(event) => setTo(event.target.value)}
@@ -117,11 +115,11 @@ export default function ExportSettings() {
 
       <div className="export-panel">
         <div className="export-panel-head">
-          <span className="export-panel-title">Export</span>
+          <span className="export-panel-title">{t('tx.export')}</span>
           <span className="export-panel-meta">
             {from && to && from <= to
-              ? `${rows.length} transaction${rows.length === 1 ? '' : 's'} in this period`
-              : 'Pick a valid date range'}
+              ? t(rows.length === 1 ? 'set.exportOne' : 'set.exportMany', { count: rows.length })
+              : t('set.invalidRange')}
           </span>
         </div>
         <div className="export-formats">
@@ -133,7 +131,7 @@ export default function ExportSettings() {
           >
             <FileSpreadsheet size={17} />
             <strong>CSV</strong>
-            <small>Spreadsheet</small>
+            <small>{t('set.spreadsheet')}</small>
           </button>
           <button
             type="button"
@@ -143,7 +141,7 @@ export default function ExportSettings() {
           >
             <Sheet size={17} />
             <strong>XLSX</strong>
-            <small>Excel workbook</small>
+            <small>{t('set.workbook')}</small>
           </button>
           <button
             type="button"
@@ -153,20 +151,19 @@ export default function ExportSettings() {
           >
             <FileDown size={17} />
             <strong>PDF</strong>
-            <small>Statement</small>
+            <small>{t('set.statement')}</small>
           </button>
         </div>
       </div>
 
       <div className="setting-row">
-        <span>Full Backup (JSON)</span>
+        <span>{t('set.fullBackup')}</span>
         <div className="settings-control">
           <button type="button" className="settings-button" onClick={downloadBackup}>
-            <DatabaseBackup size={15} /> Download backup
+            <DatabaseBackup size={15} /> {t('set.downloadBackup')}
           </button>
           <span className="muted small">
-            Accounts, categories, transactions, budgets, bills, goals and preferences —
-            restore it below with Import.
+            {t('set.backupHint')}
           </span>
         </div>
       </div>

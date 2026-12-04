@@ -18,7 +18,7 @@ export default function AuthView({ signup = false, onClose }) {
   return (
     <div className="pm-auth">
       <aside className="pm-auth-brand">
-        <Link to="/" className="pm-auth-mark" onClick={onClose} aria-label="ProMoney landing">
+        <Link to="/" className="pm-auth-mark" onClick={onClose} aria-label={t('nav.proMoneyHome')}>
           <img src="/promoney-symbol.webp" width="48" height="48" alt="" />
           ProMoney
         </Link>

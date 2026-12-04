@@ -20,12 +20,12 @@ export default function PasswordSettings({ isDemo, profile }) {
     if (newPassword.length < 10 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
       setPasswordMessage({
         kind: 'error',
-        text: 'New password must be at least 10 characters and include a letter and a number.',
+        text: 'set.passwordRule',
       });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordMessage({ kind: 'error', text: 'New password and confirmation do not match.' });
+      setPasswordMessage({ kind: 'error', text: 'auth.pwMismatch' });
       return;
     }
     setSavingPassword(true);
@@ -34,11 +34,11 @@ export default function PasswordSettings({ isDemo, profile }) {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setPasswordMessage({ kind: 'success', text: 'Password changed.' });
+      setPasswordMessage({ kind: 'success', text: 'set.passwordChanged' });
     } catch (err) {
       setPasswordMessage({
         kind: 'error',
-        text: err.status ? err.message : 'Could not reach the ProMoney server. Password not changed.',
+        text: err.status ? err.message : 'set.passwordFailed',
       });
     } finally {
       setSavingPassword(false);
@@ -49,29 +49,29 @@ export default function PasswordSettings({ isDemo, profile }) {
     <>
       <section className="section-card card settings-card">
         <h2>{t('set.securityTitle')}</h2>
-        <p className="muted">Change the password you use to sign in with email.</p>
+        <p className="muted">{t('set.passwordHint')}</p>
 
         {isDemo ? (
           <div className="setting-row">
-            <span>Password &amp; Email</span>
+            <span>{t('set.passwordEmail')}</span>
             <span className="settings-readonly">
-              Password and email changes are disabled for the shared Demo Account.
+              {t('set.demoPassword')}
             </span>
           </div>
         ) : profile && !profile.has_password ? (
           <div className="setting-row">
-            <span>Password</span>
+            <span>{t('auth.password')}</span>
             <span className="settings-readonly">
-              This account uses Google sign-in — there is no password to change.
+              {t('set.googlePassword')}
             </span>
           </div>
         ) : (
           <form onSubmit={savePassword}>
             <div className="setting-row">
-              <span>Change Password</span>
+              <span>{t('set.changePassword')}</span>
               <div className="settings-stack">
                 <div className="settings-field">
-                  <label htmlFor="settings-current-password">Current password</label>
+                  <label htmlFor="settings-current-password">{t('set.currentPassword')}</label>
                   <input
                     id="settings-current-password"
                     className="settings-input"
@@ -82,7 +82,7 @@ export default function PasswordSettings({ isDemo, profile }) {
                   />
                 </div>
                 <div className="settings-field">
-                  <label htmlFor="settings-new-password">New password</label>
+                  <label htmlFor="settings-new-password">{t('auth.newPassword')}</label>
                   <input
                     id="settings-new-password"
                     className="settings-input"
@@ -93,7 +93,7 @@ export default function PasswordSettings({ isDemo, profile }) {
                   />
                 </div>
                 <div className="settings-field">
-                  <label htmlFor="settings-confirm-password">Confirm new password</label>
+                  <label htmlFor="settings-confirm-password">{t('auth.confirmPassword')}</label>
                   <input
                     id="settings-confirm-password"
                     className="settings-input"
@@ -108,7 +108,7 @@ export default function PasswordSettings({ isDemo, profile }) {
                   type="submit"
                   disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword}
                 >
-                  Change password
+                  {t('set.changePassword')}
                 </button>
               </div>
             </div>
@@ -116,7 +116,7 @@ export default function PasswordSettings({ isDemo, profile }) {
         )}
 
         {passwordMessage && (
-          <p className={`settings-message ${passwordMessage.kind}`}>{passwordMessage.text}</p>
+          <p className={`settings-message ${passwordMessage.kind}`}>{t(passwordMessage.text)}</p>
         )}
       </section>
 

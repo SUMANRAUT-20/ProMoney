@@ -3,13 +3,13 @@ const MAX_STATEMENT_BYTES = 8 * 1024 * 1024;
 
 export function stageChatAttachment(files) {
   if (!files.length) return null;
-  if (files.length !== 1) throw new Error('Choose one file to attach.');
+  if (files.length !== 1) throw new Error('labo.oneFile');
   const file = files[0];
   const statementFormat = /\.(csv|pdf|xlsx)$/i.exec(file.name)?.[1].toLowerCase();
   const format = statementFormat ?? (file.type.startsWith('image/') || IMAGE_EXTENSION.test(file.name) ? 'photo' : null);
-  if (!format) throw new Error('Choose an image, CSV, PDF, or XLSX file. Save older XLS files as XLSX first.');
-  if (!file.size) throw new Error('This file is empty.');
-  if (statementFormat && file.size > MAX_STATEMENT_BYTES) throw new Error('Choose a statement no larger than 8 MB.');
+  if (!format) throw new Error('labo.attachFormats');
+  if (!file.size) throw new Error('labo.emptyFile');
+  if (statementFormat && file.size > MAX_STATEMENT_BYTES) throw new Error('labo.fileTooLarge');
   return { file, format };
 }
 
