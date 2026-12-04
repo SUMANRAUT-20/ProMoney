@@ -1,7 +1,5 @@
-promoney-today-combined-2026-12-01
-Base: GitHub main 10af7f3. All three of today's packs in one zip,
-for applying together on the current working clone:
-(1) Home dashboard redesign v2, (2) site-wide design rollout,
-(3) Settings port. tokens.css is pre-merged (radius-card 20px
-AND radius-lg 20px) so the extract order cannot break it.
-31 code files + FIX.md + this marker.
+promoney-final-i18n-japan-2026-12-02
+THE final state of all Dec 2 language work, against
+current GitHub main 9f22de4. Supersedes every earlier
+pack of Dec 1-2 (bilingual, landing, 30-lang, one-file,
+live-fx, language-fix). One pack, one commit.

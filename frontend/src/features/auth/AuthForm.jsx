@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { AuthField, AuthNotice, SocialSignIn } from './AuthControls';
 import { authFailure, readAuthForm } from './authValidation';
+import { useLandingLanguage } from '../landing/landingI18n';
 
 function serverField(error, signup) {
   if (signup && (error.status === 409 || error.message.startsWith('email must'))) return 'email';
@@ -12,6 +13,7 @@ function serverField(error, signup) {
 }
 
 export default function AuthForm({ signup }) {
+  const { t } = useLandingLanguage();
   const { login, register, loginDemo, isCheckingSession } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -30,7 +32,7 @@ export default function AuthForm({ signup }) {
 
   function onInput(event) {
     if (Object.keys(errors).length) {
-      const next = readAuthForm(event.currentTarget, signup).errors;
+      const next = readAuthForm(event.currentTarget, signup, t).errors;
       setErrors(Object.fromEntries(Object.keys(errors).filter((name) => next[name]).map((name) => [name, next[name]])));
     }
     const name = event.target.name;
@@ -42,7 +44,7 @@ export default function AuthForm({ signup }) {
     if (busy) return;
     setNotice('');
     setIssue(null);
-    const { errors: next, credentials, display_name } = readAuthForm(event.currentTarget, signup);
+    const { errors: next, credentials, display_name } = readAuthForm(event.currentTarget, signup, t);
     setErrors(next);
     const first = Object.keys(next)[0];
     if (first) {
@@ -58,7 +60,7 @@ export default function AuthForm({ signup }) {
     } catch (error) {
       const field = serverField(error, signup);
       if (field) setIssue({ field, message: error.message });
-      else setNotice(authFailure(error));
+      else setNotice(authFailure(error, t));
       setAction('');
     }
   }
@@ -72,7 +74,7 @@ export default function AuthForm({ signup }) {
       await loginDemo();
       setDestination('/home');
     } catch (error) {
-      setNotice(authFailure(error));
+      setNotice(authFailure(error, t));
       setAction('');
     }
   }
@@ -82,8 +84,8 @@ export default function AuthForm({ signup }) {
   const demoDone = action === 'demo' && destination;
   const passwordMode = signup ? 'new-password' : 'current-password';
   const submitLabels = signup
-    ? { idle: 'Create account', pending: 'Creating account…', done: '✓ Account created' }
-    : { idle: 'Log in', pending: 'Signing in…', done: '✓ Signed in' };
+    ? { idle: t('auth.createAccount'), pending: t('auth.creatingAccount'), done: t('auth.accountCreated') }
+    : { idle: t('auth.logIn'), pending: t('auth.signingIn'), done: t('auth.signedIn') };
   const submitLabel = submitDone ? submitLabels.done : action === 'submit' ? submitLabels.pending : submitLabels.idle;
 
   return (
@@ -91,25 +93,25 @@ export default function AuthForm({ signup }) {
       <form noValidate className="form" onSubmit={submit} onInput={onInput} aria-busy={(busy && !destination) || undefined}>
         {signup && (
           <div className="form-row">
-            <AuthField name="first_name" label="First name" autoComplete="given-name" placeholder="First name" error={fieldError('first_name')} />
-            <AuthField name="last_name" label="Last name" autoComplete="family-name" placeholder="Last name" error={fieldError('last_name')} />
+            <AuthField name="first_name" label={t('auth.firstName')} autoComplete="given-name" placeholder={t('auth.firstName')} error={fieldError('first_name')} />
+            <AuthField name="last_name" label={t('auth.lastName')} autoComplete="family-name" placeholder={t('auth.lastName')} error={fieldError('last_name')} />
           </div>
         )}
-        <AuthField name="email" label="Email address" type="email" autoComplete="email" placeholder="you@example.com" error={fieldError('email')} />
+        <AuthField name="email" label={t('auth.email')} type="email" autoComplete="email" placeholder="you@example.com" error={fieldError('email')} />
         <AuthField
           name="password"
-          label="Password"
+          label={t('auth.password')}
           type="password"
           autoComplete={passwordMode}
-          placeholder={signup ? 'At least 10 characters (letter + number)' : 'Enter your password'}
+          placeholder={signup ? t('auth.atLeast8') : t('auth.enterPassword')}
           error={fieldError('password')}
         />
         {signup ? (
-          <AuthField name="confirm_password" label="Confirm password" type="password" autoComplete={passwordMode} placeholder="Re-enter your password" error={fieldError('confirm_password')} />
+          <AuthField name="confirm_password" label={t('auth.confirmPassword')} type="password" autoComplete={passwordMode} placeholder={t('auth.confirmPlaceholder')} error={fieldError('confirm_password')} />
         ) : (
           <div className="pm-auth-help">
-            <button type="button" className="pm-auth-text-button" onClick={() => setNotice('Password reset is not available yet. No reset email has been sent.')}>
-              Forgot password?
+            <button type="button" className="pm-auth-text-button" onClick={() => setNotice(t('auth.resetUnavailable'))}>
+              {t('auth.forgot')}
             </button>
           </div>
         )}
@@ -119,7 +121,7 @@ export default function AuthForm({ signup }) {
             <span aria-live="polite">{submitLabel}</span>
           </button>
           <button className="btn secondary pm-auth-submit" type="button" disabled={busy} onClick={demo} data-confirmed={demoDone ? true : undefined}>
-            <span aria-live="polite">{demoDone ? '✓ Demo ready' : action === 'demo' ? 'Opening demo…' : 'Try Demo Account (Sample data)'}</span>
+            <span aria-live="polite">{demoDone ? t('auth.demoReady') : action === 'demo' ? t('auth.openingDemo') : t('auth.tryDemo')}</span>
           </button>
         </div>
       </form>

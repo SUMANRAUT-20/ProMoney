@@ -180,3 +180,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
   .stack-table tbody td { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1fr); align-items: center; gap: var(--space-2); padding: var(--space-1); border: 0; text-align: left; }
   .stack-table td::before { content: attr(data-label) / ""; color: var(--muted); font-size: var(--type-xs); text-align: left; }
 }
+
+/* RTL mirroring (Arabic/Urdu) */
+[dir="rtl"] .finance-table { text-align: right; }
+[dir="rtl"] .finance-table .align-right { text-align: left; }
+[dir="rtl"] .stack-table tbody td,
+[dir="rtl"] .stack-table td::before { text-align: right; }

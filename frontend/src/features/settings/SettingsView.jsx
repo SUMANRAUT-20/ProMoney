@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useFinance } from '../../context/FinanceContext';
-import { CURRENCIES } from '../../utils/currencies';
+import { SUPPORTED_UI_LANGUAGES, UI_LANGUAGE_NAMES } from '../../i18n/translations';
 import { useAuth } from '../../context/AuthContext';
 import { PageHeading } from '../../components/ui';
 import { apiClient } from '../../services/api';
@@ -78,7 +78,11 @@ export default function SettingsView() {
         // is the single source of truth, restored once at sign-in.
         // Re-applying the server copy on every Settings visit made the
         // theme flip whenever the saved copy disagreed with the live one.
-        setPreferences(loadedPrefs);
+        // Language follows the same rule: a stale server copy (e.g. a
+        // save the backend rejected) flipped the UI on every visit.
+        const liveSafePrefs = { ...loadedPrefs };
+        delete liveSafePrefs.language;
+        setPreferences(liveSafePrefs);
 
         setBudgetWarningPct(String(loadedPrefs.budget_warning_percent ?? 20));
         setBillReminderDays(String(loadedPrefs.bill_reminder_days ?? 3));
@@ -117,7 +121,11 @@ export default function SettingsView() {
       const payload = await apiClient.updatePreferences(partial);
       const saved = payload.data.preferences;
       if (saved.theme) setTheme(saved.theme);
-      setPreferences(saved);
+      // Same rule as the mount load: the response's language field
+      // is the server's copy and must not stomp the live language.
+      const savedSafe = { ...saved };
+      delete savedSafe.language;
+      setPreferences(savedSafe);
       targetMsgSetter({ kind: 'success', text: 'Settings saved to your account.' });
     } catch (err) {
       targetMsgSetter({
@@ -504,67 +512,21 @@ export default function SettingsView() {
           </div>
         </div>
 
-        <div className="setting-row">
-          <span>{t('settings.baseCurrency')}</span>
-          <select
-            className="settings-select"
-            aria-label="Base currency"
-            value={preferences.currency}
-            onChange={(event) => {
-              setPreferences({ currency: event.target.value });
-              savePreferences({ currency: event.target.value });
-            }}
-          >
-            {CURRENCIES.map((currency) => (
-              <option key={currency.code} value={currency.code}>
-                {currency.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="setting-row">
+                <div className="setting-row">
           <div>
             <span>{t('set.language')}</span>
             <div className="muted small">{t('set.languageDesc')}</div>
           </div>
-          <div className="segmented theme-picker">
-            <button
-              type="button"
-              className={language === 'en' ? 'selected' : ''}
-              onClick={() => setLanguage('en')}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              className={language === 'ja' ? 'selected' : ''}
-              onClick={() => setLanguage('ja')}
-            >
-              日本語
-            </button>
-            <button
-              type="button"
-              className={language === 'my' ? 'selected' : ''}
-              onClick={() => setLanguage('my')}
-            >
-              မြန်မာ
-            </button>
-            <button
-              type="button"
-              className={language === 'ru' ? 'selected' : ''}
-              onClick={() => setLanguage('ru')}
-            >
-              Русский
-            </button>
-            <button
-              type="button"
-              className={language === 'ne' ? 'selected' : ''}
-              onClick={() => setLanguage('ne')}
-            >
-              नेपाली
-            </button>
-          </div>
+          <select
+            className="settings-select"
+            aria-label={t('set.language')}
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+          >
+            {SUPPORTED_UI_LANGUAGES.map((code) => (
+              <option key={code} value={code}>{UI_LANGUAGE_NAMES[code]}</option>
+            ))}
+          </select>
         </div>
 
         <div className="setting-row">

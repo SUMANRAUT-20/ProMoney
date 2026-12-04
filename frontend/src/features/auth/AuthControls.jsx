@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
 import { Eye, EyeOff, Info } from 'lucide-react';
 import GoogleSignInButton from './GoogleSignInButton';
+import { useLandingLanguage } from '../landing/landingI18n';
 
 export function AuthField({ label, type, error, ...inputProps }) {
+  const { t } = useLandingLanguage();
   const id = useId();
   const [visible, setVisible] = useState(false);
   const isPassword = type === 'password';
@@ -19,7 +21,7 @@ export function AuthField({ label, type, error, ...inputProps }) {
           {...inputProps}
         />
         {isPassword && (
-          <button type="button" aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()} aria-pressed={visible} onClick={() => setVisible(!visible)}>
+          <button type="button" aria-label={visible ? t('auth.hidePassword') : t('auth.showPassword')} aria-pressed={visible} onClick={() => setVisible(!visible)}>
             {visible ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         )}
@@ -34,9 +36,10 @@ export function AuthNotice({ children }) {
 }
 
 export function SocialSignIn() {
+  const { t } = useLandingLanguage();
   return (
-    <section aria-label="Social sign-in options">
-      <div className="pm-auth-divider"><span>or continue with</span></div>
+    <section aria-label={t('auth.socialOptions')}>
+      <div className="pm-auth-divider"><span>{t('auth.orContinue')}</span></div>
       <GoogleSignInButton />
     </section>
   );

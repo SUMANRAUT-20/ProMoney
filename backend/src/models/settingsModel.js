@@ -20,9 +20,16 @@ export const SUPPORTED_CURRENCIES = [
 ];
 const SUPPORTED_DATE_FORMATS = ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'DD MMM YYYY'];
 const SUPPORTED_WEEK_STARTS = ['monday', 'sunday'];
-// UI languages (2026-11-30 port of PR #14): built-in translations
-// only — no online translation service is involved.
-export const SUPPORTED_LANGUAGES = ['en', 'ja'];
+// UI languages: the frontend's 30 built-in translations
+// (frontend/src/i18n/translations.js SUPPORTED_UI_LANGUAGES).
+// This list MUST match the frontend's — a shorter list here
+// silently rejects the account save for the other languages
+// and the UI language then flips back to the stored one.
+export const SUPPORTED_LANGUAGES = [
+  'en', 'ja', 'my', 'ru', 'ne', 'hi', 'ko', 'zh-cn', 'zh-tw', 'th',
+  'vi', 'fil', 'id', 'ms', 'ar', 'pt', 'es', 'tr', 'sv', 'nb',
+  'da', 'pl', 'de', 'fr', 'it', 'nl', 'uk', 'bn', 'ur', 'ta',
+];
 
 export const DEFAULT_WARNING_SWITCHES = {
   budget: true,

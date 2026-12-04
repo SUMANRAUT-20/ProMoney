@@ -146,3 +146,6 @@
   .landing-root .landing-chat, .landing-root .landing-final { padding: 24px; }
   .landing-root .landing-qr { width: 144px; min-height: 144px; }
 }
+
+/* RTL mirroring (Arabic/Urdu) */
+[dir="rtl"] .landing-root .landing-proof li::before { margin-right: 0; margin-left: 8px; }

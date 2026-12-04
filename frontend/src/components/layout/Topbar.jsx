@@ -66,6 +66,20 @@ export default function Topbar({ toggleMenu }) {
         const { profile, preferences: saved } = payload.data;
         if (saved.theme) setTheme(saved.theme);
         setPreferences(saved);
+        // Landing choices are the base: if the visitor picked a
+        // language/currency on the landing and the marker has
+        // not been adopted yet, they win over this snapshot.
+        // FinanceContext saves them to the account and clears it.
+        try {
+          const landing = JSON.parse(localStorage.getItem('pm_landing_choices_v1') || 'null');
+          if (landing) {
+            const over = {};
+            if (landing.language) over.language = landing.language;
+            if (Object.keys(over).length) setPreferences(over);
+          }
+        } catch {
+          // Ignore storage errors
+        }
         updateUser({ avatar_data_url: profile.avatar_data_url || null });
       })
       .catch(() => {

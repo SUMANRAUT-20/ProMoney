@@ -1,4 +1,4 @@
-// Section copy lives in i18n/frag-land.js (land. keys); the
+// Section copy lives in i18n/translations.js (land. keys); the
 // arrays below hold translation keys, resolved with the `t`
 // prop passed from LandingPage. Format-list details
 // (CSV, XLSX, PDF) are not translated and stay literal.
