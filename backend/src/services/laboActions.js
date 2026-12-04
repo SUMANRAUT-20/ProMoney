@@ -1,5 +1,6 @@
 import { tokyoTodayISO, yen } from './financeMath.js';
 import { completeLaboExtraction } from './laboChat.js';
+import { expandLaboShorthand, parseLaboAmount, statedLaboAmounts } from './laboAmounts.js';
 
 export const chatActionFields = {
   account: ['name', 'kind', 'provider', 'parent_account', 'manual_balance', 'note'],
@@ -22,13 +23,6 @@ const instructions = [
   `Allowed fields by entity: ${JSON.stringify(chatActionFields)}`,
 ].join('\n');
 
-function statedAmounts(text) {
-  const withoutDates = text.normalize('NFKC').replace(/\b\d{4}[-/]\d{1,2}(?:[-/]\d{1,2})?\b/g, ' ')
-    .replace(/JPY(?=\d)/gi, ' ');
-  return new Set([...withoutDates.matchAll(/(?<![\p{Script=Latin}\d.,−])-?\d+(?:,\d{3})*(?:\.\d+)?(?!\d|[.,]\d|[kKmMbB万億兆])/gu)]
-    .map(([value]) => Number(value.replaceAll(',', ''))));
-}
-
 export function readChatAction(answer, text) {
   let parsed;
   try {
@@ -44,13 +38,14 @@ export function cleanChatAction(parsed, text) {
   const { entity, operation, target, values } = parsed;
   if (!(operations[entity] ?? ['create', 'edit', 'delete']).includes(operation)) return null;
 
-  const stated = statedAmounts(text);
+  const stated = statedLaboAmounts(text);
   const clean = {};
   for (const key of chatActionFields[entity]) {
     const value = values?.[key];
     if (amounts.has(key)) {
-      if ((typeof value === 'number' || typeof value === 'string') && String(value).trim()
-        && Number.isSafeInteger(Number(value)) && Number(value) >= 0 && stated.has(Number(value))) clean[key] = yen(value);
+      if ((typeof value !== 'number' && typeof value !== 'string') || !String(value).trim()) continue;
+      const amount = parseLaboAmount(value) ?? Number(value);
+      if (Number.isSafeInteger(amount) && amount >= 0 && stated.has(amount)) clean[key] = yen(amount);
     } else if (typeof value === 'string' && value.trim()) {
       clean[key] = value.trim().slice(0, 200);
     }
@@ -61,7 +56,7 @@ export function cleanChatAction(parsed, text) {
 export async function proposeLaboAction(text, options) {
   const answer = await completeLaboExtraction([
     { role: 'system', content: `${instructions}\nTODAY: ${tokyoTodayISO()}` },
-    { role: 'user', content: text },
+    { role: 'user', content: expandLaboShorthand(text) },
   ], options);
   return readChatAction(answer, text);
 }

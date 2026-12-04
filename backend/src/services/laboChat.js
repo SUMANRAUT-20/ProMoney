@@ -11,6 +11,7 @@
 
 import { buildLaboMessages } from './laboConversation.js';
 import { completeWonderTurn } from './wonderConversation.js';
+import { expandLaboShorthand, parseLaboAmount } from './laboAmounts.js';
 
 export { buildLaboMessages } from './laboConversation.js';
 export const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
@@ -255,7 +256,7 @@ export function buildParseMessages({ text, categories, today, wordMap }) {
     { role: 'system', content: PARSE_RULES },
     {
       role: 'user',
-      content: `Today is ${today}. Categories: ${JSON.stringify(list)}${remembered}\nText: ${String(text)}`
+      content: `Today is ${today}. Categories: ${JSON.stringify(list)}${remembered}\nText: ${expandLaboShorthand(String(text))}`
     }
   ];
 }
@@ -263,7 +264,7 @@ export function buildParseMessages({ text, categories, today, wordMap }) {
 function normalizeProposalItem(item, categories, today) {
   if (!item || typeof item !== 'object') return null;
   const kind = item.kind === 'income' ? 'income' : item.kind === 'expense' ? 'expense' : null;
-  const amount = Math.round(Number(item.amount));
+  const amount = parseLaboAmount(item.amount) ?? Math.round(Number(item.amount));
   if (!kind || !Number.isFinite(amount) || amount <= 0 || amount > 100000000) return null;
 
   const ofKind = categories.filter((c) => c.kind === kind);

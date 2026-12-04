@@ -8,6 +8,7 @@ import { errorHandler } from '../src/middleware/errorHandler.js';
 import { UserModel } from '../src/models/userModel.js';
 import apiRouter from '../src/routes/index.js';
 import { readChatAction } from '../src/services/laboActions.js';
+import { parseLaboAmount, statedLaboAmounts } from '../src/services/laboAmounts.js';
 import { tokyoTodayISO } from '../src/services/financeMath.js';
 import { makeChatProposal, confirmChatAction } from '../../frontend/src/features/labo/chatActionProposal.js';
 
@@ -193,6 +194,107 @@ test('Action preview whitelists fields and only keeps monetary amounts present i
     values: { title: 'Train Pass', target_amount: 48000, target_date: '2027-01-31' },
   });
   assert.equal(readChatAction('{"entity":"account","operation":"delete"}', 'Delete account'), null);
+});
+
+test('Nidhi parses whole-yen input and k shorthand without accepting a unit like kg', () => {
+  for (const [input, amount] of [
+    ['25k', 25000], ['25K', 25000], ['1.5k', 1500], ['0.5k', 500], ['25kg', null],
+    ['25000', 25000], ['25,000', 25000], ['¥25000', 25000], ['25000 yen', 25000],
+    ['25kyen', null], ['0.0005k', null], ['1.005k', 1005],
+  ]) {
+    assert.equal(parseLaboAmount(input), amount, input);
+    assert.deepEqual([...statedLaboAmounts(input)], amount === null ? [] : [amount], input);
+  }
+  assert.equal(readChatAction(JSON.stringify({
+    entity: 'budget', operation: 'create', values: { amount_limit: '25k' },
+  }), 'Set the limit to 25K').values.amount_limit, 25000);
+});
+
+function conversation(owner) {
+  const history = [];
+  return async (question) => {
+    const { status, data } = await owner('labo/chat', 'POST', { question, history });
+    assert.equal(status, 200);
+    assert.doesNotMatch(data.answer, /tell me a little more/i);
+    history.push({ role: 'user', content: question }, { role: 'assistant', content: data.answer });
+    return data;
+  };
+}
+
+test('A pending Food & Dining limit understands 25k and remains a proposal until confirmed', async (t) => {
+  const session = await fixture(t);
+  const owner = await session();
+  mockMeta(t, () => assert.fail('Completing a pending budget should not call a model'));
+  const ask = conversation(owner);
+  assert.match((await ask('Create a budget for Food & Dining')).answer, /budget limit.*Food & Dining/i);
+  const { action } = await ask('25k');
+  const finance = await actionFinance(owner);
+  const { proposal } = makeChatProposal(action, finance);
+  assert.equal(proposal.draft.category, 'Food & Dining');
+  assert.equal(proposal.draft.amount_limit, 25000);
+  assert.deepEqual(finance.budgets, []);
+});
+
+test('A pending question re-asks in context and confirms a guess drawn from the user’s own reply', async (t) => {
+  const session = await fixture(t);
+  const owner = await session();
+  mockMeta(t, () => assert.fail('Clarifying a pending budget should not call a model'));
+  const ask = conversation(owner);
+  await ask('Create a budget');
+  await ask('Food & Dining');
+  const noGuess = await ask('what do you mean?');
+  assert.match(noGuess.answer, /budget limit.*Food & Dining/i);
+  assert.doesNotMatch(noGuess.answer, /¥\d/);
+  assert.equal((await ask('25kg')).action, undefined);
+  const possible = await ask('maybe 25k?');
+  assert.match(possible.answer, /Did you mean ¥25,000.*Food & Dining/);
+  assert.equal(possible.action, undefined);
+  assert.match((await ask('what do you mean?')).answer, /Did you mean ¥25,000/);
+  assert.equal((await ask('yes')).action.values.amount_limit, 25000);
+  assert.deepEqual((await owner('budgets')).data, []);
+});
+
+test('A pending date and category attach to the same bill draft before any other intent', async (t) => {
+  const session = await fixture(t);
+  const owner = await session();
+  const calls = [];
+  mockMeta(t, ({ messages }) => {
+    const text = messages.at(-1).content;
+    calls.push(text);
+    if (text.includes('旅行')) return toolTurn('propose_budget', { category: 'Food & Dining', budget_month: tokyoTodayISO().slice(0, 7) });
+    return toolTurn('propose_bill', { name: 'Internet', frequency: 'monthly', amount: 1200 });
+  });
+  const ask = conversation(owner);
+  assert.match((await ask('Create a monthly bill for Internet for ¥1,200')).answer, /due date.*Internet/);
+  assert.match((await ask('2026-12-25')).answer, /category.*Internet/);
+  const { action } = await ask('Utilities');
+  assert.deepEqual(action.values, { name: 'Internet', amount: 1200, due_date: '2026-12-25', frequency: 'monthly', category: 'Utilities' });
+  assert.deepEqual(calls, ['Create a monthly bill for Internet for ¥1,200']);
+  assert.deepEqual((await owner('bills')).data, []);
+  const askJapanese = conversation(owner);
+  assert.match((await askJapanese('旅行用の予算を作って')).answer, /予算の上限額/);
+  assert.match((await askJapanese('たぶん25k？')).answer, /¥25,000.*「はい」/);
+  assert.equal((await askJapanese('はい')).action.values.amount_limit, 25000);
+});
+
+test('The previous limit wording can be recovered from the transcript and a new topic clears it', async (t) => {
+  const session = await fixture(t);
+  const owner = await session();
+  mockMeta(t, ({ messages }) => {
+    assert.equal(messages.at(-1).content, 'Hello!');
+    return turn('Hello.');
+  });
+  const history = [
+    { role: 'user', content: 'Create a budget' },
+    { role: 'assistant', content: 'Which category?' },
+    { role: 'user', content: 'Food & Dining' },
+    { role: 'assistant', content: 'How much ¥ limit?' },
+  ];
+  const { data } = await owner('labo/chat', 'POST', { question: '25k', history });
+  assert.equal(data.action.values.amount_limit, 25000);
+  const ask = conversation(owner);
+  await ask('Create a budget for Food & Dining');
+  assert.equal((await ask('Hello!')).answer, 'Hello.');
 });
 
 test('Six chat proposals use the page APIs only after confirmation and stay isolated per user', async (t) => {

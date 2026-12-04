@@ -25,6 +25,10 @@ const createFields = {
   account: ['name', 'kind'],
   category: ['name', 'kind'],
 };
+export const pendingFieldTypes = {
+  amount: 'amount', amount_limit: 'amount', target_amount: 'amount',
+  budget_month: 'month', due_date: 'date', category: 'category',
+};
 const actionHelp = {
   transaction: 'Preview a recorded income or expense, or edit an existing transaction. For multiple new entries use items, with a title in note, amount, kind and an existing category per row. Use an available account, or the sole account if only one is available.',
   goal: 'Preview a savings goal. For creation only title and target_amount are required. Use the name the user meant, with obvious spelling corrections. Do not ask for a target date or monthly plan unless the user wants one.',
@@ -159,4 +163,14 @@ export function actionFromTool(name, args, options) {
   const action = checkedAction(entity, input, options);
   if (!action) return null;
   return { answer: actionAnswer, action };
+}
+
+export function pendingActionFromTool(name, args, { finance, userText }) {
+  const entity = name.replace(/^propose_/, '');
+  if (!Object.hasOwn(createFields, entity) || !args || args.items !== undefined
+    || (args.operation && args.operation !== 'create')) return null;
+  const action = cleanChatAction({ entity, operation: 'create', values: args }, userText);
+  if (!action || !validFields(action, finance)) return null;
+  const field = createFields[entity].find((key) => action.values[key] === undefined);
+  return Object.hasOwn(pendingFieldTypes, field) ? { name, field, values: action.values } : null;
 }
