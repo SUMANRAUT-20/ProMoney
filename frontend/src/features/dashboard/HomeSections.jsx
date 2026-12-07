@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Bot, CheckCircle2, ReceiptText, Send } from 'lucide-react';
+import { AlertTriangle, Bot, CheckCircle2, ReceiptText, Send } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Amount, EmptyState } from '../../components/ui';
+import { EmptyState } from '../../components/ui';
 import { useFinance } from '../../context/FinanceContext';
 import { formatDate, money } from '../../utils/formatters';
 import { categoryLabel } from '../../i18n/categoryLabel';
@@ -190,54 +190,6 @@ export function SavingsGoals({ goals }) {
         <div className="home-goals-rings-grid">
           {goals.slice(0, 4).map((goal) => (
             <GoalProgressRing key={goal.id} goal={goal} />
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
-
-export function RecentTransactions({ transactions }) {
-  const navigate = useNavigate();
-  const { t } = useFinance();
-
-  return (
-    <section className="section-card card home-recent" aria-label={t('home.recentTransactions')}>
-      <div className="section-title">
-        <h2>{t('home.recentTransactionsCaps')}</h2>
-        <button className="text-action" type="button" onClick={() => navigate('/transactions')}>
-          {t('home.seeAll')}
-        </button>
-      </div>
-
-      {transactions.length === 0 ? (
-        <EmptyState
-          icon="💳"
-          title={t('home.noTransactionsYet')}
-          description={t('home.noTransactionsDesc')}
-          action={
-            <button className="btn primary compact" type="button" onClick={() => navigate('/transactions')}>
-              {t('common.recordTransactions')}
-            </button>
-          }
-        />
-      ) : (
-        <div className="recent-list">
-          {transactions.map((tx) => (
-            <div key={tx.id} className="recent-row">
-              <div className={`transaction-dot ${tx.kind}`}>
-                {tx.kind === 'income' ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
-              </div>
-              <div>
-                <strong>{tx.displayTitle}</strong>
-                <small>
-                  {tx.categoryName} · {formatDate(tx.transaction_date)}
-                </small>
-              </div>
-              <div className="recent-amount">
-                <Amount amount={tx.amount} type={tx.kind} />
-              </div>
-            </div>
           ))}
         </div>
       )}
