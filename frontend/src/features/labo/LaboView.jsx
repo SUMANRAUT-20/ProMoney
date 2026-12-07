@@ -197,7 +197,7 @@ export default function LaboView() {
         <div className="labo-composer">
           <div className="labo-quick">
             {quickQuestions.map((q) => (
-              <button key={q} type="button" className="labo-chip" onClick={() => ask(translations.en[q], q)} disabled={busy}>
+              <button key={q} type="button" className="labo-chip" onClick={() => ask(translations.en[q] ?? q, q)} disabled={busy}>
                 {t(q)}
               </button>
             ))}

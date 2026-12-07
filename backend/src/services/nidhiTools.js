@@ -1,6 +1,7 @@
 import { cleanChatAction, chatActionFields } from './laboActions.js';
 import { iso } from './financeMath.js';
 import { PERIOD_SUMMARY_TOOL } from './nidhiPeriodTool.js';
+import { GROW_PLAN_TOOL } from './nidhiGrowTool.js';
 
 const string = { type: 'string' };
 const integer = { type: 'integer', minimum: 0, description: 'Whole JPY amount supplied by the user' };
@@ -57,6 +58,9 @@ const period = object({
   from: { ...string, description: 'Use an explicitly given YYYY-MM-DD, YYYY-MM, YYYY, or Q1 YYYY (Q1–Q4). For a month name with no year use MM. Use "today", "this year", "last year", "this month", "last month", or "last N months" (N in digits) for relative periods. The server resolves calendar boundaries.' },
   to: { ...string, description: 'For a named range, the inclusive end in the same format as from. Omit for a single named period. Use any year the user explicitly gave for the range on both endpoints when it applies to both.' },
 }, ['from']);
+
+export const growPlanTool = tool(GROW_PLAN_TOOL,
+  'Read the Grow plan for a question about growing money, using extra money, or starting to invest. The engine supplies the amounts and the app formats the answer. This tool makes no changes.', object({}));
 
 export const nidhiTools = [
   ...Object.keys(createFields).map(actionTool),
