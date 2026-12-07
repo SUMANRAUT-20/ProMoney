@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
@@ -44,7 +45,7 @@ test('Take photo opens a rear-camera input and stages the receipt without sendin
     button = controls.find(({ props }) => props['aria-label'] === 'Take photo');
     camera = controls.find(({ props }) => props.capture === 'environment');
   });
-  assert.match(html, /<button[^>]+aria-label="Take photo"[^>]+title="Take photo"/);
+  assert.match(html, /<button[^>]+aria-label="Take photo"[^>]+title="Take photo"[^>]*><svg[^>]+class="lucide lucide-image"/);
   assert.equal(camera.props.type, 'file');
   assert.equal(camera.props.accept, 'image/*');
   camera.ref.current = { click: openPicker };
@@ -64,4 +65,10 @@ test('Take photo opens a rear-camera input and stages the receipt without sendin
   assert.equal(changeDraft.mock.callCount(), 0);
   assert.equal(send.mock.callCount(), 0);
   assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('The photo shortcut is hidden by default and shown at the tablet breakpoint', () => {
+  const css = readFileSync(new URL('../src/features/labo/laboChat.css', import.meta.url), 'utf8');
+  assert.match(css, /\.labo-camera\s*\{\s*display:\s*none;/);
+  assert.match(css, /@media\s*\(max-width:\s*800px\)\s*\{\s*\.labo-composer \.labo-input-row \.labo-camera\s*\{\s*display:\s*inline-flex;/);
 });

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Aperture, Camera, Mic, MicOff, Paperclip, Send, X } from 'lucide-react';
+import { Camera, Image, Mic, MicOff, Paperclip, Send, X } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
 
 function fileSize(bytes) {
@@ -55,7 +55,7 @@ export default function LaboComposer({
         </button>
         <button type="button" className="btn secondary compact labo-camera" onClick={() => cameraInput.current?.click()}
           disabled={busy} aria-label="Take photo" title="Take photo">
-          <Aperture size={16} aria-hidden="true" />
+          <Image size={16} aria-hidden="true" />
         </button>
         <button type="button" className={`btn ${isListening ? 'primary' : 'secondary'} compact`}
           onClick={toggleListening} disabled={busy || !speechSupported} aria-pressed={isListening}
