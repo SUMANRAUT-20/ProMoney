@@ -60,6 +60,8 @@ function simulate(sorted, budget) {
   return { months: null, totalInterest: null, payoffOrder };
 }
 
+export const avalancheOrder = (debts) => debts.toSorted((a, b) => b.apr - a.apr || a.balance - b.balance);
+
 export function comparePayoff(liabilities, monthlyBudget, terms = {}) {
   const budget = scenarioYen(monthlyBudget);
   const debts = liabilities.filter(({ balance }) => balance > 0).map((debt) => {
@@ -75,7 +77,7 @@ export function comparePayoff(liabilities, monthlyBudget, terms = {}) {
   if (!budget || debts.reduce((sum, debt) => sum + debt.monthlyPayment, 0) > budget) {
     throw new RangeError('Enter a positive monthly payoff amount that covers all required payments.');
   }
-  const avalanche = debts.toSorted((a, b) => b.apr - a.apr || a.balance - b.balance);
+  const avalanche = avalancheOrder(debts);
   const snowball = debts.toSorted((a, b) => a.balance - b.balance || b.apr - a.apr);
   return {
     avalanche: { priority: avalanche.map(({ name }) => name), ...simulate(avalanche, budget) },

@@ -11,9 +11,10 @@ import { memoryCategory } from '../services/nidhiMemory.js';
 import { appCapabilityAnswer } from '../services/laboConversation.js';
 import { requestedImportGuidance } from '../services/nidhiTools.js';
 import { readPendingTurn } from '../services/laboPending.js';
-import { chatForPeriod, chatForUser } from './nidhiChatContext.js';
+import { chatForGrow, chatForGrowResources, chatForPeriod, chatForUser } from './nidhiChatContext.js';
 import { chatExportFormat } from '../services/chatExportRequest.js';
 import { requestsPeriodSummary } from '../services/nidhiPeriodTool.js';
+import { growResourceQuery, requestsGrowPlan } from '../services/nidhiGrowTool.js';
 
 export const laboController = {
   async chat(req, res, next) {
@@ -31,9 +32,13 @@ export const laboController = {
       const pending = readPendingTurn(userId, history, text);
       const guidance = !pending && (appCapabilityAnswer(text) || requestedImportGuidance(text));
       const periodOnly = !pending && requestsPeriodSummary(text) && !chatExportFormat(text);
+      const growResources = !pending && growResourceQuery(text, history);
+      const growOnly = !pending && requestsGrowPlan(text) && !chatExportFormat(text);
       const data = pending ? await chatForUser({ userId, question: text, history, pending })
         : guidance ? { answer: guidance }
+        : growResources ? await chatForGrowResources(growResources, userId)
         : periodOnly ? await chatForPeriod({ userId, question: text, history })
+        : growOnly ? await chatForGrow({ userId, question: text })
         : await getLaboShortcut(text, userId) || await chatForUser({ userId, question: text, history });
       return res.set('Cache-Control', 'no-store').json({ status: 'ok', data });
     } catch (err) {

@@ -18,6 +18,7 @@ export const QUICK_QUESTIONS = [
   'labo.askCompare',
   'labo.askIncome',
   'labo.askPlan',
+  'How can I grow my money?',
 ];
 
 const VOICE_MUTE_STORAGE_KEY = 'pm_labo_voice_muted_v1';
