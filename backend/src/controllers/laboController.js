@@ -14,6 +14,7 @@ import { readPendingTurn } from '../services/laboPending.js';
 import { chatForGrow, chatForGrowResources, chatForPeriod, chatForUser } from './nidhiChatContext.js';
 import { chatExportFormat } from '../services/chatExportRequest.js';
 import { requestsPeriodSummary } from '../services/nidhiPeriodTool.js';
+import { isRasterImageDataUrl } from '../services/imageDataUrl.js';
 import { growResourceQuery, requestsGrowPlan } from '../services/nidhiGrowTool.js';
 
 export const laboController = {
@@ -100,15 +101,15 @@ export const laboController = {
   async scan(req, res, next) {
     try {
       const { image, categories, today, language, userHint } = req.body ?? {};
-      if (typeof image !== 'string' || !/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(image)) {
+      if (typeof image === 'string' && image.length > 1800000) {
         return res.status(400).json({
-          error: 'image must be a base64 data:image/(jpeg|png|webp) URL',
+          error: 'image payload is too large (max ~1.3MB compressed)',
           status: 400,
         });
       }
-      if (image.length > 1800000) {
+      if (typeof image !== 'string' || !isRasterImageDataUrl(image)) {
         return res.status(400).json({
-          error: 'image payload is too large (max ~1.3MB compressed)',
+          error: 'image must be a base64 data:image/(jpeg|png|webp) URL',
           status: 400,
         });
       }

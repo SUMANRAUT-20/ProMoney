@@ -80,16 +80,6 @@ export { verifyAnswerNumbers } from './laboGrounding.js';
 
 // --- Groq Provider (Fallback — KEPT intact) ---
 
-function logProviderFailure(provider, status, body, apiKey) {
-  const text = String(body);
-  console.error('[LA-BO provider error]', provider, status, apiKey ? text.replaceAll(apiKey, '[REDACTED]') : text);
-}
-
-async function logProviderHttpError(provider, response, apiKey) {
-  const body = await response.text().catch(() => '(response body could not be read)');
-  logProviderFailure(provider, response.status, body, apiKey);
-}
-
 async function fetchProvider(provider, fetchImpl, url, options) {
   try {
     return await fetchImpl(url, options);
@@ -122,7 +112,7 @@ async function groqComplete(messages, {
     })
   });
   if (!response.ok) {
-    await logProviderHttpError('groq', response, apiKey);
+    console.error('[LA-BO provider error]', 'groq', response.status);
     const err = new Error(`Groq request failed with status ${response.status}`);
     err.code = 'GROQ_UPSTREAM';
     err.status = response.status;
@@ -131,7 +121,7 @@ async function groqComplete(messages, {
   const payload = await response.json();
   const answer = extractCompletionText(payload);
   if (!answer) {
-    logProviderFailure('groq', response.status, JSON.stringify(payload), apiKey);
+    console.error('[LA-BO provider error]', 'groq', response.status);
     const err = new Error('Groq returned an empty answer.');
     err.code = 'GROQ_UPSTREAM';
     throw err;
@@ -162,7 +152,7 @@ async function metaAttempt(messages, { apiKey, model, url, fetchImpl, temperatur
   });
   if (!response.ok) {
     if (privateInput) console.warn('[Nidhi Meta]', 'HTTP status', response.status);
-    else await logProviderHttpError('meta', response, apiKey);
+    else console.error('[LA-BO provider error]', 'meta', response.status);
     const err = new Error(`Meta API request failed with status ${response.status}`);
     err.code = 'META_UPSTREAM';
     err.status = response.status;
@@ -204,7 +194,7 @@ export async function metaComplete(messages, {
       continue;
     }
     if (privateInput) console.warn('[Nidhi Meta]', 'Empty completion', status);
-    else logProviderFailure('meta', status, JSON.stringify(payload), cleanKey);
+    else console.error('[LA-BO provider error]', 'meta', status);
     const err = new Error('Meta API returned an empty answer.');
     err.code = 'META_UPSTREAM';
     throw err;

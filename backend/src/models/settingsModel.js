@@ -1,4 +1,5 @@
 import { getDbPool } from '../db.js';
+import { isRasterImageDataUrl } from '../services/imageDataUrl.js';
 
 /**
  * User Settings / Preferences Model — DATABASE STORE (MySQL / TiDB Cloud)
@@ -159,6 +160,9 @@ export function validateAvatar(body) {
   }
   if (value.length > MAX_AVATAR_DATA_URL_LENGTH) {
     return { error: `avatar_data_url is too large (max ${MAX_AVATAR_DATA_URL_LENGTH} characters)` };
+  }
+  if (!isRasterImageDataUrl(value)) {
+    return { error: 'avatar_data_url must contain a JPEG, PNG, or WebP image' };
   }
   return { avatarDataUrl: value };
 }
