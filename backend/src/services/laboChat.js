@@ -12,6 +12,7 @@
 import { buildLaboMessages } from './laboConversation.js';
 import { completeWonderTurn } from './wonderConversation.js';
 import { expandLaboShorthand, parseLaboAmount } from './laboAmounts.js';
+import { printedYen, RECEIPT_ITEM_RULES, reviewReceiptItems } from './receiptScan.js';
 
 export { buildLaboMessages } from './laboConversation.js';
 export const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
@@ -474,15 +475,16 @@ const PHOTO_SCAN_RULES = [
   'You read photos of receipts, bills, or invoices for the ProMoney personal finance app.',
   'Reply with ONLY a JSON object — no markdown fences, no extra text.',
   'If the image is a readable receipt, bill, or invoice with a clear JPY amount, reply:',
-  '{"action":"add","kind":"expense","amount":1480,"category_name":"Food & Dining","transaction_date":"2026-11-15","note":"FamilyMart Shinjuku","message":"I read your receipt from FamilyMart Shinjuku for ¥1,480. Check the details on the card below and tap Confirm & Save."}',
+  '{"action":"add","kind":"expense","amount":null,"category_name":null,"transaction_date":"YYYY-MM-DD","note":"merchant as printed","message":"Review the details before saving."}',
   'If the image is blurry, unreadable, has no clear amount, or is NOT a bill/receipt/invoice, NEVER guess or invent any number — reply:',
   '{"action":"unreadable","message":"I couldn\'t read a clear bill or receipt from that photo, so I won\'t guess any numbers. Please try a clearer photo or type the details."}',
   'Rules:',
-  '- amount MUST be the exact positive integer JPY total visible on the bill/receipt. Never guess.',
+  '- amount MUST be the exact positive integer JPY grand total printed on the bill/receipt. Never calculate, round, or guess it.',
   '- transaction_date: YYYY-MM-DD printed on the bill/receipt; if no date is visible, use today\'s date.',
   '- note: payee / store / bill title from the image (concise, max 100 chars).',
   '- category_name: MUST be copied from the provided category list; if unsure, use "Other Expense".',
-  '- message: warm, casual, friend-like 1-2 sentence reply in the user\'s language (Japanese if language is ja-JP, Roman Nepali if the user wrote Roman Nepali, otherwise English).'
+  ...RECEIPT_ITEM_RULES,
+  '- message: a short reply in the user\'s language (Japanese if language is ja-JP, Roman Nepali if the user wrote Roman Nepali, otherwise English). Leave amounts out of the message.'
 ].join('\n');
 
 export function buildNonMetaPhotoMessage(language = 'en-US', userHint = '') {
@@ -579,8 +581,10 @@ export function extractPhotoScanResult(rawContent, categories, today, language =
     };
   }
 
-  const proposals = extractProposals(rawContent, categories, today);
-  if (proposals.length === 0) {
+  const amount = printedYen(parsed.amount);
+  const total = parsed.action === 'add' && amount > 0
+    ? normalizeProposalItem({ ...parsed, amount }, categories, today) : null;
+  if (!total) {
     return {
       proposal: null,
       proposals: [],
@@ -589,15 +593,19 @@ export function extractPhotoScanResult(rawContent, categories, today, language =
     };
   }
 
-  const first = proposals[0];
+  const review = reviewReceiptItems(parsed, total, categories);
+  if (review) {
+    return { proposal: review.items[0], proposals: review.items, receipt: review.receipt, unreadable: false,
+      message: "I found line items on this receipt. Review them and choose which ones to add." };
+  }
   const msg =
     typeof parsed.message === 'string' && parsed.message.trim()
       ? parsed.message.trim()
-      : `I read ${first.note} for ¥${first.amount.toLocaleString('ja-JP')} (${first.category_name}, ${first.transaction_date}). Check or edit the fields below before tapping Confirm & Save.`;
+      : `I read ${total.note} for ¥${total.amount.toLocaleString('ja-JP')} (${total.category_name}, ${total.transaction_date}). Check or edit the fields below before tapping Confirm & Save.`;
 
   return {
-    proposal: first,
-    proposals,
+    proposal: total,
+    proposals: [total],
     unreadable: false,
     message: msg,
   };
@@ -654,6 +662,7 @@ export async function scanReceiptWithLabo({
     fetchImpl,
     temperature: 0,
     maxTokens: META_MAX_COMPLETION_TOKENS,
+    privateInput: true,
   });
 
   const result = extractPhotoScanResult(rawContent, categories, today, language, userHint);

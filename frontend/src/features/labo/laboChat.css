@@ -264,6 +264,9 @@
   border-radius: var(--radius-control);
 }
 .labo-proposal-item label { display: grid; gap: var(--space-1); min-width: 0; }
+.labo-receipt-details { margin-bottom: var(--space-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.labo-receipt-item { grid-template-columns: auto minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+.labo-receipt-select { align-self: start; justify-items: center; cursor: pointer; }
 
 @keyframes labo-thinking-glow {
   from { opacity: 0.45; transform: scaleX(0.7); }
@@ -291,6 +294,9 @@
   .labo-composer .labo-input-row { display: grid; grid-template-columns: 40px 44px 40px 40px minmax(0, 1fr) auto; }
   .labo-composer .filter-input { grid-column: 1 / 6; width: 100%; min-width: 0; }
   .labo-composer .labo-input-row button[type="submit"] { grid-column: 6; grid-row: 2; }
+  .labo-receipt-item { grid-template-columns: auto repeat(2, minmax(0, 1fr)); }
+  .labo-receipt-select { grid-row: span 2; }
+  .labo-receipt-name { grid-column: span 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {

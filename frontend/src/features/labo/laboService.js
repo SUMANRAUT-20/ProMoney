@@ -185,9 +185,12 @@ export async function scanLaboReceiptPhoto({
     ...item,
     itemId: item.itemId || makeId('prop'),
   }));
+  const totalProposal = data.receipt?.totalProposal;
   return {
     proposal: proposals[0] || null,
     proposals,
+    receipt: totalProposal ? { totalProposal, subtotal: data.receipt.subtotal, taxDistributed: data.receipt.taxDistributed,
+      merchant: totalProposal.note, date: totalProposal.transaction_date } : null,
     unreadable: Boolean(data.unreadable || proposals.length === 0),
     requiresMetaProvider: Boolean(data.requiresMetaProvider),
     message:
@@ -198,4 +201,44 @@ export async function scanLaboReceiptPhoto({
     provider: data.provider || 'meta',
     model: data.model || null,
   };
+}
+
+export function redistributeReceiptTax(items) {
+  const groups = new Map();
+  for (const item of items) {
+    if (!item.selected || item.taxEdited || !item.taxSplit) continue;
+    const { group } = item.taxSplit;
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(item);
+  }
+  const updated = new Map();
+  for (const rows of groups.values()) {
+    // Original fractions keep each selected group's tax proportional to its printed subtotal.
+    const divisor = BigInt(rows[0].taxSplit.subtotal);
+    const remainders = rows.reduce((sum, { taxSplit }) => sum + BigInt(taxSplit.remainder), 0n);
+    const extra = Number((remainders + divisor / 2n) / divisor);
+    rows.sort((a, b) => a.taxSplit.rank - b.taxSplit.rank).forEach((item, rank) => {
+      const taxShare = item.taxSplit.floor + Number(rank < extra);
+      updated.set(item, { ...item, taxShare, amount: item.taxSplit.printedAmount + taxShare });
+    });
+  }
+  return items.map((item) => updated.get(item) ?? item);
+}
+
+export function receiptReconciliation(items, printedTotal, printedSubtotal) {
+  let selectedTotal = 0;
+  let taxTotal = 0;
+  let edited = false;
+  for (const item of items) {
+    if (!item.selected) continue;
+    const amount = Number(item.amount);
+    if (!Number.isSafeInteger(amount) || amount <= 0) return null;
+    selectedTotal += amount;
+    if (item.taxEdited) edited = true;
+    else taxTotal += item.taxShare ?? 0;
+  }
+  if (!Number.isSafeInteger(selectedTotal)) return null;
+  const itemTotal = selectedTotal - taxTotal;
+  return { itemTotal, taxTotal, selectedTotal, edited, difference: selectedTotal - printedTotal,
+    subtotalMismatch: printedSubtotal != null && itemTotal !== printedSubtotal };
 }
