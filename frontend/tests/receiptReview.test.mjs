@@ -15,11 +15,12 @@ async function loadProposalCard(t) {
     server: { middlewareMode: true, hmr: false, watch: null, ws: false },
   });
   t.after(() => vite.close());
-  return (await vite.ssrLoadModule('/src/features/labo/TransactionProposals.jsx')).default;
+  const { default: TransactionProposals } = await vite.ssrLoadModule('/src/features/labo/TransactionProposals.jsx');
+  return { vite, TransactionProposals };
 }
 
 test('A mismatched receipt shows the printed difference and never adjusts or inserts an item', async (t) => {
-  const TransactionProposals = await loadProposalCard(t);
+  const { TransactionProposals } = await loadProposalCard(t);
   const items = receiptExtraction.items.map(({ name, amount }, i) => ({
     note: name, amount, itemId: i + 1, kind: 'expense', selected: true,
   }));
@@ -38,26 +39,50 @@ test('A mismatched receipt shows the printed difference and never adjusts or ins
   assert.deepEqual(items.map(({ amount }) => amount), receiptExtraction.items.map(({ amount }) => amount));
 });
 
-test('The receipt banner reconciles the printed tax and updates if that tax is unchecked', async (t) => {
-  const TransactionProposals = await loadProposalCard(t);
+test('The receipt displays tax-included item prices and rescales the split for selected, unedited items', async (t) => {
+  const { vite, TransactionProposals } = await loadProposalCard(t);
+  const { redistributeReceiptTax } = await vite.ssrLoadModule('/src/features/labo/laboService.js');
   const categories = [{ id: 7, name: 'Groceries', kind: 'expense' }];
   const render = (extraction) => {
     const { proposals, receipt } = extractPhotoScanResult(JSON.stringify(extraction), categories, '2026-11-20');
     const items = proposals.map((item, i) => ({ ...item, itemId: i + 1 }));
-    const view = () => renderToStaticMarkup(createElement(TransactionProposals, { pendingProposals: items, receipt, categories }));
+    const view = (pendingProposals = items) => renderToStaticMarkup(createElement(TransactionProposals, { pendingProposals, receipt, categories }));
     return { items, view };
   };
   const { items, view } = render(aeonReceipt);
   const preview = view();
   assert.match(preview, /Items ¥690 \+ Tax ¥55 = Receipt total ¥745/);
-  assert.match(preview, /aria-label="Select Tax \(8%\)" checked/);
-  assert.doesNotMatch(preview, /class="form-error"/);
-  items.at(-1).selected = false;
-  assert.match(view(), /class="form-error">Items: ¥690 · Receipt total: ¥745 · Difference: -¥55/);
-  assert.deepEqual(items.map(({ amount }) => amount), [392, 298, 55]);
+  assert.match(preview, /value="423"[^>]*>[^<]*<span[^>]*>¥392 \+ tax ¥31/);
+  assert.match(preview, /value="322"[^>]*>[^<]*<span[^>]*>¥298 \+ tax ¥24/);
+  assert.doesNotMatch(preview, /class="form-error"|aria-label="Select Tax/);
+  assert.match(preview, /Add selected \(2\)/);
+
+  const onlyYogurt = redistributeReceiptTax([items[0], { ...items[1], selected: false }]);
+  assert.equal(onlyYogurt[0].amount, 423);
+  assert.match(view(onlyYogurt), /Items ¥392 \+ Tax ¥31 = Selected total ¥423/);
+
+  const edited = redistributeReceiptTax([{ ...items[0], amount: '430', taxEdited: true }, items[1]]);
+  assert.deepEqual(edited.map(({ amount }) => amount), ['430', 322]);
+  assert.match(view(edited), /Selected total: ¥752 · Receipt total: ¥745 · Difference: ¥7/);
+  assert.doesNotMatch(view(edited), /¥392 \+ tax ¥31/);
 
   const { subtotal, tax_lines: _taxLines, ...receipt } = aeonReceipt;
   const inclusive = render({ ...receipt, amount: subtotal }).view();
   assert.match(inclusive, /Items: ¥690 · Receipt total: ¥690 · Difference: ¥0/);
   assert.doesNotMatch(inclusive, /class="form-error"|aria-label="Select Tax/);
+});
+
+test('A selection recalculates remainder priority instead of reusing the original share', async (t) => {
+  const { vite } = await loadProposalCard(t);
+  const { redistributeReceiptTax } = await vite.ssrLoadModule('/src/features/labo/laboService.js');
+  const extraction = { ...aeonReceipt, amount: 201, subtotal: 200, tax_lines: [{ amount: 1 }],
+    items: aeonReceipt.items.map((item) => ({ ...item, amount: 100 })) };
+  const { proposals } = extractPhotoScanResult(JSON.stringify(extraction), [
+    { id: 1, name: 'Groceries', kind: 'expense' },
+  ], '2026-11-20');
+  assert.deepEqual(proposals.map(({ amount }) => amount), [101, 100]);
+  const changed = redistributeReceiptTax([{ ...proposals[0], selected: false }, proposals[1]]);
+  assert.equal(changed[1].amount, 101);
+  const restored = redistributeReceiptTax([{ ...changed[0], selected: true }, changed[1]]);
+  assert.deepEqual(restored.map(({ amount }) => amount), [101, 100]);
 });

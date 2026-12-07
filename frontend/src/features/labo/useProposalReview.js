@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { makeId, money } from '../../utils/formatters';
 import { proposalError, saveConfirmedProposals, undoConfirmedProposals } from './confirmedProposals';
+import { redistributeReceiptTax } from './laboService';
 
 function confirmationLabel(items, receipt) {
   if (receipt) return `Added ${items.length} receipt ${items.length === 1 ? 'item' : 'items'}.`;
@@ -19,19 +20,25 @@ export function useProposalReview({ finance, messages, setMessages, busy, setBus
 
   function updateProposalItem(itemId, patch) {
     const categories = finance.categories || [];
-    setReview((review) => ({ ...review, items: review.items.map((item) => {
-      if (item.itemId !== itemId) return item;
-      const next = { ...item, ...patch };
-      if (patch.category_id !== undefined) {
-        const match = categories.find((category) => String(category.id) === String(patch.category_id));
-        if (match || review.receipt) next.category_name = match?.name ?? null;
-        if (review.receipt && !match) next.category_id = null;
-      } else if (patch.kind !== undefined) {
-        const match = categories.find((category) => category.kind === patch.kind);
-        if (match) Object.assign(next, { category_id: match.id, category_name: match.name });
-      }
-      return next;
-    }) }));
+    setReview((review) => {
+      const taxDistributed = review.receipt?.taxDistributed;
+      const items = review.items.map((item) => {
+        if (item.itemId !== itemId) return item;
+        const next = { ...item, ...patch };
+        if (taxDistributed && patch.amount !== undefined) next.taxEdited = true;
+        if (patch.category_id !== undefined) {
+          const match = categories.find((category) => String(category.id) === String(patch.category_id));
+          if (match || review.receipt) next.category_name = match?.name ?? null;
+          if (review.receipt && !match) next.category_id = null;
+        } else if (patch.kind !== undefined) {
+          const match = categories.find((category) => category.kind === patch.kind);
+          if (match) Object.assign(next, { category_id: match.id, category_name: match.name });
+        }
+        return next;
+      });
+      const redistribute = taxDistributed && (patch.amount !== undefined || patch.selected !== undefined);
+      return { ...review, items: redistribute ? redistributeReceiptTax(items) : items };
+    });
   }
 
   const removeProposalItem = (itemId) => setReview((review) => ({

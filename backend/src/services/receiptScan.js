@@ -7,6 +7,7 @@ export const RECEIPT_ITEM_RULES = [
   '- For each item, choose the nearest expense category from the supplied names, or null if none fits. Never infer an item, quantity, or price from the category or user note.',
   '- Return subtotal as the printed whole-JPY subtotal before separately charged tax. Omit subtotal if no such line is printed, and use null if the line is present but unreadable. Return tax_lines as [{"amount":null,"rate":null}] for separately charged tax lines (such as 外税). Use [] when none are printed. Do not report included-tax breakdowns (such as 内税) as extra charges, or count a tax summary again when its component amounts are printed.',
   '- Copy each tax amount and rate only if printed. Keep an unreadable tax amount null. Do not calculate any tax amount, subtotal or rate from the other printed figures.',
+  '- Include tax_rate on each item when its rate is printed or unambiguously identified by a printed mark and legend (such as ※ = 8%). Leave it null otherwise. Do not infer a rate from the item description or calculate a rate.',
 ];
 
 export function printedYen(value) {
@@ -28,38 +29,69 @@ function receiptItem(item, total, categories) {
   };
 }
 
-function reconciledTaxRows(lines, selected, itemTotal, subtotalMatches, total) {
-  if (!subtotalMatches || !Array.isArray(lines) || !lines.length) return [];
-  const amounts = lines.map((line) => printedYen(line?.amount));
-  if (amounts.some((amount) => !(amount > 0))) return [];
-  if (itemTotal + amounts.reduce((sum, amount) => sum + amount, 0) !== total.amount) return [];
+function printedRate(value) {
+  const match = /^(\d+(?:\.\d+)?)\s*%?$/.exec(String(value ?? '').normalize('NFKC').trim());
+  return match && Number.isFinite(Number(match[1])) ? Number(match[1]) : null;
+}
 
-  const first = selected[0];
-  const sharedCategory = selected.every((item) => item.category_id === first.category_id) ? first : null;
-  return lines.map((line, i) => {
-    const rate = /^(\d+(?:\.\d+)?)\s*%?$/.exec(String(line.rate ?? '').normalize('NFKC').trim());
-    return {
-      kind: 'expense', note: rate ? `Tax (${rate[1]}%)` : 'Tax', amount: amounts[i],
-      transaction_date: total.transaction_date, category_id: sharedCategory?.category_id ?? null,
-      category_name: sharedCategory?.category_name ?? null, selected: true, receiptTax: true,
-    };
+function taxGroups(lines, selected, taxTotal) {
+  const pooled = [{ rows: selected, tax: taxTotal }];
+  if (lines.some(({ rate }) => rate === null)) return pooled;
+  const groups = new Map();
+  for (const { rate, amount } of lines) {
+    const group = groups.get(rate) ?? { rows: [], tax: 0 };
+    group.tax += amount;
+    groups.set(rate, group);
+  }
+  for (const row of selected) {
+    if (row.rate === 0 && !groups.has(0)) groups.set(0, { rows: [], tax: 0 });
+    if (!groups.has(row.rate)) return pooled;
+    groups.get(row.rate).rows.push(row);
+  }
+  const assigned = [...groups.values()].filter(({ rows, tax }) => rows.length || tax > 0);
+  return assigned.every(({ rows }) => rows.length) ? assigned : pooled;
+}
+
+function allocatePrintedTax(items, groups) {
+  const updated = [...items];
+  groups.forEach(({ rows, tax }, group) => {
+    const subtotal = rows.reduce((sum, { index }) => sum + items[index].amount, 0);
+    const divisor = BigInt(subtotal);
+    const shares = rows.map(({ index }) => {
+      const printedAmount = items[index].amount;
+      const scaled = BigInt(printedAmount) * BigInt(tax);
+      return { index, printedAmount, floor: Number(scaled / divisor), remainder: Number(scaled % divisor) };
+    });
+    const extra = tax - shares.reduce((sum, { floor }) => sum + floor, 0);
+    shares.sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+    shares.forEach(({ index, printedAmount, floor, remainder }, rank) => {
+      const taxShare = floor + Number(rank < extra);
+      updated[index] = { ...items[index], amount: printedAmount + taxShare, taxShare,
+        taxSplit: { printedAmount, group, subtotal, floor, remainder, rank } };
+    });
   });
+  return updated;
 }
 
 export function reviewReceiptItems(parsed, totalProposal, categories) {
   if (parsed.line_items_clear !== true || !Array.isArray(parsed.items) || totalProposal.kind !== 'expense') return null;
   const items = parsed.items.map((item) => receiptItem(item, totalProposal, categories));
   if (items.some((item) => !item)) return null;
-  const selected = items.filter((item) => item.selected);
+  const selected = items.flatMap((item, index) => item.selected ? [{ index, rate: printedRate(parsed.items[index].tax_rate) }] : []);
   if (!selected.length) return null;
-  const itemTotal = selected.reduce((sum, item) => sum + item.amount, 0);
+  const itemTotal = selected.reduce((sum, { index }) => sum + items[index].amount, 0);
   const subtotal = printedYen(parsed.subtotal);
   const subtotalMatches = !Object.hasOwn(parsed, 'subtotal') || itemTotal === subtotal;
-  const taxes = reconciledTaxRows(parsed.tax_lines, selected, itemTotal, subtotalMatches, totalProposal);
-  const selectedTotal = itemTotal + taxes.reduce((sum, row) => sum + row.amount, 0);
+  const lines = Array.isArray(parsed.tax_lines) ? parsed.tax_lines.map((line) => ({
+    amount: printedYen(line?.amount), rate: printedRate(line?.rate),
+  })) : [];
+  const taxTotal = lines.reduce((sum, { amount }) => sum + (amount ?? 0), 0);
+  const taxDistributed = subtotalMatches && taxTotal > 0 && lines.every(({ amount }) => amount !== null && amount >= 0)
+    && itemTotal + taxTotal === totalProposal.amount;
+  const selectedTotal = taxDistributed ? itemTotal + taxTotal : itemTotal;
   return {
-    items: [...items, ...taxes],
+    items: taxDistributed ? allocatePrintedTax(items, taxGroups(lines, selected, taxTotal)) : items,
     receipt: { totalProposal, selectedTotal, difference: selectedTotal - totalProposal.amount,
-      ...(subtotal !== null && { subtotal }) },
+      ...(subtotal !== null && { subtotal }), ...(taxDistributed && { taxDistributed }) },
   };
 }

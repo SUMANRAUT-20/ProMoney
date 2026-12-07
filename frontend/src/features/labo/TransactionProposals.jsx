@@ -19,13 +19,19 @@ function ReceiptDetails({ receipt, updateReceipt, busy }) {
 
 function ReceiptSummary({ receipt, totals }) {
   const printedTotal = money(receipt.totalProposal.amount);
-  const tax = totals?.taxTotal;
-  const mismatch = totals && (totals.difference !== 0 || totals.subtotalMismatch);
-  if (tax && !mismatch) {
-    return <p role="status" className="muted small">Items {money(totals.itemTotal)} + Tax {money(tax)} = Receipt total {printedTotal}</p>;
+  if (receipt.taxDistributed && totals) {
+    const selected = money(totals.selectedTotal);
+    if (totals.edited) {
+      return <p role="status" className={totals.difference ? "form-error" : "muted small"}>
+        Selected total: {selected} · Receipt total: {printedTotal} · Difference: {money(totals.difference)}
+      </p>;
+    }
+    const total = totals.difference ? `Selected total ${selected}` : `Receipt total ${printedTotal}`;
+    return <p role="status" className="muted small">Items {money(totals.itemTotal)} + Tax {money(totals.taxTotal)} = {total}</p>;
   }
+  const mismatch = totals && (totals.difference !== 0 || totals.subtotalMismatch);
   return <p role="status" className={mismatch ? "form-error" : "muted small"}>
-    Items: {totals ? money(totals.itemTotal) : "—"}{tax ? ` · Tax: ${money(tax)}` : ""} · Receipt total: {printedTotal} · Difference: {totals ? money(totals.difference) : "—"}
+    Items: {totals ? money(totals.itemTotal) : "—"} · Receipt total: {printedTotal} · Difference: {totals ? money(totals.difference) : "—"}
     {totals?.subtotalMismatch && <span> · Printed subtotal: {money(receipt.subtotal)}</span>}
     {!totals && <span> · Enter a positive whole-yen amount for each selected item.</span>}
   </p>;
@@ -93,6 +99,9 @@ export default function TransactionProposals({
                   disabled={Boolean(receipt && busy)}
                   onChange={(e) => updateProposalItem(item.itemId, { amount: e.target.value })}
                 />
+                {receipt && item.taxSplit && !item.taxEdited && <span className="muted small">
+                  {money(item.taxSplit.printedAmount)} + tax {money(item.taxShare)}
+                </span>}
                 {receipt && item.uncertain && <span className="muted small">Price unreadable on receipt</span>}
               </label>
 
