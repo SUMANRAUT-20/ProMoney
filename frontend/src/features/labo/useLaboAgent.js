@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useFinance } from '../../context/FinanceContext';
 import { apiClient } from '../../services/api';
-import { makeId, money } from '../../utils/formatters';
+import { makeId } from '../../utils/formatters';
 import { useStatementImport } from './useStatementImport';
 import { useAllocationConfirmation } from './useAllocationConfirmation';
 import { useChatActions } from './useChatActions';
+import { useProposalReview } from './useProposalReview';
 import {
   QUICK_QUESTIONS,
   compressReceiptImage,
@@ -37,7 +38,6 @@ export function useLaboAgent() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [pendingProposals, setPendingProposals] = useState([]);
   const statement = useStatementImport({ busy, setBusy, setError, setMessages, finance });
   const confirmAllocation = useAllocationConfirmation({ finance, busy, setBusy, setError, setMessages });
   const chatActions = useChatActions({ finance, setBusy, setError, setMessages });
@@ -61,43 +61,10 @@ export function useLaboAgent() {
     [voiceMuted, voiceLang]
   );
 
-  // Undo a specific saved message (or the latest saved message if no id passed)
-  const undoSave = useCallback(
-    async (targetMessageId = null) => {
-      const targetMsg = targetMessageId
-        ? messages.find((m) => m.id === targetMessageId && m.savedIds?.length && !m.undone)
-        : [...messages].reverse().find((m) => m.savedIds?.length && !m.undone);
-
-      if (!targetMsg) {
-        const noUndoText = 'There is no recent save from Nidhi to undo.';
-        setMessages((prev) => [...prev, { id: makeId('msg'), role: 'ai', text: noUndoText }]);
-        speak(noUndoText);
-        return false;
-      }
-
-      setBusy(true);
-      setError('');
-      try {
-        for (const txId of targetMsg.savedIds) {
-          await finance.removeTransaction(txId);
-        }
-        setMessages((prev) =>
-          prev.map((m) => (m.id === targetMsg.id ? { ...m, undone: true } : m))
-        );
-        const undoneReply = `Undone — removed ${targetMsg.savedIds.length} ${
-          targetMsg.savedIds.length === 1 ? 'record' : 'records'
-        }.`;
-        speak(undoneReply);
-        return true;
-      } catch (err) {
-        setError(err.message || 'Could not undo the saved transaction(s).');
-        return false;
-      } finally {
-        setBusy(false);
-      }
-    },
-    [messages, finance, speak]
-  );
+  const { setProposals, ...proposals } = useProposalReview({
+    finance, messages, setMessages, busy, setBusy, setError, speak,
+  });
+  const { undoSave } = proposals;
 
   const replyWithMemory = useCallback((question, text, extra) => {
     const id = makeId('msg');
@@ -137,7 +104,7 @@ export function useLaboAgent() {
         const { answer, action, transactions, report, signature, downloadFormat, warnings, purchase, allocation, web, chart } =
           await sendLaboQuestion({ question, messages });
         const reply = (action && chatActions.preview(action)) || answer;
-        if (transactions?.length) setPendingProposals(transactions.map((item) => ({ ...item, itemId: makeId('prop') })));
+        if (transactions?.length) setProposals(transactions.map((item) => ({ ...item, itemId: makeId('prop') })));
         replyWithMemory(question, reply, { report, signature, downloadFormat, warnings, purchase, allocation, web, chart });
         if (warnings) speak([reply, ...warnings].join('\n'), true);
         else speak(reply);
@@ -153,39 +120,7 @@ export function useLaboAgent() {
         setBusy(false);
       }
     },
-    [input, busy, messages, speak, undoSave, chatActions, replyWithMemory]
-  );
-
-  const removeProposalItem = useCallback((itemId) => {
-    setPendingProposals((prev) => prev.filter((item) => item.itemId !== itemId));
-  }, []);
-
-  const updateProposalItem = useCallback(
-    (itemId, patch) => {
-      setPendingProposals((prev) =>
-        prev.map((item) => {
-          if (item.itemId !== itemId) return item;
-          const next = { ...item, ...patch };
-          if (patch.kind !== undefined && patch.category_id === undefined) {
-            const firstCat = (finance.categories || []).find((c) => c.kind === patch.kind);
-            if (firstCat) {
-              next.category_id = firstCat.id;
-              next.category_name = firstCat.name;
-            }
-          } else if (patch.category_id !== undefined) {
-            const matchedCat = (finance.categories || []).find(
-              (c) => String(c.id) === String(patch.category_id)
-            );
-            if (matchedCat) {
-              next.category_id = matchedCat.id;
-              next.category_name = matchedCat.name;
-            }
-          }
-          return next;
-        })
-      );
-    },
-    [finance.categories]
+    [input, busy, messages, speak, undoSave, chatActions, replyWithMemory, setProposals]
   );
 
   const scanPhoto = useCallback(
@@ -210,11 +145,7 @@ export function useLaboAgent() {
           userHint: hint,
         });
 
-        if (!result.unreadable && result.proposals.length > 0) {
-          setPendingProposals(result.proposals);
-        } else {
-          setPendingProposals([]);
-        }
+        setProposals(result.unreadable ? [] : result.proposals, result.receipt);
         setMessages((prev) => [...prev, { id: makeId('msg'), role: 'ai', text: result.message }]);
         speak(result.message);
         return result;
@@ -229,76 +160,8 @@ export function useLaboAgent() {
         setBusy(false);
       }
     },
-    [busy, finance.categories, voiceLang, speak]
+    [busy, finance.categories, voiceLang, speak, setProposals]
   );
-
-  const confirmProposal = useCallback(async () => {
-    if (pendingProposals.length === 0 || busy) return [];
-    for (const item of pendingProposals) {
-      const amt = Math.round(Number(item.amount));
-      if (!Number.isSafeInteger(amt) || amt <= 0) {
-        setError('Every proposed item must have a positive whole-yen JPY amount.');
-        return [];
-      }
-      if (!String(item.note || '').trim()) {
-        setError('Every proposed item needs a short payee or title.');
-        return [];
-      }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(item.transaction_date || ''))) {
-        setError('Every proposed item must have a valid YYYY-MM-DD date.');
-        return [];
-      }
-    }
-    setBusy(true);
-    setError('');
-    try {
-      const savedRecords = [];
-      const defaultAccId = finance.accounts?.[0]?.id ? String(finance.accounts[0].id) : null;
-      for (const item of pendingProposals) {
-        const cleanAmt = Math.round(Number(item.amount));
-        const cleanNote = String(item.note || item.category_name).trim().slice(0, 120);
-        const created = await finance.addTransaction({
-          kind: item.kind,
-          amount: cleanAmt,
-          category_id: item.category_id,
-          category_name: item.category_name,
-          account_id: item.account_id ?? defaultAccId,
-          transaction_date: item.transaction_date,
-          note: cleanNote,
-          title: cleanNote,
-        });
-        if (created?.id !== undefined) savedRecords.push(created);
-      }
-      const totalAmt = pendingProposals.reduce((s, p) => s + Math.round(Number(p.amount || 0)), 0);
-      const label =
-        pendingProposals.length === 1
-          ? `Added ${money(Math.round(Number(pendingProposals[0].amount)))} ${pendingProposals[0].category_name} (${String(pendingProposals[0].note).trim()})`
-          : `Added ${pendingProposals.length} transactions (${money(totalAmt)} total)`;
-
-      setPendingProposals([]);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: makeId('msg'),
-          role: 'ai',
-          text: label,
-          savedIds: savedRecords.map((r) => r.id),
-          undone: false,
-        },
-      ]);
-      speak(label);
-      return savedRecords;
-    } catch (err) {
-      setError(err.message || 'Could not save confirmed transactions.');
-      return [];
-    } finally {
-      setBusy(false);
-    }
-  }, [pendingProposals, busy, finance, speak]);
-
-  const dismissProposal = useCallback(() => {
-    setPendingProposals([]);
-  }, []);
 
   const toggleListening = useCallback(() => {
     if (!speechSupported) {
@@ -361,8 +224,8 @@ export function useLaboAgent() {
     setInput,
     busy,
     error,
-    pendingProposal: pendingProposals[0] || null,
-    pendingProposals,
+    pendingProposal: proposals.pendingProposals[0] || null,
+    ...proposals,
     quickQuestions: QUICK_QUESTIONS,
     voiceLang,
     isListening,
@@ -370,11 +233,6 @@ export function useLaboAgent() {
     toggleListening,
     ask,
     scanPhoto,
-    updateProposalItem,
-    removeProposalItem,
-    confirmProposal,
-    dismissProposal,
-    undoSave,
     categories: finance.categories || [],
     statement,
     confirmAllocation,

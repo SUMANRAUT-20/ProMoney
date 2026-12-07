@@ -30,7 +30,7 @@ function similarTitle(first, second) {
     (/[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}]/u.test(shorter) && longer.startsWith(shorter));
 }
 
-function suggestCategory(row, categories) {
+export function suggestCategory(row, categories) {
   const title = titleKey(row.note);
   const choices = categories.filter((category) => category.kind === row.kind);
   const fileCategory = titleKey(row.categoryLabel);

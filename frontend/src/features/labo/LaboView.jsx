@@ -32,6 +32,7 @@ export default function LaboView() {
     busy,
     error,
     pendingProposals,
+    receipt,
     quickQuestions,
     voiceLang,
     isListening,
@@ -43,6 +44,8 @@ export default function LaboView() {
     removeProposalItem,
     confirmProposal,
     dismissProposal,
+    updateReceipt,
+    chooseReceiptTotal,
     undoSave,
     categories,
     statement,
@@ -56,7 +59,7 @@ export default function LaboView() {
   const { logRef, onScroll, newAnswer, showLatest } = useChatScroll(
     messages, busy, pendingProposals.length, statement.rows.length,
   );
-  const proposalsTotal = pendingProposals.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const proposalsTotal = receipt ? null : pendingProposals.reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
   function stageFiles(files) {
     if (!files.length) return;
@@ -169,6 +172,9 @@ export default function LaboView() {
               <TransactionProposals
                 pendingProposals={pendingProposals}
                 proposalsTotal={proposalsTotal}
+                receipt={receipt}
+                updateReceipt={updateReceipt}
+                chooseReceiptTotal={chooseReceiptTotal}
                 categories={categories}
                 busy={busy}
                 dismissProposal={dismissProposal}

@@ -185,9 +185,11 @@ export async function scanLaboReceiptPhoto({
     ...item,
     itemId: item.itemId || makeId('prop'),
   }));
+  const totalProposal = data.receipt?.totalProposal;
   return {
     proposal: proposals[0] || null,
     proposals,
+    receipt: totalProposal ? { totalProposal, merchant: totalProposal.note, date: totalProposal.transaction_date } : null,
     unreadable: Boolean(data.unreadable || proposals.length === 0),
     requiresMetaProvider: Boolean(data.requiresMetaProvider),
     message:
@@ -198,4 +200,16 @@ export async function scanLaboReceiptPhoto({
     provider: data.provider || 'meta',
     model: data.model || null,
   };
+}
+
+export function receiptReconciliation(items, printedTotal) {
+  let selectedTotal = 0;
+  for (const item of items) {
+    if (!item.selected) continue;
+    const amount = Number(item.amount);
+    if (!Number.isSafeInteger(amount) || amount <= 0) return null;
+    selectedTotal += amount;
+    if (!Number.isSafeInteger(selectedTotal)) return null;
+  }
+  return { selectedTotal, difference: selectedTotal - printedTotal };
 }

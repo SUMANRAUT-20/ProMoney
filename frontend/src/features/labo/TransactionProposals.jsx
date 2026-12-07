@@ -1,45 +1,71 @@
 import { Check, Trash2, X } from "lucide-react";
 import { money } from "../../utils/formatters";
+import { receiptReconciliation } from "./laboService";
+
+function ReceiptDetails({ receipt, updateReceipt, busy }) {
+  return (
+    <div className="labo-proposal-item labo-receipt-details">
+      <label><span className="muted small">Merchant</span>
+        <input value={receipt.merchant} maxLength={120} disabled={busy}
+          onChange={(e) => updateReceipt({ merchant: e.target.value })} />
+      </label>
+      <label><span className="muted small">Date</span>
+        <input type="date" value={receipt.date} disabled={busy}
+          onChange={(e) => updateReceipt({ date: e.target.value })} />
+      </label>
+    </div>
+  );
+}
 
 export default function TransactionProposals({
   pendingProposals, proposalsTotal, categories, busy,
   dismissProposal, updateProposalItem, removeProposalItem, confirmProposal,
+  receipt, updateReceipt, chooseReceiptTotal,
 }) {
+  const selectedCount = receipt ? pendingProposals.filter((item) => item.selected).length : pendingProposals.length;
+  const totals = receipt && receiptReconciliation(pendingProposals, receipt.totalProposal.amount);
   return (
     <div
       className="card confirm-card"
       role="region"
-      aria-label="Confirm proposed transactions"
+      aria-label={receipt ? "Review receipt items" : "Confirm proposed transactions"}
     >
       <div className="section-title">
         <strong>
-          Confirm Before Saving ({pendingProposals.length}{" "}
-          {pendingProposals.length === 1 ? "item" : "items"} · {money(proposalsTotal)})
+          {receipt ? "Review receipt items" : `Confirm Before Saving (${pendingProposals.length} ${pendingProposals.length === 1 ? "item" : "items"} · ${money(proposalsTotal)})`}
         </strong>
         <button
           type="button"
           className="icon-button"
           onClick={dismissProposal}
+          disabled={Boolean(receipt && busy)}
           aria-label="Cancel proposal"
         >
           <X size={16} />
         </button>
       </div>
 
+      {receipt && <ReceiptDetails receipt={receipt} updateReceipt={updateReceipt} busy={busy} />}
       <div className="labo-proposal-list">
         {pendingProposals.map((item) => {
           const catsOfKind = categories.filter((c) => c.kind === item.kind);
           return (
-            <div className="labo-proposal-item" key={item.itemId}>
-              <label>
-                <span className="muted small">Payee / Title</span>
+            <div className={receipt ? "labo-proposal-item labo-receipt-item" : "labo-proposal-item"} key={item.itemId}>
+              {receipt && <label className="labo-receipt-select"><span className="muted small">Add</span>
+                <input type="checkbox" checked={item.selected} disabled={busy} aria-label={`Select ${item.note}`}
+                  onChange={(e) => updateProposalItem(item.itemId, { selected: e.target.checked })} />
+              </label>}
+              <label className={receipt ? "labo-receipt-name" : undefined}>
+                <span className="muted small">{receipt ? "Item name" : "Payee / Title"}</span>
                 <input
                   type="text"
                   value={item.note ?? ""}
                   maxLength={120}
-                  aria-label="Proposed payee or title"
+                  aria-label={receipt ? "Item name" : "Proposed payee or title"}
+                  disabled={Boolean(receipt && busy)}
                   onChange={(e) => updateProposalItem(item.itemId, { note: e.target.value })}
                 />
+                {receipt && item.quantity && <span className="muted small">Qty · {item.quantity}</span>}
               </label>
 
               <label>
@@ -50,11 +76,13 @@ export default function TransactionProposals({
                   step="1"
                   value={item.amount ?? ""}
                   aria-label="Proposed amount JPY"
+                  disabled={Boolean(receipt && busy)}
                   onChange={(e) => updateProposalItem(item.itemId, { amount: e.target.value })}
                 />
+                {receipt && item.uncertain && <span className="muted small">Price unreadable on receipt</span>}
               </label>
 
-              <label>
+              {!receipt && <label>
                 <span className="muted small">Date</span>
                 <input
                   type="date"
@@ -62,15 +90,17 @@ export default function TransactionProposals({
                   aria-label="Proposed transaction date"
                   onChange={(e) => updateProposalItem(item.itemId, { transaction_date: e.target.value })}
                 />
-              </label>
+              </label>}
 
               <label>
                 <span className="muted small">Category</span>
                 <select
                   value={item.category_id ?? ""}
                   aria-label="Proposed category"
+                  disabled={Boolean(receipt && busy)}
                   onChange={(e) => updateProposalItem(item.itemId, { category_id: e.target.value })}
                 >
+                  {receipt && <option value="">Uncategorized</option>}
                   {catsOfKind.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -79,8 +109,8 @@ export default function TransactionProposals({
                 </select>
               </label>
 
-              {item.account_name && <span className="small">Account · {item.account_name}</span>}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8 }}>
+              {!receipt && item.account_name && <span className="small">Account · {item.account_name}</span>}
+              {!receipt && <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8 }}>
                 <strong>{money(Math.round(Number(item.amount || 0)))}</strong>
                 <button
                   type="button"
@@ -91,18 +121,26 @@ export default function TransactionProposals({
                 >
                   <Trash2 size={14} />
                 </button>
-              </div>
+              </div>}
             </div>
           );
         })}
       </div>
 
+      {receipt && <p role="status" className={totals?.difference ? "form-error" : "muted small"}>
+        Items: {totals ? money(totals.selectedTotal) : "—"} · Receipt total: {money(receipt.totalProposal.amount)} · Difference: {totals ? money(totals.difference) : "—"}
+        {!totals && <span> · Enter a positive whole-yen amount for each selected item.</span>}
+      </p>}
       <div className="form-actions">
         <button type="button" className="btn secondary compact" onClick={dismissProposal} disabled={busy}>
           Cancel
         </button>
-        <button type="button" className="btn primary compact" onClick={confirmProposal} disabled={busy}>
-          <Check size={14} /> Confirm &amp; Save ({pendingProposals.length})
+        {receipt && <button type="button" className="btn secondary compact" onClick={chooseReceiptTotal} disabled={busy}>
+          Total only
+        </button>}
+        <button type="button" className="btn primary compact" onClick={confirmProposal}
+          disabled={busy || Boolean(receipt && (!totals || !selectedCount))}>
+          <Check size={14} /> {receipt ? "Add selected" : "Confirm & Save"} ({selectedCount})
         </button>
       </div>
     </div>
