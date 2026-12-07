@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { Camera, Mic, MicOff, Paperclip, Send, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Camera, Image, Mic, MicOff, Paperclip, Send, X } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
 
 function fileSize(bytes) {
@@ -15,7 +15,36 @@ export default function LaboComposer({
   const { t } = useFinance();
   const statementInput = useRef(null);
   const photoInput = useRef(null);
+  const cameraInput = useRef(null);
   const textInput = useRef(null);
+  const cameraMenuId = useId();
+  const cameraControl = useRef(null);
+  const cameraButton = useRef(null);
+  const takePhotoButton = useRef(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+
+  useEffect(() => {
+    if (!cameraOpen) return;
+    const dismissOutside = (event) => {
+      if (!cameraControl.current?.contains(event.target)) setCameraOpen(false);
+    };
+    takePhotoButton.current?.focus();
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('focusin', dismissOutside);
+    };
+  }, [cameraOpen]);
+
+  const closeCameraMenu = () => {
+    cameraButton.current?.focus();
+    setCameraOpen(false);
+  };
+  const choosePhoto = (inputRef) => {
+    closeCameraMenu();
+    inputRef.current?.click();
+  };
   const onFileSelection = (event) => {
     stageFiles(event.currentTarget.files);
     event.currentTarget.value = '';
@@ -41,14 +70,36 @@ export default function LaboComposer({
           aria-label={t('labo.uploadStatement')} onChange={onFileSelection} />
         <input ref={photoInput} type="file" accept="image/*" hidden
           aria-label={t('labo.uploadPhoto')} onChange={onFileSelection} />
+        <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden
+          onChange={onFileSelection} />
         <button type="button" className="btn secondary compact" onClick={() => statementInput.current?.click()}
           disabled={busy || statementPending} aria-label={t('labo.attachStatement')}
           title={t('labo.statementHint')}>
           <Paperclip size={16} aria-hidden="true" />
         </button>
+        <div className="labo-camera" ref={cameraControl} onKeyDown={(event) => {
+          if (cameraOpen && event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            closeCameraMenu();
+          }
+        }}>
+          <button type="button" className="btn secondary compact" ref={cameraButton}
+            onClick={() => setCameraOpen(!cameraOpen)} disabled={busy} aria-label="Camera" title="Camera"
+            aria-expanded={cameraOpen} aria-controls={cameraMenuId}>
+            <Camera size={16} aria-hidden="true" />
+          </button>
+          <div className="labo-camera-options" id={cameraMenuId} hidden={!cameraOpen}
+            role="group" aria-label="Camera options">
+            <button type="button" className="btn secondary compact" ref={takePhotoButton}
+              onClick={() => choosePhoto(cameraInput)}>Take photo</button>
+            <button type="button" className="btn secondary compact"
+              onClick={() => choosePhoto(photoInput)}>Choose image</button>
+          </div>
+        </div>
         <button type="button" className="btn secondary compact" onClick={() => photoInput.current?.click()}
           disabled={busy} aria-label={t('labo.attachPhoto')} title={t('labo.attachPhoto')}>
-          <Camera size={16} aria-hidden="true" />
+          <Image size={16} aria-hidden="true" />
         </button>
         <button type="button" className={`btn ${isListening ? 'primary' : 'secondary'} compact`}
           onClick={toggleListening} disabled={busy || !speechSupported} aria-pressed={isListening}
