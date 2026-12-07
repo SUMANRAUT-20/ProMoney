@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Camera, Mic, MicOff, Paperclip, Send, X } from 'lucide-react';
+import { Aperture, Camera, Mic, MicOff, Paperclip, Send, X } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
 
 function fileSize(bytes) {
@@ -15,6 +15,7 @@ export default function LaboComposer({
   const { t } = useFinance();
   const statementInput = useRef(null);
   const photoInput = useRef(null);
+  const cameraInput = useRef(null);
   const textInput = useRef(null);
   const onFileSelection = (event) => {
     stageFiles(event.currentTarget.files);
@@ -41,6 +42,8 @@ export default function LaboComposer({
           aria-label={t('labo.uploadStatement')} onChange={onFileSelection} />
         <input ref={photoInput} type="file" accept="image/*" hidden
           aria-label={t('labo.uploadPhoto')} onChange={onFileSelection} />
+        <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden
+          onChange={onFileSelection} />
         <button type="button" className="btn secondary compact" onClick={() => statementInput.current?.click()}
           disabled={busy || statementPending} aria-label={t('labo.attachStatement')}
           title={t('labo.statementHint')}>
@@ -49,6 +52,10 @@ export default function LaboComposer({
         <button type="button" className="btn secondary compact" onClick={() => photoInput.current?.click()}
           disabled={busy} aria-label={t('labo.attachPhoto')} title={t('labo.attachPhoto')}>
           <Camera size={16} aria-hidden="true" />
+        </button>
+        <button type="button" className="btn secondary compact labo-camera" onClick={() => cameraInput.current?.click()}
+          disabled={busy} aria-label="Take photo" title="Take photo">
+          <Aperture size={16} aria-hidden="true" />
         </button>
         <button type="button" className={`btn ${isListening ? 'primary' : 'secondary'} compact`}
           onClick={toggleListening} disabled={busy || !speechSupported} aria-pressed={isListening}

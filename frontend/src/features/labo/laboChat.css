@@ -194,6 +194,11 @@
   flex: none;
   min-height: 40px;
 }
+.labo-composer .labo-input-row .labo-camera {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--green-dark);
+}
 
 .labo-composer-error {
   margin-bottom: var(--space-2);
@@ -276,9 +281,9 @@
   .labo-hero-pill h1 { font-size: var(--type-base); }
   .labo-composer .labo-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .labo-chip { text-align: left; overflow-wrap: anywhere; }
-  .labo-composer .labo-input-row { display: grid; grid-template-columns: repeat(3, 40px) minmax(0, 1fr) auto; }
-  .labo-composer .filter-input { grid-column: 1 / 5; width: 100%; min-width: 0; }
-  .labo-composer .labo-input-row button[type="submit"] { grid-column: 5; grid-row: 2; }
+  .labo-composer .labo-input-row { display: grid; grid-template-columns: 40px 40px 44px 40px minmax(0, 1fr) auto; }
+  .labo-composer .filter-input { grid-column: 1 / 6; width: 100%; min-width: 0; }
+  .labo-composer .labo-input-row button[type="submit"] { grid-column: 6; grid-row: 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
