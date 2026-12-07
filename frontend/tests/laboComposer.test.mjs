@@ -29,46 +29,67 @@ async function loadComposer(t) {
   ));
 }
 
-test('Take photo opens a rear-camera input and stages the receipt without sending', async (t) => {
+test('Camera options and the image button stage photos without sending', async (t) => {
   const render = await loadComposer(t);
   const fetch = t.mock.method(globalThis, 'fetch', () => assert.fail('Staging made a network request'));
   const send = t.mock.fn();
   const changeDraft = t.mock.fn();
-  const openPicker = t.mock.fn();
-  const file = new File(['image bytes'], 'camera-receipt.jpg', { type: 'image/jpeg' });
   const props = { input: 'Keep this draft', setInput: changeDraft, send, stageFiles(files) {
     props.attachment = stageChatAttachment(files) ?? props.attachment;
   } };
-  let button;
-  let camera;
-  const html = render(props, (controls) => {
-    button = controls.find(({ props }) => props['aria-label'] === 'Take photo');
-    camera = controls.find(({ props }) => props.capture === 'environment');
-  });
-  assert.match(html, /<button[^>]+aria-label="Take photo"[^>]+title="Take photo"[^>]*><svg[^>]+class="lucide lucide-image"/);
-  assert.equal(camera.props.type, 'file');
-  assert.equal(camera.props.accept, 'image/*');
-  camera.ref.current = { click: openPicker };
-  assert.equal(openPicker.mock.callCount(), 0);
-  button.props.onClick();
-  assert.equal(openPicker.mock.callCount(), 1);
+  let controls;
+  render(props, (items) => { controls = items; });
+  const camera = controls.find(({ props }) => props.className === 'labo-camera');
+  const [trigger, options] = camera.props.children;
+  assert.equal(trigger.props['aria-label'], 'Camera');
+  assert.equal(trigger.props['aria-controls'], options.props.id);
+  assert.equal(options.props.hidden, true);
+  assert.match(renderToStaticMarkup(trigger.props.children), /class="lucide lucide-camera"/);
+  assert.deepEqual(options.props.children.map(({ props }) => props.children), ['Take photo', 'Choose image']);
+  const imageButton = controls.find(({ props }) => props['aria-label'] === 'Attach bill or receipt photo');
+  assert.match(renderToStaticMarkup(imageButton.props.children), /class="lucide lucide-image"/);
+  assert.ok(!imageButton.props.className.includes('labo-camera'));
 
-  const selection = { files: [file], value: file.name };
-  camera.props.onChange({ currentTarget: selection });
-  assert.deepEqual(props.attachment, { file, format: 'photo' });
-  assert.equal(selection.value, '');
-  camera.props.onChange({ currentTarget: { files: [], value: '' } });
+  const inputs = controls.filter(({ props }) => props.type === 'file' && props.accept === 'image/*');
+  assert.equal(inputs.length, 2);
+  const cameraInput = inputs.find(({ props }) => props.capture === 'environment');
+  const galleryInput = inputs.find(({ props }) => props.capture === undefined);
+  cameraInput.ref.current = { click: t.mock.fn() };
+  galleryInput.ref.current = { click: t.mock.fn() };
+  trigger.props.onClick();
+  assert.equal(cameraInput.ref.current.click.mock.callCount(), 0);
+  assert.equal(galleryInput.ref.current.click.mock.callCount(), 0);
+
+  const [takePhoto, chooseImage] = options.props.children;
+  for (const [action, input, otherInput, name] of [
+    [takePhoto, cameraInput, galleryInput, 'camera-receipt.jpg'],
+    [chooseImage, galleryInput, cameraInput, 'chooser-receipt.jpg'],
+    [imageButton, galleryInput, cameraInput, 'gallery-receipt.jpg'],
+  ]) {
+    input.ref.current.click.mock.resetCalls();
+    otherInput.ref.current.click.mock.resetCalls();
+    action.props.onClick();
+    assert.equal(input.ref.current.click.mock.callCount(), 1);
+    assert.equal(otherInput.ref.current.click.mock.callCount(), 0);
+    const file = new File(['image bytes'], name, { type: 'image/jpeg' });
+    const selection = { files: [file], value: file.name };
+    input.props.onChange({ currentTarget: selection });
+    assert.deepEqual(props.attachment, { file, format: 'photo' });
+    assert.equal(selection.value, '');
+    input.props.onChange({ currentTarget: { files: [], value: '' } });
+    assert.equal(props.attachment.file, file);
+  }
   const staged = render(props, () => {});
   assert.match(staged, /aria-label="Staged attachment"/);
-  assert.match(staged, /camera-receipt\.jpg/);
+  assert.match(staged, /gallery-receipt\.jpg/);
   assert.match(staged, /value="Keep this draft"/);
   assert.equal(changeDraft.mock.callCount(), 0);
   assert.equal(send.mock.callCount(), 0);
   assert.equal(fetch.mock.callCount(), 0);
 });
 
-test('The photo shortcut is hidden by default and shown at the tablet breakpoint', () => {
+test('The camera is hidden by default and shown at the tablet breakpoint', () => {
   const css = readFileSync(new URL('../src/features/labo/laboChat.css', import.meta.url), 'utf8');
   assert.match(css, /\.labo-camera\s*\{\s*display:\s*none;/);
-  assert.match(css, /@media\s*\(max-width:\s*800px\)\s*\{\s*\.labo-composer \.labo-input-row \.labo-camera\s*\{\s*display:\s*inline-flex;/);
+  assert.match(css, /@media\s*\(max-width:\s*800px\)\s*\{\s*\.labo-composer \.labo-input-row \.labo-camera\s*\{\s*display:\s*block;/);
 });
