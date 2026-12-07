@@ -26,8 +26,10 @@ import {
 } from '../src/models/userModel.js';
 import {
   SESSION_COOKIE_NAME,
+  clearSessionCookie,
   parseCookies,
   requireAuth,
+  setSessionCookie,
   verifyToken,
 } from '../src/middleware/authMiddleware.js';
 import {
@@ -153,7 +155,38 @@ test('Photo scan rejects a mismatched file signature and an oversized upload', a
   }
 });
 
-test('Phase 3 Control 1 & 2: pm_session httpOnly cookie + token_version revocation on password change and logout-all', async () => {
+function setTestEnv(t, name, value) {
+  const previous = process.env[name];
+  t.after(() => {
+    if (previous === undefined) delete process.env[name];
+    else process.env[name] = previous;
+  });
+  if (value === undefined) delete process.env[name];
+  else process.env[name] = value;
+}
+
+for (const [mode, origin, nodeEnv, sameSite, secure] of [
+  ['cross-site', 'https://example.vercel.app', 'test', 'None', '; Secure'],
+  ['unset origin', undefined, 'test', 'Lax', ''],
+  ['localhost development', 'http://localhost:5173', 'development', 'Lax', ''],
+  ['localhost production', 'http://localhost:5173', 'production', 'Lax', '; Secure'],
+]) {
+  test(`Session cookie set and clear use matching attributes for ${mode}`, (t) => {
+    setTestEnv(t, 'CLIENT_ORIGIN', origin);
+    setTestEnv(t, 'NODE_ENV', nodeEnv);
+    const res = mockRes();
+    const scope = `HttpOnly; SameSite=${sameSite}; Path=/`;
+
+    setSessionCookie(res, 'test/session', { expiresInSeconds: 604800 });
+    assert.equal(res.headers['Set-Cookie'], `pm_session=test%2Fsession; ${scope}; Max-Age=604800${secure}`);
+
+    clearSessionCookie(res);
+    assert.equal(res.headers['Set-Cookie'], `pm_session=; ${scope}; Max-Age=0${secure}`);
+  });
+}
+
+test('Phase 3 Control 1 & 2: pm_session httpOnly cookie + token_version revocation on password change and logout-all', async (t) => {
+  setTestEnv(t, 'CLIENT_ORIGIN', 'http://localhost:5173');
   const email = `revocation+${run}@example.com`;
   const regRes = mockRes();
   await authController.register(

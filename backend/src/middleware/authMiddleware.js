@@ -48,37 +48,33 @@ export function parseCookies(cookieHeader) {
   return out;
 }
 
+function sessionCookie(value, maxAge) {
+  const clientOrigin = process.env.CLIENT_ORIGIN;
+  const crossSite = clientOrigin && !clientOrigin.includes('localhost');
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${value}`,
+    'HttpOnly',
+    crossSite ? 'SameSite=None' : 'SameSite=Lax',
+    'Path=/',
+    `Max-Age=${maxAge}`,
+  ];
+  if (crossSite || process.env.NODE_ENV === 'production') {
+    parts.push('Secure');
+  }
+  return parts.join('; ');
+}
+
 export function setSessionCookie(res, token, options = {}) {
   if (!res || typeof res.setHeader !== 'function') return;
   const maxAge =
     Number(options.expiresInSeconds ?? process.env.JWT_EXPIRES_SECONDS) ||
     DEFAULT_EXPIRES_SECONDS;
-  const parts = [
-    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
-    'HttpOnly',
-    'SameSite=Lax',
-    'Path=/',
-    `Max-Age=${maxAge}`,
-  ];
-  if (process.env.NODE_ENV === 'production') {
-    parts.push('Secure');
-  }
-  res.setHeader('Set-Cookie', parts.join('; '));
+  res.setHeader('Set-Cookie', sessionCookie(encodeURIComponent(token), maxAge));
 }
 
 export function clearSessionCookie(res) {
   if (!res || typeof res.setHeader !== 'function') return;
-  const parts = [
-    `${SESSION_COOKIE_NAME}=`,
-    'HttpOnly',
-    'SameSite=Lax',
-    'Path=/',
-    'Max-Age=0',
-  ];
-  if (process.env.NODE_ENV === 'production') {
-    parts.push('Secure');
-  }
-  res.setHeader('Set-Cookie', parts.join('; '));
+  res.setHeader('Set-Cookie', sessionCookie('', 0));
 }
 
 export function signToken(user, options = {}) {
