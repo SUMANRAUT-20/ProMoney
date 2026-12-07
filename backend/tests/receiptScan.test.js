@@ -6,9 +6,10 @@ import { TransactionModel } from '../src/models/transactionModel.js';
 import { hashPassword, UserModel } from '../src/models/userModel.js';
 import { scanReceiptWithLabo } from '../src/services/laboChat.js';
 import { saveConfirmedProposals, undoConfirmedProposals } from '../../frontend/src/features/labo/confirmedProposals.js';
-import { receiptExtraction, receiptItems, receiptWithDifference } from './fixtures/receiptScan.js';
+import { aeonReceipt, receiptExtraction, receiptItems, receiptWithDifference } from './fixtures/receiptScan.js';
 
 const categories = ['Food & Dining', 'Shopping', 'Other Expense'].map((name, i) => ({ id: i + 1, name, kind: 'expense' }));
+const groceries = { id: 4, name: 'Groceries', kind: 'expense' };
 
 const scan = (extraction, userCategories = categories) => scanReceiptWithLabo({
   imageDataUrl: 'data:image/png;base64,ZmFrZQ==', categories: userCategories, today: '2026-11-21',
@@ -94,4 +95,60 @@ test('A partial confirmation retains only completed IDs for Undo and leaves unsa
   assert.deepEqual(items.map(({ amount }) => amount), receiptItems.map(({ amount }) => amount));
   const undo = await undoConfirmedProposals([1, 2, 3], async (id) => { if (id === 2) throw new Error('Undo failed'); });
   assert.deepEqual(undo, { remaining: [2, 3], error: 'Undo failed' });
+});
+
+test('A printed subtotal and tax reconcile the AEON receipt and confirm exactly three records', async () => {
+  const user = await UserModel.create({ displayName: 'Tax Receipt Test',
+    email: `tax-receipt-test+${Date.now()}@example.com`, passwordHash: hashPassword('FixtureOnly10') });
+  const category = await CategoryModel.create({ userId: user.id, name: groceries.name, kind: groceries.kind });
+  const result = await scan(aeonReceipt, [category]);
+  assert.deepEqual(await TransactionModel.findByUser(user.id), []);
+  assert.equal(result.receipt.subtotal, 690);
+  assert.equal(result.receipt.selectedTotal, 745);
+  assert.equal(result.receipt.difference, 0);
+  assert.deepEqual(result.proposals.map(({ amount, note, quantity }) => [amount, note, quantity]),
+    [[392, 'Yogurt', '4'], [298, 'Bread', null], [55, 'Tax (8%)', undefined]]);
+  const tax = result.proposals.at(-1);
+  assert.equal(tax.receiptTax, true);
+  assert.equal(tax.category_id, category.id);
+  assert.equal(tax.category_name, groceries.name);
+  assert.equal(tax.selected, true);
+
+  const selected = result.proposals.filter((item) => item.selected);
+  const addTransaction = (body) => transactionRequest('create', user, { body }, 201);
+  const { saved, error } = await saveConfirmedProposals(selected, { addTransaction }, {
+    merchant: result.receipt.totalProposal.note, date: result.receipt.totalProposal.transaction_date,
+  });
+  assert.equal(error, '');
+  assert.equal(saved.length, 3);
+  const records = await TransactionModel.findByUser(user.id);
+  assert.equal(records.length, 3);
+  assert.deepEqual(new Set(records.map(({ amount }) => amount)), new Set([392, 298, 55]));
+  assert.equal(records.reduce((sum, { amount }) => sum + amount, 0), 745);
+});
+
+test('A tax-inclusive receipt keeps the existing item-only review', async () => {
+  const { subtotal, tax_lines: _taxLines, ...receipt } = aeonReceipt;
+  const result = await scan({ ...receipt, amount: subtotal }, [groceries]);
+  assert.deepEqual(result.proposals.map(({ amount }) => amount), [392, 298]);
+  assert.ok(result.proposals.every((item) => !item.receiptTax));
+  assert.equal(result.receipt.difference, 0);
+});
+
+test('A wrong or unreadable subtotal or tax leaves the honest difference and adds no row', async () => {
+  for (const patch of [{ subtotal: 695 }, { subtotal: null }, { tax_lines: [{ amount: 54, rate: '8%' }] },
+    { tax_lines: [...aeonReceipt.tax_lines, { amount: null, rate: '10%' }] }]) {
+    const result = await scan({ ...aeonReceipt, ...patch }, [groceries]);
+    assert.deepEqual(result.proposals.map(({ amount }) => amount), [392, 298]);
+    assert.ok(result.proposals.every((item) => !item.receiptTax));
+    assert.equal(result.receipt.difference, -55);
+  }
+});
+
+test('Separately printed tax lines can reconcile without a printed subtotal', async () => {
+  const { subtotal: _subtotal, ...receipt } = aeonReceipt;
+  const result = await scan({ ...receipt, tax_lines: [{ amount: 35, rate: '8%' }, { amount: 20, rate: '10%' }] }, [groceries]);
+  assert.deepEqual(result.proposals.filter((item) => item.receiptTax).map(({ note, amount }) => [note, amount]),
+    [['Tax (8%)', 35], ['Tax (10%)', 20]]);
+  assert.equal(result.receipt.difference, 0);
 });

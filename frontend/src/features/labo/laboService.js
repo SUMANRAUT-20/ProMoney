@@ -189,7 +189,8 @@ export async function scanLaboReceiptPhoto({
   return {
     proposal: proposals[0] || null,
     proposals,
-    receipt: totalProposal ? { totalProposal, merchant: totalProposal.note, date: totalProposal.transaction_date } : null,
+    receipt: totalProposal ? { totalProposal, subtotal: data.receipt.subtotal,
+      merchant: totalProposal.note, date: totalProposal.transaction_date } : null,
     unreadable: Boolean(data.unreadable || proposals.length === 0),
     requiresMetaProvider: Boolean(data.requiresMetaProvider),
     message:
@@ -202,14 +203,18 @@ export async function scanLaboReceiptPhoto({
   };
 }
 
-export function receiptReconciliation(items, printedTotal) {
-  let selectedTotal = 0;
+export function receiptReconciliation(items, printedTotal, printedSubtotal) {
+  let itemTotal = 0;
+  let taxTotal = 0;
   for (const item of items) {
     if (!item.selected) continue;
     const amount = Number(item.amount);
     if (!Number.isSafeInteger(amount) || amount <= 0) return null;
-    selectedTotal += amount;
-    if (!Number.isSafeInteger(selectedTotal)) return null;
+    if (item.receiptTax) taxTotal += amount;
+    else itemTotal += amount;
   }
-  return { selectedTotal, difference: selectedTotal - printedTotal };
+  const selectedTotal = itemTotal + taxTotal;
+  if (!Number.isSafeInteger(selectedTotal)) return null;
+  return { itemTotal, taxTotal, difference: selectedTotal - printedTotal,
+    subtotalMismatch: printedSubtotal != null && itemTotal !== printedSubtotal };
 }

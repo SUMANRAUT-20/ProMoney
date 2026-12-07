@@ -10,3 +10,12 @@ export const receiptExtraction = {
 };
 
 export const receiptWithDifference = { ...receiptExtraction, amount: 850 };
+
+export const aeonReceipt = {
+  ...receiptExtraction, note: 'AEON', amount: 745, subtotal: 690, category_name: 'Groceries',
+  tax_lines: [{ amount: 55, rate: '8%' }],
+  items: [
+    { name: 'Yogurt', amount: 392, quantity: '4', category_name: 'Groceries' },
+    { name: 'Bread', amount: 298, category_name: 'Groceries' },
+  ],
+};

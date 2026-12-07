@@ -17,13 +17,27 @@ function ReceiptDetails({ receipt, updateReceipt, busy }) {
   );
 }
 
+function ReceiptSummary({ receipt, totals }) {
+  const printedTotal = money(receipt.totalProposal.amount);
+  const tax = totals?.taxTotal;
+  const mismatch = totals && (totals.difference !== 0 || totals.subtotalMismatch);
+  if (tax && !mismatch) {
+    return <p role="status" className="muted small">Items {money(totals.itemTotal)} + Tax {money(tax)} = Receipt total {printedTotal}</p>;
+  }
+  return <p role="status" className={mismatch ? "form-error" : "muted small"}>
+    Items: {totals ? money(totals.itemTotal) : "—"}{tax ? ` · Tax: ${money(tax)}` : ""} · Receipt total: {printedTotal} · Difference: {totals ? money(totals.difference) : "—"}
+    {totals?.subtotalMismatch && <span> · Printed subtotal: {money(receipt.subtotal)}</span>}
+    {!totals && <span> · Enter a positive whole-yen amount for each selected item.</span>}
+  </p>;
+}
+
 export default function TransactionProposals({
   pendingProposals, proposalsTotal, categories, busy,
   dismissProposal, updateProposalItem, removeProposalItem, confirmProposal,
   receipt, updateReceipt, chooseReceiptTotal,
 }) {
   const selectedCount = receipt ? pendingProposals.filter((item) => item.selected).length : pendingProposals.length;
-  const totals = receipt && receiptReconciliation(pendingProposals, receipt.totalProposal.amount);
+  const totals = receipt && receiptReconciliation(pendingProposals, receipt.totalProposal.amount, receipt.subtotal);
   return (
     <div
       className="card confirm-card"
@@ -127,10 +141,7 @@ export default function TransactionProposals({
         })}
       </div>
 
-      {receipt && <p role="status" className={totals?.difference ? "form-error" : "muted small"}>
-        Items: {totals ? money(totals.selectedTotal) : "—"} · Receipt total: {money(receipt.totalProposal.amount)} · Difference: {totals ? money(totals.difference) : "—"}
-        {!totals && <span> · Enter a positive whole-yen amount for each selected item.</span>}
-      </p>}
+      {receipt && <ReceiptSummary receipt={receipt} totals={totals} />}
       <div className="form-actions">
         <button type="button" className="btn secondary compact" onClick={dismissProposal} disabled={busy}>
           Cancel
