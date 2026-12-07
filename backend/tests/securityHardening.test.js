@@ -37,6 +37,8 @@ import {
   validateRegisterInput,
 } from '../src/controllers/authController.js';
 import { settingsController } from '../src/controllers/settingsController.js';
+import { laboController } from '../src/controllers/laboController.js';
+import { errorHandler } from '../src/middleware/errorHandler.js';
 import {
   REQUIRED_SECURITY_HEADERS,
   buildCorsOptions,
@@ -104,6 +106,8 @@ test('Phase 3 Control 6: Security headers and explicit CORS with credentials (ne
   assert.equal(res.headers['X-Content-Type-Options'], REQUIRED_SECURITY_HEADERS['X-Content-Type-Options']);
   assert.equal(res.headers['X-Frame-Options'], REQUIRED_SECURITY_HEADERS['X-Frame-Options']);
   assert.equal(res.headers['Referrer-Policy'], REQUIRED_SECURITY_HEADERS['Referrer-Policy']);
+  assert.equal(res.headers['Content-Security-Policy'], "default-src 'none'; frame-ancestors 'none'");
+  assert.equal(res.headers['Strict-Transport-Security'], 'max-age=31536000');
 
   const wildcardFallback = buildCorsOptions('*');
   assert.notEqual(wildcardFallback.origin, '*');
@@ -112,6 +116,41 @@ test('Phase 3 Control 6: Security headers and explicit CORS with credentials (ne
   const explicit = buildCorsOptions('https://promoney.example.com');
   assert.equal(explicit.origin, 'https://promoney.example.com');
   assert.equal(explicit.credentials, true);
+});
+
+test('Production CORS requires an explicit origin, and errors and logs omit private details', (t) => {
+  const oldEnv = process.env.NODE_ENV;
+  const log = t.mock.method(console, 'error', () => {});
+  process.env.NODE_ENV = 'production';
+  try {
+    assert.equal(buildCorsOptions('').origin, false);
+    assert.equal(buildCorsOptions('*').origin, false);
+    const req = { method: 'POST', url: '/api/private?value=private-query' };
+    for (const [status, message] of [[400, 'Bad Request'], [500, 'Internal Server Error']]) {
+      const res = mockRes();
+      const error = Object.assign(new Error('Internal path or input'), { status });
+      errorHandler(error, req, res, next);
+      assert.equal(res.statusCode, status);
+      assert.deepEqual(res.body, { error: message, status });
+      assert.deepEqual(log.mock.calls.at(-1).arguments, ['[API error]', 'POST', status]);
+    }
+  } finally {
+    if (oldEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = oldEnv;
+  }
+});
+
+test('Photo scan rejects a mismatched file signature and an oversized upload', async () => {
+  const png = 'iVBORw0KGgo=';
+  for (const [image, message] of [
+    [`data:image/jpeg;base64,${png}`, /image must be/],
+    [`data:image/png;base64,${'A'.repeat(1_800_000)}`, /too large/],
+  ]) {
+    const res = mockRes();
+    await laboController.scan({ body: { image } }, res, next);
+    assert.equal(res.statusCode, 400);
+    assert.match(res.body.error, message);
+  }
 });
 
 test('Phase 3 Control 1 & 2: pm_session httpOnly cookie + token_version revocation on password change and logout-all', async () => {

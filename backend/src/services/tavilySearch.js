@@ -103,7 +103,7 @@ export async function searchLiveWeb(question, userId, {
   const entry = apiKey && cachedSearch(query, userId, apiKey, fetchImpl, now);
   const result = entry ? await entry.pending : null;
   const resultCount = result?.results.length ?? 0;
-  log('[Nidhi Tavily]', { userId, query, resultCount, cached: Boolean(entry?.cached), unavailable: !result });
+  log('[Nidhi Tavily]', { resultCount, cached: Boolean(entry?.cached), unavailable: !result });
   if (!result) return unavailable;
   if (!resultCount) return notFound;
   const answer = supportedAnswer(result);
