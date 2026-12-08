@@ -35,8 +35,12 @@ import {
 export function useLaboAgent() {
   const finance = useFinance();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { messages, setMessages } = useLaboConversation();
-  const [input, setInput] = useState('');
+  const { messages, setMessages, suggestionsDismissed, dismissSuggestions } = useLaboConversation();
+  const [input, setDraft] = useState('');
+  const setInput = useCallback((value) => {
+    if (value) dismissSuggestions();
+    setDraft(value);
+  }, [dismissSuggestions]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const statement = useStatementImport({ busy, setBusy, setError, setMessages, finance });
@@ -123,7 +127,7 @@ export function useLaboAgent() {
         setBusy(false);
       }
     },
-    [input, busy, messages, speak, undoSave, chatActions, replyWithMemory, setProposals, setMessages]
+    [input, busy, messages, speak, undoSave, chatActions, replyWithMemory, setProposals, setMessages, setInput]
   );
 
   const scanPhoto = useCallback(
@@ -199,7 +203,7 @@ export function useLaboAgent() {
       setIsListening(true);
       recognizer.start();
     }
-  }, [speechSupported, isListening, voiceLang]);
+  }, [speechSupported, isListening, voiceLang, setInput]);
 
   useEffect(() => {
     return () => {
@@ -231,7 +235,7 @@ export function useLaboAgent() {
     error,
     pendingProposal: proposals.pendingProposals[0] || null,
     ...proposals,
-    quickQuestions: QUICK_QUESTIONS,
+    quickQuestions: !messages.length && !suggestionsDismissed ? QUICK_QUESTIONS : [],
     voiceLang,
     isListening,
     speechSupported,

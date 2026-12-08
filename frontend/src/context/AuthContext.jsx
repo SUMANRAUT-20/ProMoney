@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { apiClient } from '../services/api';
-import { clearLaboHistory } from './laboHistory';
+import { clearLaboHistory } from './laboHistoryKey';
 
 /**
  * Auth State Provider — Phase 3 Security Hardening & Real Demo Account

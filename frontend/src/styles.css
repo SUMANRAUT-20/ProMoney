@@ -163,6 +163,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 @media (max-width: 1150px) {
   .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (max-width: 800px) {
+  /* iOS zooms when a text field smaller than 16px receives focus. */
+  :is(textarea, input:not([type]), input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="tel"], [type="url"], [type="number"])) {
+    font-size: max(16px, 1em) !important;
+  }
+}
 @media (max-width: 620px) {
   .page-heading { gap: var(--space-3); margin-bottom: var(--space-4); }
   .page-heading > div:first-child { flex-basis: 100%; }

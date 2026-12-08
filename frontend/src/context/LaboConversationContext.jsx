@@ -1,14 +1,20 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { loadLaboHistory, saveLaboHistory } from './laboHistory';
 
 const LaboConversationContext = createContext(null);
 
 export function LaboConversationProvider({ userId, children }) {
-  const [messages, setMessages] = useState(() => loadLaboHistory(userId));
-  useEffect(() => saveLaboHistory(userId, messages), [userId, messages]);
+  const [history, setHistory] = useState(() => loadLaboHistory(userId));
+  useEffect(() => saveLaboHistory(userId, history), [userId, history]);
+  const setMessages = useCallback((update) => setHistory((current) => ({
+    ...current, messages: update(current.messages),
+  })), []);
+  const dismissSuggestions = useCallback(() => setHistory((current) => (
+    current.suggestionsDismissed ? current : { ...current, suggestionsDismissed: true }
+  )), []);
 
   return (
-    <LaboConversationContext.Provider value={{ messages, setMessages }}>
+    <LaboConversationContext.Provider value={{ ...history, setMessages, dismissSuggestions }}>
       {children}
     </LaboConversationContext.Provider>
   );

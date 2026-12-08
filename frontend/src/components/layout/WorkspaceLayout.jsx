@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useFinance } from '../../context/FinanceContext';
 import { LaboConversationProvider } from '../../context/LaboConversationContext';
-import { clearLaboHistory } from '../../context/laboHistory';
+import { clearLaboHistory } from '../../context/laboHistoryKey';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 
