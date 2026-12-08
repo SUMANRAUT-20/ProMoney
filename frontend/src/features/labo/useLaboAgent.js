@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useFinance } from '../../context/FinanceContext';
+import { useLaboConversation } from '../../context/LaboConversationContext';
 import { apiClient } from '../../services/api';
 import { makeId } from '../../utils/formatters';
 import { useStatementImport } from './useStatementImport';
@@ -24,7 +25,7 @@ import {
 /**
  * useLaboAgent Hook (Phase 4 & Phase 6 Branch 1: Voice, Multi-Add, Undo)
  *
- * Owns all LA-BO state and actions:
+ * Owns LA-BO draft state and actions:
  * - Chat Q&A (`ask`) with spoken replies via Web Speech Synthesis
  * - Voice recognition (`toggleListening`, `voiceLang`) via Web Speech Recognition
  * - Multi-add transaction parsing (`pendingProposals`, `removeProposalItem`)
@@ -34,7 +35,7 @@ import {
 export function useLaboAgent() {
   const finance = useFinance();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [messages, setMessages] = useState([]);
+  const { messages, setMessages } = useLaboConversation();
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -75,7 +76,7 @@ export function useLaboAgent() {
       setMessages((previous) => previous.map((message) =>
         message.id === id ? { ...message, memoryProposal: data.proposal } : message));
     }).catch(() => {});
-  }, []);
+  }, [setMessages]);
 
   const decideMemory = (id, remembered) => setMessages((previous) => previous.map((message) =>
     message.id === id ? { ...message, memoryProposal: null, remembered } : message));
@@ -103,9 +104,11 @@ export function useLaboAgent() {
       try {
         const { answer, action, transactions, report, signature, downloadFormat, warnings, purchase, allocation, web, chart, growGuide } =
           await sendLaboQuestion({ question, messages });
-        const reply = (action && chatActions.preview(action)) || answer;
+        const actionReply = action && chatActions.preview(action);
+        const reply = actionReply || answer;
+        const proposalReview = Boolean((action && !actionReply) || transactions?.length);
         if (transactions?.length) setProposals(transactions.map((item) => ({ ...item, itemId: makeId('prop') })));
-        replyWithMemory(question, reply, { report, signature, downloadFormat, warnings, purchase, allocation, web, chart, growGuide });
+        replyWithMemory(question, reply, { report, signature, downloadFormat, warnings, purchase, allocation, web, chart, growGuide, proposalReview });
         if (warnings) speak([reply, ...warnings].join('\n'), true);
         else speak(reply);
       } catch (err) {
@@ -120,7 +123,7 @@ export function useLaboAgent() {
         setBusy(false);
       }
     },
-    [input, busy, messages, speak, undoSave, chatActions, replyWithMemory, setProposals]
+    [input, busy, messages, speak, undoSave, chatActions, replyWithMemory, setProposals, setMessages]
   );
 
   const scanPhoto = useCallback(
@@ -146,7 +149,9 @@ export function useLaboAgent() {
         });
 
         setProposals(result.unreadable ? [] : result.proposals, result.receipt);
-        setMessages((prev) => [...prev, { id: makeId('msg'), role: 'ai', text: result.message }]);
+        setMessages((prev) => [...prev, {
+          id: makeId('msg'), role: 'ai', text: result.message, proposalReview: !result.unreadable && result.proposals.length > 0,
+        }]);
         speak(result.message);
         return result;
       } catch (err) {
@@ -160,7 +165,7 @@ export function useLaboAgent() {
         setBusy(false);
       }
     },
-    [busy, finance.categories, voiceLang, speak, setProposals]
+    [busy, finance.categories, voiceLang, speak, setProposals, setMessages]
   );
 
   const toggleListening = useCallback(() => {

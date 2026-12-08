@@ -138,10 +138,11 @@ export default function LaboView() {
                 {m.purchase && <PurchaseCard plan={m.purchase} />}
                 {m.allocation && <AllocationCard plan={m.allocation} closed={m.allocationClosed} busy={busy}
                   onConfirm={(proposal) => confirmAllocation(m.id, proposal)} />}
+                {m.expiredReview && <p className="muted small">This proposal has expired. Ask Nidhi for a fresh review.</p>}
                 {m.warnings?.length > 0 && (
                   <ul>{m.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
                 )}
-                {m.savedIds?.length > 0 && (
+                {(m.savedIds?.length > 0 || m.undone) && (
                   <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8 }}>
                     {m.undone ? (
                       <span className="neutral-badge" role="status">
