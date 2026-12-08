@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { useFinance } from "../../context/FinanceContext";
 import { translations } from "../../i18n/translations";
@@ -14,6 +14,7 @@ import NidhiAvatar from "./NidhiAvatar";
 import TransactionProposals from "./TransactionProposals";
 import { useChatScroll } from "./useChatScroll";
 import { useLaboAgent } from "./useLaboAgent";
+import { observeLaboViewport } from "./laboViewport";
 import "./laboChat.css";
 
 /**
@@ -25,6 +26,8 @@ import "./laboChat.css";
  */
 export default function LaboView() {
   const { t } = useFinance();
+  const pageRef = useRef(null);
+  useLayoutEffect(() => observeLaboViewport(pageRef.current?.closest('.app-shell'), window.visualViewport), []);
   const {
     messages,
     input,
@@ -92,6 +95,7 @@ export default function LaboView() {
 
   return (
       <section
+        ref={pageRef}
         className="labo-page"
         aria-label={t('labo.chat')}
         onDragOver={(event) => {
@@ -196,13 +200,13 @@ export default function LaboView() {
         </div>
 
         <div className="labo-composer">
-          <div className="labo-quick">
+          {quickQuestions.length > 0 && <div className="labo-quick">
             {quickQuestions.map((q) => (
               <button key={q} type="button" className="labo-chip" onClick={() => ask(translations.en[q] ?? q, q)} disabled={busy}>
                 {t(q)}
               </button>
             ))}
-          </div>
+          </div>}
           {(attachmentError || error) && (
             <p className="labo-composer-error form-error" role="alert">{t(attachmentError || error)}</p>
           )}
