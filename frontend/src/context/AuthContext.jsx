@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { apiClient } from '../services/api';
+import { clearLaboHistory } from './laboHistory';
 
 /**
  * Auth State Provider — Phase 3 Security Hardening & Real Demo Account
@@ -42,7 +43,8 @@ export function AuthProvider({ children }) {
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const sessionCheckStarted = useRef(false);
 
-  const clearSession = useCallback(() => {
+  const clearSession = useCallback((userId) => {
+    clearLaboHistory(userId);
     try {
       localStorage.removeItem(LEGACY_TOKEN_KEY);
       localStorage.removeItem(LEGACY_DEMO_MODE_KEY);
@@ -131,16 +133,16 @@ export function AuthProvider({ children }) {
     } catch {
       // Clear local user state even if server is unreachable.
     }
-    clearSession();
-  }, [clearSession]);
+    clearSession(user?.id);
+  }, [clearSession, user?.id]);
 
   const logoutAll = useCallback(async () => {
     try {
       await apiClient.logoutAll();
     } finally {
-      clearSession();
+      clearSession(user?.id);
     }
-  }, [clearSession]);
+  }, [clearSession, user?.id]);
 
   const updateUser = useCallback((partial) => {
     setUser((prev) => {

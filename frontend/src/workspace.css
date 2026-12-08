@@ -51,13 +51,17 @@
   .side-layer:not(.show) .sidebar-profile-menu .nav-item > span { display: inline; }
 }
 
+@media (max-width: 800px) {
+  .side-layer:not(.show) { display: none; }
+  .side-layer.show { max-width: 100%; }
+  .app-shell .mobile-menu { display: inline-grid; }
+}
+
 @media (max-width: 620px) {
   .content { padding-block: var(--space-4) var(--space-10); }
-  .side-layer { flex-basis: 56px; }
-  .side-layer:not(.show) .nav { padding-inline: 6px; }
   .topbar { min-height: 60px; padding-inline: var(--space-2); }
-  .topbar-left, .topbar-title { display: none; }
-  .topbar-right { width: 100%; gap: var(--space-2); justify-content: flex-end; }
+  .topbar-title { display: none; }
+  .topbar-right { gap: var(--space-2); justify-content: flex-end; }
   .topbar-right .icon-button { width: 28px; height: 28px; }
 }
 

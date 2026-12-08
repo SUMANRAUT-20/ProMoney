@@ -68,6 +68,20 @@ function ReportResults({ report, filterLine, categories }) {
   );
 }
 
+export function ReportExportActions({ report, exporting, onExport }) {
+  const { t } = useFinance();
+  return (
+    <div className="detail-export-actions">
+      {['pdf', 'xlsx', 'csv'].map((format) => (
+        <button key={format} className="btn secondary compact" type="button"
+          disabled={!report || exporting} onClick={() => onExport(format)}>
+          {t('rep.detailExport', { format: format.toUpperCase() })}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function DetailedReport() {
   const { accounts, categories, transactions, language, t } = useFinance();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -131,14 +145,7 @@ export default function DetailedReport() {
     <section className="section-card card detail-report" aria-labelledby="detailed-report-heading">
       <div className="section-title">
         <h2 id="detailed-report-heading">{t('rep.detailTitle')}</h2>
-        <div className="detail-export-actions">
-          {['pdf', 'xlsx', 'csv'].map((format) => (
-            <button key={format} className="btn secondary compact" type="button"
-              disabled={!report?.rows.length || exporting} onClick={() => exportReport(format)}>
-              {t('rep.detailExport', { format: format.toUpperCase() })}
-            </button>
-          ))}
-        </div>
+        <ReportExportActions report={report} exporting={exporting} onExport={exportReport} />
       </div>
       <div className="form detail-filters">
         <label>
