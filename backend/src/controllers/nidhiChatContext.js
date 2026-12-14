@@ -52,7 +52,10 @@ export async function chatForPeriod({ userId, question, history }) {
 export async function chatForGrow({ userId, question }) {
   const reply = await askLabo({
     question, snapshot: { today: tokyoTodayISO() }, tools: [growPlanTool], requireTool: true,
-    resolveTool: async () => growPlanReply(await growPlan(userId), asksAboutInvesting(question)),
+    resolveTool: async () => {
+      const { steps, language } = await growPlan(userId);
+      return growPlanReply(steps, asksAboutInvesting(question), language);
+    },
   });
   return { ...reply, growGuide: true };
 }

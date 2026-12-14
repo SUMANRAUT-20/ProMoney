@@ -17,7 +17,8 @@ export async function loadLaboPlan(userId) {
 }
 
 export async function growPlan(userId) {
-  return calculateGrowPlan(await loadLaboPlan(userId));
+  const data = await loadLaboPlan(userId);
+  return { steps: calculateGrowPlan(data), language: data.preferences.language };
 }
 
 function readPrice(question) {
