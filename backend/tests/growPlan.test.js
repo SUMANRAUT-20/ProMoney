@@ -9,7 +9,7 @@ import { GoalModel } from '../src/models/goalModel.js';
 import { SettingsModel } from '../src/models/settingsModel.js';
 import { UserModel } from '../src/models/userModel.js';
 import { growPlan } from '../src/services/financeMathSimulators.js';
-import { GROW_EDUCATION, GROW_PLAN_TOOL, growPlanReply, requestsGrowPlan } from '../src/services/nidhiGrowTool.js';
+import { GROW_EDUCATION, GROW_PLAN_TOOL, growPlanReply, growResourceQuery, requestsGrowPlan } from '../src/services/nidhiGrowTool.js';
 import { expectedA, fixtureA, fixtureB, fixtureC, today } from './fixtures/growPlan.js';
 
 test('Grow A uses spendable after unpaid bills and orders debt, goal, then investing', () => {
@@ -52,6 +52,23 @@ test('Grow recognizes the requested prompts and only adds education for investin
   assert.doesNotMatch(empty, /^\d+\. /m);
   assert.ok(!empty.includes(GROW_EDUCATION.framing));
   assert.ok(growPlanReply([], true).answer.includes(GROW_EDUCATION.framing));
+});
+
+const japaneseOffer = 'どれか詳しく知りたいですか？教えてくれれば、資料をお持ちします。';
+const yen = (amount) => '¥' + amount.toLocaleString('ja-JP');
+
+test('Japanese Grow numbers the buffer-only plan by its engine position', () => {
+  const plan = growPlan(fixtureB, today);
+  assert.equal(growPlanReply(plan, false, 'ja').answer,
+    `1. まず安全な備えとして、${yen(plan[0].amount)}を確保しましょう。\n\n${japaneseOffer}`);
+});
+
+test('Japanese Grow uses the approved no-surplus explanation when the engine returns no steps', () => {
+  const plan = growPlan(fixtureC, today);
+  assert.equal(growPlanReply(plan, false, 'ja').answer, [
+    'まだ育てる余裕がありません。今後の請求を差し引くと、使える残高が残りません。「口座」で残高を、「請求とサブスクリプション」で請求を確認してください。',
+    japaneseOffer,
+  ].join('\n\n'));
 });
 
 async function fixtureUser() {
@@ -106,8 +123,16 @@ test('The Grow chat uses only engine amounts and the four approved paths, with T
 
   const question = 'How can I grow my money?';
   const reply = await chat(user, question);
-  const plan = await growPlanForUser(user.id);
+  const { steps: plan } = await growPlanForUser(user.id);
   assert.deepEqual(plan, expectedA);
+  const [debt, goal, invest] = plan;
+  assert.equal(reply.answer, [
+    `1. Pay ${yen(debt.amount)} toward ${debt.targetName}.\n2. Put ${yen(goal.amount)} toward ${goal.targetName}.\n3. ${yen(invest.amount)} remains to consider for investing.`,
+    GROW_EDUCATION.framing,
+    GROW_EDUCATION.paths.map(([name, text]) => `- **${name}** — ${text}`).join('\n'),
+    GROW_EDUCATION.offer,
+  ].join('\n\n'));
+  assert.equal(growPlanReply(plan, false, 'ne').answer, reply.answer);
   assert.deepEqual([...reply.answer.matchAll(/¥([\d,]+)/g)].map((match) => Number(match[1].replaceAll(',', ''))), plan.map(({ amount }) => amount));
   assert.deepEqual([...reply.answer.matchAll(/^- \*\*(.+?)\*\* — (.+)$/gm)].map((match) => match.slice(1)), GROW_EDUCATION.paths);
   assert.deepEqual(GROW_EDUCATION.paths.map(([name]) => name), ['Tsumitate NISA', 'iDeCo', 'Index funds', 'Ordinary savings']);
@@ -121,4 +146,20 @@ test('The Grow chat uses only engine amounts and the four approved paths, with T
   assert.deepEqual(web.web.sources, [{ title: source.title, url: source.url }]);
   assert.equal(web.growGuide, true);
   assert.deepEqual(calls, [env.META_API_URL, 'https://api.tavily.com/search']);
+
+  await SettingsModel.updatePreferences(user.id, { language: 'ja' });
+  const japanese = await chat(user, '余ったお金はどうすればいいですか？');
+  assert.equal(japanese.answer, [
+    `1. ${debt.targetName}に${yen(debt.amount)}を返済しましょう。\n2. ${goal.targetName}に${yen(goal.amount)}を入れましょう。\n3. 残りの${yen(invest.amount)}は、投資を検討できます。`,
+    '一般的な情報です。特定の商品をおすすめするものではありません。',
+    [
+      '- **つみたてNISA** — 毎月少しずつ投資できる政府の制度で、利益に税金がかかりません。日本では一般的な第一歩です。',
+      '- **iDeCo** — 老後のための私的年金です。60歳から受け取れます。税制上のメリットもあります。',
+      '- **インデックスファンド** — 個別の会社を選ぶのではなく、市場全体に投資するファンドです。初心者向けの一般的な選択肢です。',
+      '- **普通預金** — 近いうちに必要なお金は、通常の銀行口座に置いておきましょう。育てるのは、安全な備えができてからです。',
+    ].join('\n'),
+    japaneseOffer,
+  ].join('\n\n'));
+  assert.equal(growResourceQuery('インデックスファンド', [{ role: 'assistant', content: japanese.answer }]),
+    "What is a beginner's guide to Index funds in Japan?");
 });
