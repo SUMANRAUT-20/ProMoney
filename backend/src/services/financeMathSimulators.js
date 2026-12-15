@@ -1,15 +1,15 @@
 import {
-  addMonthsISO, daysBetweenISO, getAccountBalance, getAccountTotals, getGoalForecast, getMonthlySavingPace,
+  addMonthsISO, calculateGoalProgress, daysBetweenISO, getAccountBalance, getAccountTotals, getGoalForecast, getMonthlySavingPace,
   getMonthlySummary, getSafeToSpend, isSpendableAccount, REFUND_KINDS, tokyoTodayISO,
 } from './financeMath.js';
-import { getLiabilities, scenarioYen } from './financeMathLoans.js';
+import { avalancheOrder, getLiabilities, scenarioYen } from './financeMathLoans.js';
 
 function activeGoal(goals) {
   return goals.filter((goal) => goal.target_amount > goal.saved_amount)
     .sort((a, b) => (a.target_date ?? '9999').localeCompare(b.target_date ?? '9999'))[0];
 }
 
-function planState({ accounts, transactions, bills, goals, preferences }, today) {
+function planState({ accounts, transactions, bills, goals, preferences = {} }, today) {
   const month = today.slice(0, 7);
   const totals = getAccountTotals(accounts, transactions, today);
   const goal = activeGoal(goals);
@@ -32,6 +32,32 @@ function forecastDate(goal, pace, today, diverted = 0) {
   const [year, month] = today.split('-').map(Number);
   if (remaining > pace * ((9999 - year) * 12 + 12 - month)) return null;
   return getGoalForecast({ ...goal, target_amount: goal.target_amount + diverted }, pace, today).expectedDate;
+}
+
+const unpaidBillsTotal = (bills) => bills.reduce((sum, bill) => sum + (bill.is_paid ? 0 : bill.amount), 0);
+
+export function growPlan(data, today = tokyoTodayISO()) {
+  const { base, totals, goal, goalPace } = planState(data, today);
+  const pool = totals.spendable - unpaidBillsTotal(data.bills);
+  if (pool <= 0) return [];
+
+  const debts = getLiabilities(data.accounts, data.transactions, today).filter(({ balance }) => balance > 0);
+  const rated = debts.filter(({ apr }) => apr !== null);
+  const debt = avalancheOrder(rated.length ? rated : debts.filter(({ kind }) => kind === 'credit_card'))[0];
+  const { buffer } = getSafeToSpend(base);
+  const steps = [];
+  let remaining = pool;
+  const addStep = (kind, need, targetName) => {
+    const amount = Math.min(remaining, need);
+    if (amount <= 0) return;
+    steps.push({ kind, amount, ...(targetName && { targetName }) });
+    remaining -= amount;
+  };
+  if (debt) addStep('DEBT', debt.balance, debt.name);
+  addStep('BUFFER', Math.max(0, buffer - pool));
+  if (goal?.target_date) addStep('GOAL', Math.min(goalPace, calculateGoalProgress(goal).remaining_amount), goal.title);
+  addStep('INVEST', remaining);
+  return steps;
 }
 
 export function checkPurchase(data, price, today = tokyoTodayISO()) {
@@ -83,7 +109,7 @@ export function projectWhatIf(data, { moreIncome, lessSpending, categoryId }, to
 export function allocateSurplus(data, today = tokyoTodayISO()) {
   const { base, totals, goal } = planState(data, today);
   const { buffer, futureExpensesThisMonth } = getSafeToSpend(base);
-  const upcomingBills = data.bills.reduce((sum, bill) => sum + (bill.is_paid ? 0 : bill.amount), 0);
+  const upcomingBills = unpaidBillsTotal(data.bills);
   const savedForGoals = data.goals.reduce((sum, item) => sum + item.saved_amount, 0);
   const surplus = totals.held - upcomingBills - buffer;
   const available = Math.max(0, Math.min(surplus - savedForGoals, totals.spendable - upcomingBills - buffer - futureExpensesThisMonth));

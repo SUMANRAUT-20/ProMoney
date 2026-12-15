@@ -6,7 +6,7 @@ import { GoalModel } from '../models/goalModel.js';
 import { SettingsModel } from '../models/settingsModel.js';
 import { TransactionModel } from '../models/transactionModel.js';
 import { comparePayoff, getLiabilities } from '../services/financeMathLoans.js';
-import { allocateSurplus, checkPurchase, projectWhatIf } from '../services/financeMathSimulators.js';
+import { allocateSurplus, checkPurchase, growPlan as calculateGrowPlan, projectWhatIf } from '../services/financeMathSimulators.js';
 
 export async function loadLaboPlan(userId) {
   const [accounts, transactions, bills, goals, preferences] = await Promise.all([
@@ -14,6 +14,10 @@ export async function loadLaboPlan(userId) {
     BillModel.findByUser(userId), GoalModel.findByUser(userId), SettingsModel.getPreferences(userId),
   ]);
   return { accounts, transactions, bills, goals, preferences };
+}
+
+export async function growPlan(userId) {
+  return calculateGrowPlan(await loadLaboPlan(userId));
 }
 
 function readPrice(question) {

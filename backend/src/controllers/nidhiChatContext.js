@@ -9,10 +9,11 @@ import { answerPendingTurn, legacyBudgetPending, pendingProposal, recordPendingT
 import { buildFinanceSnapshot } from '../services/laboSnapshot.js';
 import { aboutThisUser } from '../services/nidhiMemory.js';
 import { PERIOD_SUMMARY_TOOL, periodSummaryReply } from '../services/nidhiPeriodTool.js';
-import { actionFromTool, importGuidance, nidhiTools } from '../services/nidhiTools.js';
+import { asksAboutInvesting, growPlanReply } from '../services/nidhiGrowTool.js';
+import { actionFromTool, growPlanTool, importGuidance, nidhiTools } from '../services/nidhiTools.js';
 import { canSearchWeb, LIVE_WEB_TOOL, liveWebTool, searchLiveWeb } from '../services/tavilySearch.js';
 import { prepareChatExport, prepareChatReport } from './laboInsights.js';
-import { loadLaboPlan } from './laboSimulators.js';
+import { growPlan, loadLaboPlan } from './laboSimulators.js';
 
 function availableLabels(finance) {
   return {
@@ -46,6 +47,19 @@ export async function chatForPeriod({ userId, question, history }) {
     resolveTool: (_name, args) => periodSummaryReply(args, { finance: { transactions, categories }, today }),
     requireTool: true,
   });
+}
+
+export async function chatForGrow({ userId, question }) {
+  const reply = await askLabo({
+    question, snapshot: { today: tokyoTodayISO() }, tools: [growPlanTool], requireTool: true,
+    resolveTool: async () => growPlanReply(await growPlan(userId), asksAboutInvesting(question)),
+  });
+  return { ...reply, growGuide: true };
+}
+
+export async function chatForGrowResources(query, userId) {
+  const { evidence: _evidence, ...reply } = await searchLiveWeb(query, userId);
+  return { ...reply, growGuide: true };
 }
 
 export async function chatForUser({ userId, question, history, pending }) {

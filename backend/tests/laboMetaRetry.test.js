@@ -87,7 +87,7 @@ test('Meta stops after one empty length retry and keeps the upstream error and d
   assert.equal(calls, 2);
   assert.equal(retryLog.mock.callCount(), 1);
   assert.deepEqual(failureLog.mock.calls[0].arguments, [
-    '[LA-BO provider error]', 'meta', 200, JSON.stringify(truncated),
+    '[LA-BO provider error]', 'meta', 200,
   ]);
 });
 

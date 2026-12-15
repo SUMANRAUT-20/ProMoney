@@ -7,7 +7,7 @@ const CLARIFY = 'Tell me a little more about what you want to do so I can prepar
 function groundReply(answer, snapshot, question, logUsage) {
   const { valid } = verifyAnswerNumbers(answer, snapshot, question);
   if (valid) return answer;
-  logUsage('[Nidhi answer grounding fallback]', { question, reason: 'User money figure absent from the engine snapshot' });
+  logUsage('[Nidhi answer grounding fallback]', { reason: 'User money figure absent from the engine snapshot' });
   return UNVERIFIED;
 }
 

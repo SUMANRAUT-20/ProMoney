@@ -53,7 +53,7 @@ export function useStatementImport({ busy, setBusy, setError, setMessages, finan
         suggestedCategoryId: row.category_id,
         selected: row.selected === true && !row.possibleDuplicate && !row.uncertain,
       })));
-      addMessage('ai', summarizeStatement(data));
+      addMessage('ai', summarizeStatement(data), { proposalReview: true });
     } catch (error) {
       showFailure(error.name === 'TimeoutError' ? 'Reading this statement timed out. Please try again.'
         : error.message || 'Could not read this statement.');

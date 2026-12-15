@@ -26,8 +26,10 @@ import {
 } from '../src/models/userModel.js';
 import {
   SESSION_COOKIE_NAME,
+  clearSessionCookie,
   parseCookies,
   requireAuth,
+  setSessionCookie,
   verifyToken,
 } from '../src/middleware/authMiddleware.js';
 import {
@@ -37,6 +39,8 @@ import {
   validateRegisterInput,
 } from '../src/controllers/authController.js';
 import { settingsController } from '../src/controllers/settingsController.js';
+import { laboController } from '../src/controllers/laboController.js';
+import { errorHandler } from '../src/middleware/errorHandler.js';
 import {
   REQUIRED_SECURITY_HEADERS,
   buildCorsOptions,
@@ -104,6 +108,8 @@ test('Phase 3 Control 6: Security headers and explicit CORS with credentials (ne
   assert.equal(res.headers['X-Content-Type-Options'], REQUIRED_SECURITY_HEADERS['X-Content-Type-Options']);
   assert.equal(res.headers['X-Frame-Options'], REQUIRED_SECURITY_HEADERS['X-Frame-Options']);
   assert.equal(res.headers['Referrer-Policy'], REQUIRED_SECURITY_HEADERS['Referrer-Policy']);
+  assert.equal(res.headers['Content-Security-Policy'], "default-src 'none'; frame-ancestors 'none'");
+  assert.equal(res.headers['Strict-Transport-Security'], 'max-age=31536000');
 
   const wildcardFallback = buildCorsOptions('*');
   assert.notEqual(wildcardFallback.origin, '*');
@@ -114,7 +120,73 @@ test('Phase 3 Control 6: Security headers and explicit CORS with credentials (ne
   assert.equal(explicit.credentials, true);
 });
 
-test('Phase 3 Control 1 & 2: pm_session httpOnly cookie + token_version revocation on password change and logout-all', async () => {
+test('Production CORS requires an explicit origin, and errors and logs omit private details', (t) => {
+  const oldEnv = process.env.NODE_ENV;
+  const log = t.mock.method(console, 'error', () => {});
+  process.env.NODE_ENV = 'production';
+  try {
+    assert.equal(buildCorsOptions('').origin, false);
+    assert.equal(buildCorsOptions('*').origin, false);
+    const req = { method: 'POST', url: '/api/private?value=private-query' };
+    for (const [status, message] of [[400, 'Bad Request'], [500, 'Internal Server Error']]) {
+      const res = mockRes();
+      const error = Object.assign(new Error('Internal path or input'), { status });
+      errorHandler(error, req, res, next);
+      assert.equal(res.statusCode, status);
+      assert.deepEqual(res.body, { error: message, status });
+      assert.deepEqual(log.mock.calls.at(-1).arguments, ['[API error]', 'POST', status]);
+    }
+  } finally {
+    if (oldEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = oldEnv;
+  }
+});
+
+test('Photo scan rejects a mismatched file signature and an oversized upload', async () => {
+  const png = 'iVBORw0KGgo=';
+  for (const [image, message] of [
+    [`data:image/jpeg;base64,${png}`, /image must be/],
+    [`data:image/png;base64,${'A'.repeat(1_800_000)}`, /too large/],
+  ]) {
+    const res = mockRes();
+    await laboController.scan({ body: { image } }, res, next);
+    assert.equal(res.statusCode, 400);
+    assert.match(res.body.error, message);
+  }
+});
+
+function setTestEnv(t, name, value) {
+  const previous = process.env[name];
+  t.after(() => {
+    if (previous === undefined) delete process.env[name];
+    else process.env[name] = previous;
+  });
+  if (value === undefined) delete process.env[name];
+  else process.env[name] = value;
+}
+
+for (const [mode, origin, nodeEnv, sameSite, secure] of [
+  ['cross-site', 'https://example.vercel.app', 'test', 'None', '; Secure'],
+  ['unset origin', undefined, 'test', 'Lax', ''],
+  ['localhost development', 'http://localhost:5173', 'development', 'Lax', ''],
+  ['localhost production', 'http://localhost:5173', 'production', 'Lax', '; Secure'],
+]) {
+  test(`Session cookie set and clear use matching attributes for ${mode}`, (t) => {
+    setTestEnv(t, 'CLIENT_ORIGIN', origin);
+    setTestEnv(t, 'NODE_ENV', nodeEnv);
+    const res = mockRes();
+    const scope = `HttpOnly; SameSite=${sameSite}; Path=/`;
+
+    setSessionCookie(res, 'test/session', { expiresInSeconds: 604800 });
+    assert.equal(res.headers['Set-Cookie'], `pm_session=test%2Fsession; ${scope}; Max-Age=604800${secure}`);
+
+    clearSessionCookie(res);
+    assert.equal(res.headers['Set-Cookie'], `pm_session=; ${scope}; Max-Age=0${secure}`);
+  });
+}
+
+test('Phase 3 Control 1 & 2: pm_session httpOnly cookie + token_version revocation on password change and logout-all', async (t) => {
+  setTestEnv(t, 'CLIENT_ORIGIN', 'http://localhost:5173');
   const email = `revocation+${run}@example.com`;
   const regRes = mockRes();
   await authController.register(

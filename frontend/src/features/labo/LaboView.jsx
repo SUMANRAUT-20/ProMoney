@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { useFinance } from "../../context/FinanceContext";
 import { translations } from "../../i18n/translations";
@@ -14,6 +14,7 @@ import NidhiAvatar from "./NidhiAvatar";
 import TransactionProposals from "./TransactionProposals";
 import { useChatScroll } from "./useChatScroll";
 import { useLaboAgent } from "./useLaboAgent";
+import { observeLaboViewport } from "./laboViewport";
 import "./laboChat.css";
 
 /**
@@ -25,6 +26,8 @@ import "./laboChat.css";
  */
 export default function LaboView() {
   const { t } = useFinance();
+  const pageRef = useRef(null);
+  useLayoutEffect(() => observeLaboViewport(pageRef.current?.closest('.app-shell'), window.visualViewport), []);
   const {
     messages,
     input,
@@ -32,6 +35,7 @@ export default function LaboView() {
     busy,
     error,
     pendingProposals,
+    receipt,
     quickQuestions,
     voiceLang,
     isListening,
@@ -43,6 +47,8 @@ export default function LaboView() {
     removeProposalItem,
     confirmProposal,
     dismissProposal,
+    updateReceipt,
+    chooseReceiptTotal,
     undoSave,
     categories,
     statement,
@@ -56,7 +62,7 @@ export default function LaboView() {
   const { logRef, onScroll, newAnswer, showLatest } = useChatScroll(
     messages, busy, pendingProposals.length, statement.rows.length,
   );
-  const proposalsTotal = pendingProposals.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const proposalsTotal = receipt ? null : pendingProposals.reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
   function stageFiles(files) {
     if (!files.length) return;
@@ -89,6 +95,7 @@ export default function LaboView() {
 
   return (
       <section
+        ref={pageRef}
         className="labo-page"
         aria-label={t('labo.chat')}
         onDragOver={(event) => {
@@ -135,10 +142,11 @@ export default function LaboView() {
                 {m.purchase && <PurchaseCard plan={m.purchase} />}
                 {m.allocation && <AllocationCard plan={m.allocation} closed={m.allocationClosed} busy={busy}
                   onConfirm={(proposal) => confirmAllocation(m.id, proposal)} />}
+                {m.expiredReview && <p className="muted small">This proposal has expired. Ask Nidhi for a fresh review.</p>}
                 {m.warnings?.length > 0 && (
                   <ul>{m.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
                 )}
-                {m.savedIds?.length > 0 && (
+                {(m.savedIds?.length > 0 || m.undone) && (
                   <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8 }}>
                     {m.undone ? (
                       <span className="neutral-badge" role="status">
@@ -169,6 +177,9 @@ export default function LaboView() {
               <TransactionProposals
                 pendingProposals={pendingProposals}
                 proposalsTotal={proposalsTotal}
+                receipt={receipt}
+                updateReceipt={updateReceipt}
+                chooseReceiptTotal={chooseReceiptTotal}
                 categories={categories}
                 busy={busy}
                 dismissProposal={dismissProposal}
@@ -189,13 +200,13 @@ export default function LaboView() {
         </div>
 
         <div className="labo-composer">
-          <div className="labo-quick">
+          {quickQuestions.length > 0 && <div className="labo-quick">
             {quickQuestions.map((q) => (
-              <button key={q} type="button" className="labo-chip" onClick={() => ask(translations.en[q], q)} disabled={busy}>
+              <button key={q} type="button" className="labo-chip" onClick={() => ask(translations.en[q] ?? q, q)} disabled={busy}>
                 {t(q)}
               </button>
             ))}
-          </div>
+          </div>}
           {(attachmentError || error) && (
             <p className="labo-composer-error form-error" role="alert">{t(attachmentError || error)}</p>
           )}

@@ -107,7 +107,7 @@ test('askGroq posts to Groq with the labo model and returns the answer text', as
   assert.equal(JSON.parse(seenInit.body).max_tokens, 800);
 });
 
-test('providers log the upstream status and error body while masking their API key', async (t) => {
+test('providers log the upstream status without the error body or API key', async (t) => {
   const logging = t.mock.method(console, 'error', () => {});
   const apiKey = 'fixture-api-key';
   const fakeFetch = async () => ({
@@ -119,7 +119,7 @@ test('providers log the upstream status and error body while masking their API k
       (err) => err.code === provider.toUpperCase() + '_UPSTREAM' && err.status === 429,
     );
     assert.deepEqual(logging.mock.calls.at(-1).arguments, [
-      '[LA-BO provider error]', provider, 429, '{"error":"rate limited","echo":"[REDACTED]"}',
+      '[LA-BO provider error]', provider, 429,
     ]);
     const networkError = new TypeError('fetch failed');
     await assert.rejects(
@@ -204,7 +204,7 @@ test('Grounding leaves guidance, examples, and verified spending intact and logs
   assert.equal(verifyAnswerNumbers('今月の支出は九万円です。', snapshot).valid, false);
   assert.equal(verifyAnswerNumbers('You can safely spend ¥99,999 per day.', snapshot).valid, false);
   assert.deepEqual(logs, Array.from({ length: 2 }, () => ({
-    question, reason: 'User money figure absent from the engine snapshot',
+    reason: 'User money figure absent from the engine snapshot',
   })));
   const reportAnswer = 'Your report shows ¥900,000 in total expenses.';
   const report = await askLabo({

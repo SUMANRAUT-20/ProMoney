@@ -11,9 +11,11 @@ import { memoryCategory } from '../services/nidhiMemory.js';
 import { appCapabilityAnswer } from '../services/laboConversation.js';
 import { requestedImportGuidance } from '../services/nidhiTools.js';
 import { readPendingTurn } from '../services/laboPending.js';
-import { chatForPeriod, chatForUser } from './nidhiChatContext.js';
+import { chatForGrow, chatForGrowResources, chatForPeriod, chatForUser } from './nidhiChatContext.js';
 import { chatExportFormat } from '../services/chatExportRequest.js';
 import { requestsPeriodSummary } from '../services/nidhiPeriodTool.js';
+import { isRasterImageDataUrl } from '../services/imageDataUrl.js';
+import { growResourceQuery, requestsGrowPlan } from '../services/nidhiGrowTool.js';
 
 export const laboController = {
   async chat(req, res, next) {
@@ -31,9 +33,13 @@ export const laboController = {
       const pending = readPendingTurn(userId, history, text);
       const guidance = !pending && (appCapabilityAnswer(text) || requestedImportGuidance(text));
       const periodOnly = !pending && requestsPeriodSummary(text) && !chatExportFormat(text);
+      const growResources = !pending && growResourceQuery(text, history);
+      const growOnly = !pending && requestsGrowPlan(text) && !chatExportFormat(text);
       const data = pending ? await chatForUser({ userId, question: text, history, pending })
         : guidance ? { answer: guidance }
+        : growResources ? await chatForGrowResources(growResources, userId)
         : periodOnly ? await chatForPeriod({ userId, question: text, history })
+        : growOnly ? await chatForGrow({ userId, question: text })
         : await getLaboShortcut(text, userId) || await chatForUser({ userId, question: text, history });
       return res.set('Cache-Control', 'no-store').json({ status: 'ok', data });
     } catch (err) {
@@ -95,15 +101,15 @@ export const laboController = {
   async scan(req, res, next) {
     try {
       const { image, categories, today, language, userHint } = req.body ?? {};
-      if (typeof image !== 'string' || !/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(image)) {
+      if (typeof image === 'string' && image.length > 1800000) {
         return res.status(400).json({
-          error: 'image must be a base64 data:image/(jpeg|png|webp) URL',
+          error: 'image payload is too large (max ~1.3MB compressed)',
           status: 400,
         });
       }
-      if (image.length > 1800000) {
+      if (typeof image !== 'string' || !isRasterImageDataUrl(image)) {
         return res.status(400).json({
-          error: 'image payload is too large (max ~1.3MB compressed)',
+          error: 'image must be a base64 data:image/(jpeg|png|webp) URL',
           status: 400,
         });
       }

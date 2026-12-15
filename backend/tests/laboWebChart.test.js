@@ -95,12 +95,12 @@ test('Wonder searches an external question with Tavily and returns a dated LIVE 
       return searchReply();
     },
   });
-  const { chat, userId } = await session();
+  const { chat } = await session();
   const reply = await chat(question);
   const date = tokyoTodayISO();
   assert.equal(reply.answer, `**LIVE WEB** · ${date}\n\n${source.content}`);
   assert.deepEqual(reply.web, { date, sources: [{ title: source.title, url: source.url }] });
-  assert.deepEqual(logs, [{ userId, query: question, resultCount: 1, cached: false, unavailable: false }]);
+  assert.deepEqual(logs, [{ resultCount: 1, cached: false, unavailable: false }]);
   assert.doesNotMatch(JSON.stringify(reply), new RegExp(fixtureKey));
   assert.deepEqual(conversationHistory([{ role: 'assistant', content: reply.answer }]), [
     { role: 'assistant', content: 'I shared external live search results.' },

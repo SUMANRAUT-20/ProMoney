@@ -98,14 +98,35 @@
   .landing-root .landing-shell { width: calc(100% - 32px); }
   .landing-root .landing-header {
     --landing-header-control-height: calc(var(--control-height) + var(--space-1));
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
-  .landing-root .landing-nav { flex-wrap: wrap; gap: var(--space-2); font-size: var(--type-base); }
+  .landing-root .landing-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, 1fr);
+    gap: var(--space-2);
+    font-size: var(--type-base);
+  }
+  .landing-root .landing-nav .language-picker {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-inline-size: 0;
+  }
+  .landing-root .landing-nav .language-picker-label { min-inline-size: min(4rem, 100%); }
+  .landing-root .landing-nav .language-picker-label > span {
+    max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .landing-root .landing-nav :is(.landing-login-link, .landing-signup-btn) {
+    white-space: normal; overflow-wrap: anywhere;
+  }
   .landing-root .landing-signup-btn { padding: var(--space-2) var(--space-3); }
   .landing-root .landing-section { padding-block: 48px; }
   .landing-root .landing-hero { padding-top: 40px; }
   .landing-root .landing-hero h1 { font-size: clamp(38px, 10.6vw, 52px); }
+  .landing-root :is(.landing-hero h1, .landing-satellite) { overflow-wrap: anywhere; }
+  /* Contain the stage's first, unscaled frame until it measures its slot. */
+  .landing-root .landing-product-demo { overflow: hidden; overflow: clip; }
   .landing-root .landing-hero-copy > p { margin-block: 16px; }
 }
 

@@ -150,6 +150,8 @@ test('validateAvatar accepts a data:image URL and null, rejects junk and oversiz
   assert.equal(ok.avatarDataUrl, 'data:image/png;base64,iVBORw0KGgo=');
   assert.match(validateAvatar({}).error, /avatar_data_url is required/);
   assert.match(validateAvatar({ avatar_data_url: 'https://example.com/a.png' }).error, /data:image/);
+  assert.match(validateAvatar({ avatar_data_url: 'data:image/svg+xml;base64,PHN2Zy8+' }).error, /JPEG, PNG, or WebP/);
+  assert.match(validateAvatar({ avatar_data_url: 'data:image/jpeg;base64,iVBORw0KGgo=' }).error, /JPEG, PNG, or WebP/);
   assert.match(
     validateAvatar({ avatar_data_url: 'data:image/png;base64,' + 'A'.repeat(MAX_AVATAR_DATA_URL_LENGTH) }).error,
     /too large/

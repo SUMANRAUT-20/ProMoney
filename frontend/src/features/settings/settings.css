@@ -236,6 +236,10 @@
   color: var(--green-dark);
 }
 
+@media (max-width: 800px) {
+  .settings-tabs { flex-wrap: wrap; }
+}
+
 /* Data export panel */
 .export-range .settings-input {
   min-width: 0;
