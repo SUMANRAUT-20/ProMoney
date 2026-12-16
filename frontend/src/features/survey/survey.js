@@ -1,5 +1,5 @@
 // Paste the Google Form link here. While it still contains PASTE_, all survey UI stays hidden.
-export const SURVEY_URL = "PASTE_GOOGLE_FORM_URL_HERE";
+export const SURVEY_URL = "https://forms.gle/b2PEHbRdCCUiPUZx5";
 
 export const surveyEnabled = !SURVEY_URL.includes('PASTE_');
 
