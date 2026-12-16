@@ -1,0 +1,14 @@
+.survey-banner {
+  position: fixed;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  z-index: 24; /* Above the page, below the mobile menu scrim and modals. */
+  width: min(320px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-4);
+  box-shadow: var(--shadow-raised);
+}
+.survey-banner p { margin: 0 0 var(--space-3); font-size: var(--type-label); }
+.survey-banner > div { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Keep the Nidhi message box reachable. */
+.content:has(> .labo-page) > .survey-banner { inset-block-end: 120px; }

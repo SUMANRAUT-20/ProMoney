@@ -4,6 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useFinance } from '../../context/FinanceContext';
 import { LaboConversationProvider } from '../../context/LaboConversationContext';
 import { clearLaboHistory } from '../../context/laboHistoryKey';
+import { surveyEnabled } from '../../features/survey/survey';
+import SurveyBanner from '../../features/survey/SurveyBanner';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 
@@ -94,6 +96,7 @@ export default function WorkspaceLayout() {
               <Route path="/settings" element={<SettingsView />} />
               <Route path="*" element={<Navigate to="/home" replace />} />
             </Routes>
+            {surveyEnabled && <SurveyBanner userId={user.id} />}
           </LaboConversationProvider>
         </main>
       </div>

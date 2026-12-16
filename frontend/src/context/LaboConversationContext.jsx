@@ -5,6 +5,7 @@ const LaboConversationContext = createContext(null);
 
 export function LaboConversationProvider({ userId, children }) {
   const [history, setHistory] = useState(() => loadLaboHistory(userId));
+  const [busy, setBusy] = useState(false);
   useEffect(() => saveLaboHistory(userId, history), [userId, history]);
   const setMessages = useCallback((update) => setHistory((current) => ({
     ...current, messages: update(current.messages),
@@ -14,7 +15,7 @@ export function LaboConversationProvider({ userId, children }) {
   )), []);
 
   return (
-    <LaboConversationContext.Provider value={{ ...history, setMessages, dismissSuggestions }}>
+    <LaboConversationContext.Provider value={{ ...history, busy, setBusy, setMessages, dismissSuggestions }}>
       {children}
     </LaboConversationContext.Provider>
   );

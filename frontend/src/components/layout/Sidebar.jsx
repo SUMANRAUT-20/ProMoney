@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  ClipboardList,
   CreditCard,
   FolderKanban,
   Goal,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useFinance } from '../../context/FinanceContext';
+import { SURVEY_URL, surveyEnabled } from '../../features/survey/survey';
 import nidhiIcon from '../../assets/nidhi-sidebar-icon.webp';
 import './sidebar.css';
 
@@ -157,6 +159,13 @@ export default function Sidebar({ onNavigate }) {
           <Settings2 size={17} strokeWidth={1.9} />
           <span>{t('nav.settings')}</span>
         </NavLink>
+
+        {user && surveyEnabled && (
+          <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className="nav-item sidebar-settings-link">
+            <ClipboardList size={17} strokeWidth={1.9} />
+            <span>{t('nav.survey')}</span>
+          </a>
+        )}
 
         {user && (
           <div className="sidebar-auth-links sidebar-profile-wrap" aria-label={t('nav.account')}>

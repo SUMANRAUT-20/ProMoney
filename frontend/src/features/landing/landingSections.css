@@ -105,17 +105,17 @@
 .landing-root .landing-final .landing-demo-link:hover { background: #edf7b6; }
 .landing-root .landing-final .landing-demo-link:focus-visible { outline-color: var(--landing-paper); }
 .landing-root .landing-qr {
-  display: grid;
-  place-items: center;
-  width: 176px;
-  min-height: 176px;
-  padding: 12px;
-  border: 1px dashed #b6ceac;
-  border-radius: 12px;
-  color: #e2efda;
-  font-size: 14px;
+  justify-self: center;
+  width: 232px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--landing-paper);
+  color: var(--landing-ink);
   text-align: center;
 }
+.landing-root .landing-qr svg { display: block; margin-inline: auto; width: 185px; height: 185px; }
+.landing-root .landing-qr h3 { font-size: 18px; }
+.landing-root .landing-qr p { margin: 0; color: var(--landing-muted); font-size: 13px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .landing-root :is(.landing-section, .landing-final, .landing-use-cases > div)[data-landing-reveal] {
@@ -144,7 +144,6 @@
   .landing-root :is(.landing-nidhi, .landing-proof ul, .landing-faq, .landing-final) { grid-template-columns: 1fr; gap: 16px; }
   .landing-root .landing-proof ul { gap: 8px; }
   .landing-root .landing-chat, .landing-root .landing-final { padding: 24px; }
-  .landing-root .landing-qr { width: 144px; min-height: 144px; }
 }
 
 /* RTL mirroring (Arabic/Urdu) */

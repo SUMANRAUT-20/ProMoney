@@ -8,6 +8,7 @@ import { authFailure } from '../auth/authValidation';
 const HomeDemo = lazy(() => import('./demo/HomeDemo'));
 import HeroSatellites from './HeroSatellites';
 import LandingLogin from './LandingLogin';
+import LandingQr from './LandingQr';
 import { useLandingLanguage } from './landingI18n';
 import { RTL_UI_LANGUAGES } from '../../i18n/translations';
 import LanguagePicker from '../../components/ui/LanguagePicker';
@@ -54,7 +55,7 @@ function FinalCall({ demo, t }) {
         <p>{t('land.finalLead')}</p>
         {demo}
       </div>
-      <div className="landing-qr" aria-label={t('land.qrAria')}>{t('land.qrPlaceholder')}</div>
+      <LandingQr t={t} />
     </section>
   );
 }

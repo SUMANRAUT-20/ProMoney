@@ -35,13 +35,12 @@ import {
 export function useLaboAgent() {
   const finance = useFinance();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { messages, setMessages, suggestionsDismissed, dismissSuggestions } = useLaboConversation();
+  const { messages, busy, setBusy, setMessages, suggestionsDismissed, dismissSuggestions } = useLaboConversation();
   const [input, setDraft] = useState('');
   const setInput = useCallback((value) => {
     if (value) dismissSuggestions();
     setDraft(value);
   }, [dismissSuggestions]);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const statement = useStatementImport({ busy, setBusy, setError, setMessages, finance });
   const confirmAllocation = useAllocationConfirmation({ finance, busy, setBusy, setError, setMessages });
