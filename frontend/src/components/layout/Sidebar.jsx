@@ -38,7 +38,7 @@ const planItems = [
  */
 export default function Sidebar({ onNavigate }) {
   const { user, logout } = useAuth();
-  const { isDemo, t } = useFinance();
+  const { t } = useFinance();
   const location = useLocation();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
@@ -160,17 +160,16 @@ export default function Sidebar({ onNavigate }) {
           <span>{t('nav.settings')}</span>
         </NavLink>
 
-        {user && surveyEnabled && !isDemo && (
-          <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className="nav-item sidebar-settings-link">
-            <ClipboardList size={17} strokeWidth={1.9} />
-            <span>{t('nav.survey')}</span>
-          </a>
-        )}
-
         {user && (
           <div className="sidebar-auth-links sidebar-profile-wrap" aria-label={t('nav.account')}>
             {profileMenuOpen && (
               <div className="sidebar-profile-menu" role="menu" aria-label={t('nav.profileMenu')}>
+                {surveyEnabled && (
+                  <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer" className="nav-item" role="menuitem" onClick={() => setProfileMenuOpen(false)}>
+                    <ClipboardList size={16} strokeWidth={1.9} />
+                    <span>{t('nav.survey')}</span>
+                  </a>
+                )}
                 <button type="button" className="nav-item" role="menuitem" onClick={handleLogout}>
                   <LogOut size={16} strokeWidth={1.9} />
                   <span>{t('nav.logout')}</span>
