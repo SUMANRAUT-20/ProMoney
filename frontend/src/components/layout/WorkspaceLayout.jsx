@@ -96,7 +96,7 @@ export default function WorkspaceLayout() {
               <Route path="/settings" element={<SettingsView />} />
               <Route path="*" element={<Navigate to="/home" replace />} />
             </Routes>
-            {surveyEnabled && <SurveyBanner userId={user.id} />}
+            {surveyEnabled && !isDemo && <SurveyBanner userId={user.id} />}
           </LaboConversationProvider>
         </main>
       </div>

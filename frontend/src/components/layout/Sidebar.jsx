@@ -38,7 +38,7 @@ const planItems = [
  */
 export default function Sidebar({ onNavigate }) {
   const { user, logout } = useAuth();
-  const { t } = useFinance();
+  const { isDemo, t } = useFinance();
   const location = useLocation();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
@@ -160,7 +160,7 @@ export default function Sidebar({ onNavigate }) {
           <span>{t('nav.settings')}</span>
         </NavLink>
 
-        {user && surveyEnabled && (
+        {user && surveyEnabled && !isDemo && (
           <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className="nav-item sidebar-settings-link">
             <ClipboardList size={17} strokeWidth={1.9} />
             <span>{t('nav.survey')}</span>
